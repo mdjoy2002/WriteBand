@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.auth-panel,
+.panel {
+    max-width: 500px;
+    margin: 65px auto;
+    padding: clamp(25px, 6vw, 42px);
+    background: #fff;
+    border: 1px solid #ecebe4;
+    border-radius: 14px;
+    box-shadow: 0 15px 50px #293e380b;
+}
+
+.auth-panel h1,
+.panel h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.1rem;
+    font-weight: 500;
+}
+
+.panel p {
+    color: #77827f;
+    line-height: 1.65;
+}
+
+.muted {
+    color: #89928e;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}{{ title }} | WriteBand{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">WriteBand</p>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
+    <p class="muted">This section is set up and ready for feature development.</p>
+</section>
+{% endblock %}

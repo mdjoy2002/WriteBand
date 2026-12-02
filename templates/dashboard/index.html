@@ -1,0 +1,1104 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.dashboard-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.dashboard-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.dashboard-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.dashboard-learning-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.dashboard-learning-grid .dashboard-panel {
+    margin-top: 0;
+}
+
+.dashboard-goal-panel h2,
+.dashboard-challenge-panel h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.dashboard-challenge-panel {
+    background: #f2f7f2;
+    border-color: #e2ece3;
+}
+
+.dashboard-goal-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 7px 12px;
+    margin-top: 12px;
+}
+
+.dashboard-goal-form label {
+    color: #53645e;
+    font-size: 0.72rem;
+}
+
+.dashboard-goal-form input,
+.dashboard-range-form select {
+    min-height: 36px;
+    padding: 6px 9px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.75rem;
+}
+
+.dashboard-goal-form .dashboard-text-link {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    padding: 8px 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.dashboard-chart-controls {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+}
+
+.dashboard-range-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dashboard-range-form button {
+    min-height: 36px;
+    padding: 0 11px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.73rem;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgb(80 70 229 / 18%);
+}
+
+.dashboard-range-form button:hover {
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    transform: translateY(-1px);
+}
+
+.dashboard-period-change {
+    margin: 13px 0 -7px;
+    color: #718078;
+    font-size: 0.75rem;
+}
+
+.dashboard-period-change strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.trend-up {
+    color: #176f62;
+}
+
+.trend-down {
+    color: #a34f3e;
+}
+
+.dashboard-stat small a {
+    color: #167c70;
+    text-decoration: none;
+}
+
+.dashboard-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.dashboard-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.dashboard-stat,
+.dashboard-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.dashboard-stat {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    min-height: 126px;
+    padding: 17px;
+}
+
+.dashboard-stat > span {
+    color: #718078;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.dashboard-stat strong {
+    color: #176f62;
+    font-size: 1.8rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+}
+
+.dashboard-stat small {
+    color: #8a9690;
+    font-size: 0.68rem;
+}
+
+.dashboard-panel {
+    margin-top: 18px;
+    padding: 23px;
+}
+
+.dashboard-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.dashboard-panel-heading .eyebrow {
+    margin-bottom: 5px;
+}
+
+.dashboard-panel-heading h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.dashboard-period {
+    color: #82918a;
+    font-size: 0.73rem;
+}
+
+.dashboard-chart-wrap {
+    margin-top: 16px;
+}
+
+.dashboard-chart {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.dashboard-chart-grid {
+    stroke: #e9eee9;
+    stroke-width: 1;
+}
+
+.dashboard-chart-tick {
+    fill: #819087;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 11px;
+}
+
+.dashboard-chart-line {
+    fill: none;
+    stroke: #248476;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+}
+
+.dashboard-chart-point {
+    fill: #fff;
+    stroke: #167c70;
+    stroke-width: 3;
+}
+
+.dashboard-chart-dates {
+    display: flex;
+    justify-content: space-between;
+    margin: -4px 18px 0 48px;
+    color: #82918a;
+    font-size: 0.69rem;
+}
+
+.dashboard-disclaimer {
+    margin: 14px 0 0;
+    color: #8a806e;
+    font-size: 0.72rem;
+    line-height: 1.55;
+}
+
+.dashboard-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.dashboard-insights-grid .dashboard-panel {
+    margin-top: 18px;
+}
+
+.dashboard-subheading {
+    margin: 20px 0 9px;
+    color: #435751;
+    font-size: 0.78rem;
+}
+
+.dashboard-insight-list,
+.dashboard-weakness-list,
+.dashboard-recommendations {
+    margin: 0;
+    padding-left: 19px;
+    color: #65756e;
+    font-size: 0.79rem;
+    line-height: 1.65;
+}
+
+.dashboard-insight-list {
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard-insight-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0efe8;
+}
+
+.dashboard-insight-list li:last-child {
+    border-bottom: 0;
+}
+
+.dashboard-insight-list span {
+    color: #40564f;
+    font-weight: 600;
+}
+
+.dashboard-insight-list strong {
+    color: #176f62;
+    font-size: 0.73rem;
+    white-space: nowrap;
+}
+
+.dashboard-weakness-list li + li,
+.dashboard-recommendations li + li {
+    margin-top: 7px;
+}
+
+.dashboard-weakness-list li span {
+    color: #8a9690;
+    font-size: 0.71rem;
+}
+
+.dashboard-recommendations {
+    margin-top: 17px;
+}
+
+.dashboard-muted {
+    margin: 17px 0 0;
+    color: #82918a;
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.dashboard-text-link {
+    display: inline-block;
+    margin-top: 17px;
+    color: #167c70;
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.dashboard-text-link:hover {
+    color: #125f56;
+}
+
+.dashboard-history-panel {
+    margin-top: 18px;
+}
+
+.dashboard-table-wrap {
+    width: 100%;
+    margin-top: 17px;
+    overflow-x: auto;
+}
+
+.dashboard-history {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.dashboard-history th {
+    padding: 10px 12px;
+    color: #82918a;
+    background: #fbfbf7;
+    font-size: 0.68rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.dashboard-history td {
+    padding: 13px 12px;
+    color: #53645e;
+    border-bottom: 1px solid #f0efe8;
+    font-size: 0.77rem;
+}
+
+.dashboard-history tr:last-child td {
+    border-bottom: 0;
+}
+
+.dashboard-history td strong {
+    color: #176f62;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-empty-state {
+    display: grid;
+    justify-items: center;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.dashboard-empty-mark {
+    display: grid;
+    width: 45px;
+    height: 45px;
+    place-items: center;
+    color: #176f62;
+    background: #edf5f0;
+    border-radius: 14px 14px 14px 4px;
+    font-weight: 750;
+}
+
+.dashboard-empty-state h2 {
+    margin: 18px 0 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+}
+
+.dashboard-empty-state p {
+    max-width: 570px;
+    margin: 10px 0 19px;
+    color: #71807a;
+    font-size: 0.83rem;
+    line-height: 1.7;
+}
+
+.dashboard-empty-disclaimer {
+    max-width: 760px;
+    margin: 12px auto 0;
+}
+
+@media (max-width: 980px) {
+.dashboard-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-page {
+        width: 100%;
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-insights-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-panel {
+        padding: 19px 16px;
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-period {
+        margin-top: -8px;
+    }
+}
+
+@media (max-width: 700px) {
+.dashboard-chart-dates {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 420px) {
+.dashboard-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+.dashboard-stat {
+        min-height: 112px;
+        padding: 13px;
+    }
+}
+
+@media (max-width: 420px) {
+.dashboard-stat strong {
+        font-size: 1.55rem;
+    }
+}
+
+@media (max-width: 420px) {
+.dashboard-insight-list li {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+}
+
+.learning-success {
+    color: #176f62 !important;
+    font-weight: 650;
+}
+
+.learning-progress-track {
+    height: 9px;
+    margin-top: 14px;
+    overflow: hidden;
+    background: #e9eee9;
+    border-radius: 10px;
+}
+
+.learning-progress-track span {
+    display: block;
+    height: 100%;
+    background: #248476;
+    border-radius: inherit;
+    transition: width 180ms ease;
+}
+
+.learning-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.learning-badge {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 83px;
+    padding: 12px;
+    background: #fbfbf7;
+    border: 1px solid #eeeee7;
+    border-radius: 8px;
+    opacity: 0.62;
+}
+
+.learning-badge.is-earned {
+    background: #f1f7f2;
+    border-color: #dcebe1;
+    opacity: 1;
+}
+
+.learning-badge > span {
+    color: #a4aea8;
+    font-size: 1.1rem;
+}
+
+.learning-badge.is-earned > span {
+    color: #d29439;
+}
+
+.learning-badge strong,
+.learning-badge small {
+    display: block;
+}
+
+.learning-badge strong {
+    color: #40564f;
+    font-size: 0.73rem;
+}
+
+.learning-badge small {
+    margin-top: 4px;
+    color: #82918a;
+    font-size: 0.65rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+.learning-stats,
+    .learning-tool-grid,
+    .learning-badge-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+.learning-stats,
+    .learning-tool-grid,
+    .learning-badge-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.practice-hero h1 span,
+.practice-stats strong,
+.practice-card-link,
+.dashboard-stat strong,
+.learning-stat strong,
+.learning-tool-card > span,
+.overall-band strong {
+    color: var(--brand-primary);
+}
+
+.practice-card-link,
+.dashboard-text-link {
+    color: var(--brand-primary);
+}
+
+.practice-card-link:hover,
+.dashboard-text-link:hover {
+    color: var(--brand-primary-dark);
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.learning-challenge-panel,
+.dashboard-challenge-panel {
+    background: linear-gradient(130deg, #f3f2ff, #fff8ef);
+    border-color: #e7e1f8;
+}
+
+.learning-progress-track {
+    background: #efedf7;
+}
+
+.learning-progress-track span {
+    background: linear-gradient(90deg, #5046e5, #8b72ed 72%, #ff883b);
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.content .dashboard-text-link {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    color: #5147c6;
+    background: #f3f2ff;
+    border: 1px solid #e5e1fa;
+    border-radius: 9px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.content .dashboard-text-link:hover {
+    color: #3d35c5;
+    background: #eae7ff;
+    border-color: #cfc8f1;
+    transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.header-signup):not(.resend-code-form button):not(.timer-controls button):not(.chatbot-suggestions button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #e1e3ee;
+    background-color: #292d3d;
+    border-color: #41465a;
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #f0effa;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .practice-hero h1 span,
+html[data-theme="dark"] .practice-stats strong,
+html[data-theme="dark"] .practice-card-link,
+html[data-theme="dark"] .dashboard-stat strong,
+html[data-theme="dark"] .learning-stat strong,
+html[data-theme="dark"] .learning-tool-card > span,
+html[data-theme="dark"] .overall-band strong {
+    color: #c9c1ff;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content :is(.evaluation-notice, .learning-challenge-panel, .dashboard-challenge-panel, .overall-band) {
+    color: #d5d8e5;
+    background: linear-gradient(135deg, #202333, #29263d);
+    border-color: #3a3654;
+}
+
+html[data-theme="dark"] .content .favorite-toggle,
+html[data-theme="dark"] .content .chatbot-suggestions button,
+html[data-theme="dark"] .content .timer-controls button,
+html[data-theme="dark"] .content .dashboard-text-link {
+    color: #d0c8ff;
+    background: #302b54;
+    border-color: #49436d;
+}
+
+html[data-theme="dark"] .content .learning-progress-track {
+    background: #303044;
+}
+</style>
+{% endblock %}
+
+{% block title %}Student Dashboard | WriteBand{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <header class="dashboard-heading">
+        <div>
+            <p class="eyebrow">YOUR LEARNING OVERVIEW</p>
+            <h1>Student dashboard</h1>
+            <p>Track your AI-evaluated writing practice and choose what to work on next.</p>
+        </div>
+        <div class="dashboard-heading-actions">
+            <a class="dashboard-button" href="{% url 'learning:index' %}">Study tools</a>
+            <a class="dashboard-button" href="{% url 'practice:index' %}">Start practice</a>
+        </div>
+    </header>
+
+    <section class="dashboard-stats" aria-label="Writing performance summary">
+        <article class="dashboard-stat">
+            <span>Evaluations completed</span>
+            <strong>{{ total_tests }}</strong>
+            <small>Successful AI evaluations</small>
+        </article>
+        <article class="dashboard-stat">
+            <span>Average band</span>
+            <strong>{{ average_band|floatformat:1|default:"—" }}</strong>
+            <small>Across your evaluated responses</small>
+        </article>
+        <article class="dashboard-stat">
+            <span>Highest band</span>
+            <strong>{{ highest_band|floatformat:1|default:"—" }}</strong>
+            <small>Your highest estimated result</small>
+        </article>
+        <article class="dashboard-stat">
+            <span>Task 1 average</span>
+            <strong>{{ task1_average|floatformat:1|default:"—" }}</strong>
+            <small>{{ task1_count }} evaluation{{ task1_count|pluralize }}</small>
+        </article>
+        <article class="dashboard-stat">
+            <span>Task 2 average</span>
+            <strong>{{ task2_average|floatformat:1|default:"—" }}</strong>
+            <small>{{ task2_count }} evaluation{{ task2_count|pluralize }}</small>
+        </article>
+        <article class="dashboard-stat">
+            <span>Study streak</span>
+            <strong>{{ streak.current }} day{{ streak.current|pluralize }}</strong>
+            <small>Best: {{ streak.best }} day{{ streak.best|pluralize }}</small>
+        </article>
+        <article class="dashboard-stat">
+            <span>Vocabulary saved</span>
+            <strong>{{ vocabulary_count }}</strong>
+            <small><a href="{% url 'learning:vocabulary' %}">Open vocabulary builder</a></small>
+        </article>
+    </section>
+
+    <div class="dashboard-learning-grid">
+        <section class="dashboard-panel dashboard-goal-panel">
+            <div class="dashboard-panel-heading">
+                <div><p class="eyebrow">TODAY'S STUDY GOAL</p><h2>{{ activity_count }} of {{ daily_goal.target_activities }} activities</h2></div>
+                <span class="dashboard-period">{{ streak.active_dates }} study day{{ streak.active_dates|pluralize }} total</span>
+            </div>
+            <div class="learning-progress-track" role="progressbar" aria-label="Daily study goal progress" aria-valuenow="{{ goal_progress }}" aria-valuemin="0" aria-valuemax="100">
+                <span style="width: {{ goal_progress }}%"></span>
+            </div>
+            <form method="post" class="dashboard-goal-form">
+                {% csrf_token %}
+                <input type="hidden" name="range" value="{{ period }}">
+                <label for="{{ goal_form.target_activities.id_for_label }}">{{ goal_form.target_activities.label }}</label>
+                {{ goal_form.target_activities }}
+                {% for error in goal_form.target_activities.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                <button class="dashboard-text-link" type="submit">Update goal</button>
+            </form>
+        </section>
+        <section class="dashboard-panel dashboard-challenge-panel">
+            <p class="eyebrow">DAILY WRITING CHALLENGE</p>
+            {% if daily_prompt %}
+                <h2>{{ daily_prompt.title }}</h2>
+                {% if challenge_complete %}
+                    <p class="learning-success">Today's challenge is complete.</p>
+                {% else %}
+                    <a class="dashboard-text-link" href="{% url 'learning:daily_challenge' %}">Start today's challenge <span aria-hidden="true">→</span></a>
+                {% endif %}
+            {% else %}
+                <p class="dashboard-muted">No active writing prompts are available yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if has_evaluations %}
+        <section class="dashboard-panel dashboard-chart-panel">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <p class="eyebrow">PROGRESS</p>
+                    <h2>Band score progression</h2>
+                </div>
+                <div class="dashboard-chart-controls">
+                    <form method="get" class="dashboard-range-form">
+                        <label class="sr-only" for="analytics-range">Analytics time range</label>
+                        <select id="analytics-range" name="range">
+                            <option value="7d"{% if period == "7d" %} selected{% endif %}>Last 7 days</option>
+                            <option value="30d"{% if period == "30d" %} selected{% endif %}>Last 30 days</option>
+                            <option value="all"{% if period == "all" %} selected{% endif %}>All time</option>
+                        </select>
+                        <button type="submit">Apply</button>
+                    </form>
+                    <span class="dashboard-period">{{ total_tests }} evaluation{{ total_tests|pluralize }}</span>
+                </div>
+            </div>
+            {% if period_delta is not None %}
+                <p class="dashboard-period-change">Average band change vs previous period:
+                    {% if period_delta >= 0 %}<strong class="trend-up">+{{ period_delta|floatformat:1 }}</strong>{% else %}<strong class="trend-down">{{ period_delta|floatformat:1 }}</strong>{% endif %}
+                </p>
+            {% endif %}
+            <div class="dashboard-chart-wrap">
+                <svg class="dashboard-chart" viewBox="0 0 720 222" role="img" aria-labelledby="band-chart-title band-chart-description">
+                    <title id="band-chart-title">Estimated band score progression</title>
+                    <desc id="band-chart-description">Estimated overall band scores for your latest AI evaluations, shown from oldest to newest.</desc>
+                    {% for line in progress_chart.grid %}
+                        <line x1="48" y1="{{ line.y }}" x2="702" y2="{{ line.y }}" class="dashboard-chart-grid"></line>
+                        <text x="36" y="{{ line.label_y }}" text-anchor="end" class="dashboard-chart-tick">{{ line.band }}</text>
+                    {% endfor %}
+                    {% if progress_chart.points|length > 1 %}
+                        <polyline points="{{ progress_chart.polyline }}" class="dashboard-chart-line"></polyline>
+                    {% endif %}
+                    {% for point in progress_chart.points %}
+                        <circle cx="{{ point.x }}" cy="{{ point.y }}" r="5" class="dashboard-chart-point">
+                            <title>{{ point.date|date:"M j, Y" }}: Band {{ point.band|floatformat:1 }}</title>
+                        </circle>
+                    {% endfor %}
+                </svg>
+            </div>
+            <div class="dashboard-chart-dates">
+                <span>{{ progress_chart.start|date:"M j, Y" }}</span>
+                <span>{{ progress_chart.end|date:"M j, Y" }}</span>
+            </div>
+            <p class="dashboard-disclaimer">Band scores are AI estimates for practice, not official IELTS results. Timed exam attempts are not included.</p>
+        </section>
+
+        <div class="dashboard-insights-grid">
+            <section class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <p class="eyebrow">YOUR PATTERNS</p>
+                        <h2>Weakness analysis</h2>
+                    </div>
+                </div>
+                {% if weakest_criteria %}
+                    <h3 class="dashboard-subheading">Criteria to focus on</h3>
+                    <ul class="dashboard-insight-list">
+                        {% for criterion in weakest_criteria %}
+                            <li>
+                                <span>{{ criterion.name }}</span>
+                                <strong>{{ criterion.average|floatformat:1 }} average band</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="dashboard-muted">Criterion-level feedback will appear after your next evaluation.</p>
+                {% endif %}
+                {% if common_weaknesses %}
+                    <h3 class="dashboard-subheading">Common feedback</h3>
+                    <ul class="dashboard-weakness-list">
+                        {% for weakness in common_weaknesses %}
+                            <li>{{ weakness.text }} <span>({{ weakness.count }})</span></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+
+            <section class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <p class="eyebrow">NEXT STEPS</p>
+                        <h2>Practice recommendations</h2>
+                    </div>
+                </div>
+                {% if recommendations %}
+                    <ol class="dashboard-recommendations">
+                        {% for recommendation in recommendations %}
+                            <li>{{ recommendation }}</li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="dashboard-muted">Complete another AI evaluation to get personalized practice suggestions.</p>
+                {% endif %}
+                <a class="dashboard-text-link" href="{% url 'practice:index' %}">Browse writing prompts <span aria-hidden="true">→</span></a>
+                <a class="dashboard-text-link" href="{% url 'learning:weakness_practice' %}">Open focused practice <span aria-hidden="true">→</span></a>
+            </section>
+        </div>
+
+        <section class="dashboard-panel dashboard-history-panel">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <p class="eyebrow">RECENT ACTIVITY</p>
+                    <h2>Recent test history</h2>
+                </div>
+                <a class="dashboard-text-link" href="{% url 'evaluation:index' %}">Evaluate writing <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="dashboard-table-wrap">
+                <table class="dashboard-history">
+                    <thead>
+                        <tr>
+                            <th scope="col">Prompt</th>
+                            <th scope="col">Task</th>
+                            <th scope="col">Estimated band</th>
+                            <th scope="col">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for evaluation in recent_evaluations %}
+                            <tr>
+                                <td>{{ evaluation.prompt.title }}</td>
+                                <td>{{ evaluation.prompt.get_category_display }}</td>
+                                <td><strong>{{ evaluation.overall_band|floatformat:1 }}</strong></td>
+                                <td>{{ evaluation.created_at|date:"M j, Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% else %}
+        <section class="dashboard-panel dashboard-empty-state">
+            <span class="dashboard-empty-mark" aria-hidden="true">W</span>
+            <h2>Your progress starts with a first evaluation</h2>
+            <p>Complete an AI writing evaluation to see your estimated bands, progress chart, feedback patterns, and personalized practice suggestions here.</p>
+            <a class="dashboard-button" href="{% url 'practice:index' %}">Choose a writing prompt</a>
+        </section>
+        <p class="dashboard-disclaimer dashboard-empty-disclaimer">Only successful AI evaluations are included in these dashboard statistics. Timed exam attempts are not included. Band scores are estimates for practice, not official IELTS results.</p>
+    {% endif %}
+
+    <section class="dashboard-panel dashboard-badges-panel">
+        <div class="dashboard-panel-heading">
+            <div><p class="eyebrow">MILESTONES</p><h2>Achievement badges</h2></div>
+            <a class="dashboard-text-link" href="{% url 'learning:index' %}">Study tools <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="learning-badge-grid">
+            {% for badge in earned_achievements %}
+                <article class="learning-badge is-earned">
+                    <span aria-hidden="true">★</span>
+                    <div><strong>{{ badge.title }}</strong><small>{{ badge.description }}</small></div>
+                </article>
+            {% empty %}
+                <p class="dashboard-muted">Complete practice activities to earn your first badge.</p>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+{% endblock %}

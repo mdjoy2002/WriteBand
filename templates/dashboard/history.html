@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block title %}My History | WriteBand{% endblock %}
+
+{% block extra_styles %}
+<style>
+.my-history {
+    --history-ink: #263b40;
+    --history-muted: #71817d;
+    --history-line: #e7e9e2;
+    --history-card: #fff;
+    max-width: 1080px;
+    margin: 35px auto 76px;
+    padding: 0 22px;
+    color: var(--history-ink);
+}
+
+.history-hero {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 22px;
+    padding: clamp(25px, 5vw, 42px);
+    color: #fff;
+    background: linear-gradient(125deg, #3935a5, #6155d9 65%, #8b68da);
+    border-radius: 20px;
+    box-shadow: 0 20px 46px rgb(52 48 138 / 20%);
+}
+
+.history-hero::after {
+    position: absolute;
+    top: -90px;
+    right: -40px;
+    width: 240px;
+    height: 240px;
+    background: rgb(255 255 255 / 9%);
+    border-radius: 50%;
+    content: "";
+}
+
+.history-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.history-hero .eyebrow {
+    margin: 0 0 8px;
+    color: #dedcff;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.history-hero h1 {
+    margin: 0;
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+}
+
+.history-hero > p:last-child {
+    max-width: 640px;
+    margin: 10px 0 0;
+    color: rgb(255 255 255 / 84%);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.history-jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 0 29px;
+}
+
+.history-jump-links a {
+    padding: 9px 13px;
+    color: #4841b2;
+    background: #f1f0ff;
+    border: 1px solid #e3e1ff;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.history-section {
+    margin-top: 30px;
+    scroll-margin-top: 25px;
+}
+
+.history-section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 13px;
+}
+
+.history-section-heading .eyebrow {
+    margin: 0 0 4px;
+    color: #7269d2;
+    font-size: 0.66rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.history-section-heading h2 {
+    margin: 0;
+    color: var(--history-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    font-weight: 500;
+}
+
+.history-count {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    color: #5a55a7;
+    background: #f0efff;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 750;
+}
+
+.history-records {
+    display: grid;
+    gap: 11px;
+}
+
+.history-record {
+    padding: 18px 20px;
+    background: var(--history-card);
+    border: 1px solid var(--history-line);
+    border-radius: 13px;
+    box-shadow: 0 8px 24px rgb(34 47 42 / 4%);
+}
+
+.history-record-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.history-date,
+.history-meta {
+    color: var(--history-muted);
+    font-size: 0.73rem;
+}
+
+.history-record h3 {
+    margin: 5px 0 6px;
+    color: var(--history-ink);
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.history-meta {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.history-record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.history-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 0 12px;
+    color: #fff;
+    background: #5148cf;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.history-link-secondary {
+    color: #5148cf;
+    background: #f1f0ff;
+}
+
+.history-record details {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--history-line);
+}
+
+.history-record summary {
+    color: #5148cf;
+    font-size: 0.75rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.history-response {
+    margin-top: 10px;
+    color: var(--history-ink);
+    font-size: 0.84rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.history-band {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    color: #126e61;
+    background: #e9f6f0;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.history-band strong {
+    display: block;
+    font-size: 1.2rem;
+}
+
+.history-criteria {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-criteria li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--history-muted);
+    font-size: 0.76rem;
+}
+
+.history-criteria strong {
+    color: var(--history-ink);
+}
+
+.history-bullets {
+    margin: 8px 0;
+    padding-left: 20px;
+    color: var(--history-muted);
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.history-chat-question {
+    margin: 12px 0 6px;
+    color: #5148cf;
+    font-size: 0.8rem;
+    font-weight: 750;
+}
+
+.history-chat-answer {
+    margin: 0;
+    color: var(--history-ink);
+    font-size: 0.84rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.history-empty {
+    padding: 23px;
+    color: var(--history-muted);
+    background: #f6f6f1;
+    border: 1px dashed #dfe2d8;
+    border-radius: 12px;
+    font-size: 0.83rem;
+    line-height: 1.65;
+}
+
+.history-empty p {
+    margin: 0;
+}
+
+html[data-theme="dark"] .my-history {
+    --history-ink: #e6e8f1;
+    --history-muted: #a7adbe;
+    --history-line: #383b50;
+    --history-card: #1b1e2b;
+}
+
+html[data-theme="dark"] .history-jump-links a,
+html[data-theme="dark"] .history-count,
+html[data-theme="dark"] .history-link-secondary {
+    color: #d3ceff;
+    background: #302d50;
+    border-color: #49456c;
+}
+
+html[data-theme="dark"] .history-band {
+    color: #a1e2cd;
+    background: #203a38;
+}
+
+html[data-theme="dark"] .history-empty {
+    color: var(--history-muted);
+    background: #202333;
+    border-color: #3a3d50;
+}
+
+@media (max-width: 620px) {
+    .my-history {
+        margin-top: 22px;
+        padding: 0 15px;
+    }
+
+    .history-record-top {
+        flex-direction: column;
+    }
+
+    .history-band {
+        align-self: flex-start;
+    }
+
+    .history-record-actions .history-link {
+        flex: 1 1 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="my-history">
+    <header class="history-hero">
+        <p class="eyebrow">Your learning record</p>
+        <h1>My History</h1>
+        <p>Review saved IELTS task responses, full test attempts, AI evaluations, and your current-session tutor conversation.</p>
+    </header>
+
+    <nav class="history-jump-links" aria-label="History sections">
+        <a href="#task-practice-history">Task practice</a>
+        <a href="#full-exam-history">Full IELTS exams</a>
+        <a href="#evaluation-history">AI evaluations</a>
+        <a href="#chat-history">Tutor conversation</a>
+    </nav>
+
+    <section class="history-section" id="task-practice-history" aria-labelledby="task-history-title">
+        <div class="history-section-heading">
+            <div>
+                <p class="eyebrow">Task 1 and Task 2</p>
+                <h2 id="task-history-title">Writing practice</h2>
+            </div>
+            <span class="history-count">{{ practice_submissions|length }} saved</span>
+        </div>
+        {% if practice_submissions %}
+            <div class="history-records">
+                {% for submission in practice_submissions %}
+                    <article class="history-record">
+                        <div class="history-record-top">
+                            <div>
+                                <span class="history-date">{{ submission.submitted_at|date:"M j, Y · H:i" }}</span>
+                                <h3>{{ submission.prompt.get_category_display }} · {{ submission.prompt.title }}</h3>
+                                <p class="history-meta">{{ submission.word_count }} words saved</p>
+                            </div>
+                        </div>
+                        <details>
+                            <summary>Read saved response</summary>
+                            <div class="history-response">{{ submission.response_text|linebreaksbr }}</div>
+                        </details>
+                        <div class="history-record-actions">
+                            <a class="history-link" href="{% url 'practice:prompt_detail' slug=submission.prompt.slug %}">Open this task</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="history-empty">
+                <p>Your saved Task 1 and Task 2 writing will appear here. Open a prompt and save a response to start your history.</p>
+                <div class="history-record-actions">
+                    <a class="history-link" href="{% url 'practice:index' %}">Browse writing tasks</a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="history-section" id="full-exam-history" aria-labelledby="exam-history-title">
+        <div class="history-section-heading">
+            <div>
+                <p class="eyebrow">Timed tests</p>
+                <h2 id="exam-history-title">Full IELTS exams</h2>
+            </div>
+            <span class="history-count">{{ exam_attempts|length }} attempts</span>
+        </div>
+        {% if exam_attempts %}
+            <div class="history-records">
+                {% for attempt in exam_attempts %}
+                    <article class="history-record">
+                        <span class="history-date">{{ attempt.started_at|date:"M j, Y · H:i" }}</span>
+                        <h3>{{ attempt.task1_prompt.title }} + {{ attempt.task2_prompt.title }}</h3>
+                        {% if attempt.submitted_at %}
+                            <p class="history-meta">{% if attempt.auto_submitted %}Automatically submitted{% else %}Submitted{% endif %} · {{ attempt.total_word_count }} words</p>
+                            <div class="history-record-actions">
+                                <a class="history-link" href="{% url 'practice:exam_attempt_detail' pk=attempt.pk %}">Review attempt</a>
+                            </div>
+                        {% else %}
+                            <p class="history-meta">In progress · Last saved {{ attempt.updated_at|date:"M j · H:i" }}</p>
+                            <div class="history-record-actions">
+                                <a class="history-link" href="{% url 'practice:exam_session' pk=attempt.pk %}">Resume test</a>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="history-empty">
+                <p>Your timed IELTS Task 1 and Task 2 exam attempts will appear here.</p>
+                <div class="history-record-actions">
+                    <a class="history-link" href="{% url 'practice:exam_index' %}">Start a full test</a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="history-section" id="evaluation-history" aria-labelledby="evaluation-history-title">
+        <div class="history-section-heading">
+            <div>
+                <p class="eyebrow">Feedback and estimated bands</p>
+                <h2 id="evaluation-history-title">AI evaluations</h2>
+            </div>
+            <span class="history-count">{{ evaluations|length }} reports</span>
+        </div>
+        {% if evaluations %}
+            <div class="history-records">
+                {% for evaluation in evaluations %}
+                    <article class="history-record">
+                        <div class="history-record-top">
+                            <div>
+                                <span class="history-date">{{ evaluation.created_at|date:"M j, Y · H:i" }}</span>
+                                <h3>{{ evaluation.prompt.get_category_display }} · {{ evaluation.prompt.title }}</h3>
+                                <ul class="history-criteria">
+                                    {% for criterion in evaluation.report.criteria %}
+                                        <li><span>{{ criterion.name|default:criterion.key }}</span><strong>{{ criterion.band|floatformat:1 }}</strong></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="history-band"><span>Estimated band</span><strong>{{ evaluation.overall_band|floatformat:1 }}</strong></div>
+                        </div>
+                        <details>
+                            <summary>View feedback summary</summary>
+                            {% if evaluation.report.strengths %}
+                                <p class="history-meta"><strong>Strengths</strong></p>
+                                <ul class="history-bullets">{% for item in evaluation.report.strengths %}<li>{{ item }}</li>{% endfor %}</ul>
+                            {% endif %}
+                            {% if evaluation.report.weaknesses %}
+                                <p class="history-meta"><strong>Areas to improve</strong></p>
+                                <ul class="history-bullets">{% for item in evaluation.report.weaknesses %}<li>{{ item }}</li>{% endfor %}</ul>
+                            {% endif %}
+                            {% if evaluation.report.improvement_suggestions %}
+                                <p class="history-meta"><strong>Next steps</strong></p>
+                                <ul class="history-bullets">{% for item in evaluation.report.improvement_suggestions %}<li>{{ item }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </details>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="history-empty">
+                <p>Successful AI writing evaluations and their estimated band reports will appear here.</p>
+                <div class="history-record-actions">
+                    <a class="history-link" href="{% url 'evaluation:index' %}">Evaluate your writing</a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="history-section" id="chat-history" aria-labelledby="chat-history-title">
+        <div class="history-section-heading">
+            <div>
+                <p class="eyebrow">Current login session</p>
+                <h2 id="chat-history-title">AI tutor conversation</h2>
+            </div>
+            <span class="history-count">{{ chat_turns|length }} exchanges</span>
+        </div>
+        {% if chat_turns %}
+            <div class="history-records">
+                {% for turn in chat_turns %}
+                    <article class="history-record">
+                        <span class="history-date">Exchange {{ forloop.counter }}{% if turn.provider_label %} · {{ turn.provider_label }}{% endif %}</span>
+                        <p class="history-chat-question">You: {{ turn.question }}</p>
+                        <p class="history-chat-answer">Tutor: {{ turn.answer }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="history-empty">
+                <p>No tutor messages are saved in this login session. Chat messages are session-only and the latest 8 exchanges are kept.</p>
+                <div class="history-record-actions">
+                    <a class="history-link" href="{% url 'chatbot:index' %}">Open AI tutor</a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

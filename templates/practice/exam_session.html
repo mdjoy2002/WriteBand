@@ -1,0 +1,645 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.exam-intro h1,
+.history-heading h1,
+.exam-session-header h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 5vw, 3.65rem);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 1.12;
+}
+
+.exam-session {
+    max-width: 930px;
+    margin: 30px auto 75px;
+}
+
+.exam-session-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.exam-session-header .back-to-practice {
+    margin: 0 0 22px;
+}
+
+.exam-session-header .eyebrow {
+    margin-bottom: 7px;
+}
+
+.exam-session-header h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+.exam-clock {
+    min-width: 140px;
+    padding: 13px 15px;
+    background: #f5f5ee;
+    border: 1px solid #ebe9e0;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.exam-clock span,
+.exam-clock strong {
+    display: block;
+}
+
+.exam-clock span {
+    color: #84918b;
+    font-size: 0.58rem;
+    font-weight: 750;
+    letter-spacing: 0.11em;
+}
+
+.exam-clock strong {
+    margin-top: 4px;
+    color: #1d6259;
+    font-size: 1.8rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+}
+
+.exam-status-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 1px 14px;
+    color: #84918b;
+    font-size: 0.72rem;
+}
+
+.exam-status-row > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #54736a;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    background: #66ae87;
+    border-radius: 50%;
+}
+
+.exam-task-card {
+    margin-bottom: 16px;
+    padding: 23px 24px 18px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.exam-task-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.exam-task-heading .eyebrow {
+    margin-bottom: 5px;
+    font-size: 0.63rem;
+}
+
+.exam-task-heading h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+}
+
+.exam-task-heading h2 span {
+    margin-left: 5px;
+    color: #71817a;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.78rem;
+}
+
+.task-allocation {
+    color: #bf9357;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+}
+
+.task-allocation small {
+    color: #a3aaa5;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.66rem;
+}
+
+.exam-question {
+    margin: 15px 0;
+    padding: 14px 16px;
+    color: #465a54;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    line-height: 1.7;
+}
+
+.exam-question > p {
+    margin: 0;
+}
+
+.exam-question .supporting-info {
+    margin-top: 12px;
+    font-size: 0.74rem;
+}
+
+.exam-question-note {
+    margin-top: 9px !important;
+    color: #72817a;
+    white-space: pre-line;
+}
+
+.exam-editor {
+    width: 100%;
+    min-height: 270px;
+    resize: vertical;
+    padding: 15px 16px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.88rem;
+    line-height: 1.8;
+}
+
+.exam-editor:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.exam-editor-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 9px;
+    color: #77827f;
+    font-size: 0.72rem;
+}
+
+.exam-editor-meta strong {
+    color: #294147;
+}
+
+.exam-submit-bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 18px 0 0;
+    padding: 14px 17px;
+    background: #fffefaeb;
+    border: 1px solid #eeece5;
+    border-radius: 10px;
+    box-shadow: 0 7px 25px #293e380d;
+    backdrop-filter: blur(8px);
+}
+
+.exam-submit-bar > span {
+    color: #77827f;
+    font-size: 0.75rem;
+}
+
+.exam-submit-bar .button {
+    margin: 0;
+}
+
+.supporting-info {
+    margin-top: 17px;
+    padding: 15px 17px;
+    color: #53645e;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.word-target {
+    color: #929b96;
+}
+
+@media (max-width: 620px) {
+.exam-page,
+    .exam-session {
+        margin-top: 24px;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-session-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-clock {
+        width: 100%;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-status-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-task-card {
+        padding: 19px 15px 15px;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-editor {
+        min-height: 245px;
+        padding: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-editor-meta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+
+@media (max-width: 620px) {
+.exam-submit-bar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.question-image {
+    margin: 18px 0;
+    text-align: center;
+}
+
+.question-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+}
+
+.challenge-question-panel .question-image {
+    text-align: left;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}IELTS Writing Test | WriteBand{% endblock %}
+
+{% block content %}
+<div class="exam-session"
+     data-exam-session
+     data-deadline="{{ attempt.deadline_at|date:'c' }}"
+     data-attempt="{{ attempt.pk }}"
+     data-user="{{ user.pk }}"
+     data-autosave-url="{% url 'practice:exam_autosave' pk=attempt.pk %}">
+    <div class="exam-session-header">
+        <div>
+            <a class="back-to-practice" href="{% url 'practice:exam_history' %}">← Attempt history</a>
+            <p class="eyebrow">Full IELTS Writing Test</p>
+            <h1>Stay focused. Keep writing.</h1>
+        </div>
+        <div class="exam-clock" role="timer" aria-live="off">
+            <span>TIME REMAINING</span>
+            <strong data-exam-clock>60:00</strong>
+        </div>
+    </div>
+
+    <div class="exam-status-row">
+        <span><i class="status-dot"></i><span data-exam-save-status aria-live="polite">Autosave is ready</span></span>
+        <span>Your test will submit automatically when time runs out.</span>
+    </div>
+
+    <form method="post" action="{% url 'practice:exam_submit' pk=attempt.pk %}" data-exam-form>
+        {% csrf_token %}
+        <input type="hidden" name="auto_submitted" value="0" data-auto-submitted>
+        <section class="exam-task-card">
+            <div class="exam-task-heading">
+                <div><p class="eyebrow">20 minutes · minimum 150 words</p><h2>Task 1 <span>{{ attempt.task1_prompt.get_category_display }}</span></h2></div>
+                <strong class="task-allocation">01 <small>/ 02</small></strong>
+            </div>
+            <div class="exam-question">
+                <p>{{ attempt.task1_prompt.prompt_text|linebreaksbr }}</p>
+                {% include "practice/_question_image.html" with prompt=attempt.task1_prompt %}
+                {% if attempt.task1_prompt.supporting_info %}<div class="supporting-info">{{ attempt.task1_prompt.supporting_info }}</div>{% endif %}
+            </div>
+            <label class="sr-only" for="exam-task1-response">Task 1 response</label>
+            <textarea id="exam-task1-response" class="exam-editor" name="task1_response" data-task-editor="task1" rows="12" placeholder="Write your Task 1 response here...">{{ attempt.task1_response }}</textarea>
+            <div class="exam-editor-meta"><span><strong data-word-count="task1">0</strong> words <span class="word-target">· target 150</span></span><span>Task 1 allocation: 20 minutes</span></div>
+        </section>
+
+        <section class="exam-task-card">
+            <div class="exam-task-heading">
+                <div><p class="eyebrow">40 minutes · minimum 250 words</p><h2>Task 2 <span>{{ attempt.task2_prompt.get_category_display }}</span></h2></div>
+                <strong class="task-allocation">02 <small>/ 02</small></strong>
+            </div>
+            <div class="exam-question">
+                <p>{{ attempt.task2_prompt.prompt_text|linebreaksbr }}</p>
+                {% include "practice/_question_image.html" with prompt=attempt.task2_prompt %}
+                {% if attempt.task2_prompt.supporting_info %}<p class="exam-question-note">{{ attempt.task2_prompt.supporting_info }}</p>{% endif %}
+            </div>
+            <label class="sr-only" for="exam-task2-response">Task 2 response</label>
+            <textarea id="exam-task2-response" class="exam-editor" name="task2_response" data-task-editor="task2" rows="14" placeholder="Write your Task 2 response here...">{{ attempt.task2_response }}</textarea>
+            <div class="exam-editor-meta"><span><strong data-word-count="task2">0</strong> words <span class="word-target">· target 250</span></span><span>Task 2 allocation: 40 minutes</span></div>
+        </section>
+
+        <div class="exam-submit-bar">
+            <span data-exam-save-status-bottom>Draft autosaves while you write.</span>
+            <button type="submit" class="button button-primary" data-manual-submit>Submit full test</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const exam = document.querySelector("[data-exam-session]");
+    if (!exam) {
+        return;
+    }
+
+    const form = exam.querySelector("[data-exam-form]");
+    const task1 = form.querySelector('[name="task1_response"]');
+    const task2 = form.querySelector('[name="task2_response"]');
+    const clock = exam.querySelector("[data-exam-clock]");
+    const status = exam.querySelector("[data-exam-save-status]");
+    const bottomStatus = exam.querySelector("[data-exam-save-status-bottom]");
+    const autoSubmitted = form.querySelector("[data-auto-submitted]");
+    const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    const saveUrl = exam.dataset.autosaveUrl;
+    const deadline = Date.parse(exam.dataset.deadline);
+    const draftKey = `writeband-exam:${exam.dataset.attempt}:${exam.dataset.user}`;
+    let saveTimeout;
+    let saving = false;
+    let saveAgain = false;
+    let submitting = false;
+
+    const setStatus = (message) => {
+        status.textContent = message;
+        bottomStatus.textContent = message;
+    };
+
+    const updateWordCounts = () => {
+        const count = (value) => value.trim().split(/\s+/u).filter(Boolean).length;
+        exam.querySelector('[data-word-count="task1"]').textContent = String(count(task1.value));
+        exam.querySelector('[data-word-count="task2"]').textContent = String(count(task2.value));
+    };
+
+    const saveDeviceDraft = () => {
+        try {
+            window.localStorage.setItem(
+                draftKey,
+                JSON.stringify({ task1: task1.value, task2: task2.value })
+            );
+            return true;
+        } catch (error) {
+            setStatus("Device autosave unavailable; server autosave will retry.");
+            return false;
+        }
+    };
+
+    try {
+        const storedDraft = window.localStorage.getItem(draftKey);
+        if (storedDraft) {
+            const draft = JSON.parse(storedDraft);
+            if (typeof draft.task1 === "string") {
+                task1.value = draft.task1;
+            }
+            if (typeof draft.task2 === "string") {
+                task2.value = draft.task2;
+            }
+        }
+    } catch (error) {
+        setStatus("Device draft unavailable; server autosave is active.");
+    }
+
+    const saveToServer = async () => {
+        if (submitting) {
+            return;
+        }
+        if (saving) {
+            saveAgain = true;
+            return;
+        }
+
+        saving = true;
+        setStatus("Saving your responses...");
+        const body = new URLSearchParams({
+            task1_response: task1.value,
+            task2_response: task2.value,
+        });
+
+        try {
+            const response = await fetch(saveUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": csrfToken,
+                },
+                body,
+            });
+            if (response.status === 409) {
+                if (Date.now() >= deadline) {
+                    submitExam(true);
+                } else {
+                    window.location.reload();
+                }
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(`Autosave failed with status ${response.status}`);
+            }
+            setStatus(`All changes saved · ${new Date().toLocaleTimeString()}`);
+        } catch (error) {
+            setStatus("Could not sync; your draft is saved on this device.");
+        } finally {
+            saving = false;
+            if (saveAgain && !submitting) {
+                saveAgain = false;
+                saveToServer();
+            }
+        }
+    };
+
+    const onInput = () => {
+        updateWordCounts();
+        saveDeviceDraft();
+        setStatus("Unsaved changes — syncing...");
+        window.clearTimeout(saveTimeout);
+        saveTimeout = window.setTimeout(saveToServer, 1500);
+    };
+
+    task1.addEventListener("input", onInput);
+    task2.addEventListener("input", onInput);
+
+    const submitExam = (automatic) => {
+        if (submitting) {
+            return;
+        }
+        autoSubmitted.value = automatic ? "1" : "0";
+        form.requestSubmit();
+    };
+
+    form.addEventListener("submit", (event) => {
+        if (autoSubmitted.value !== "1" && !window.confirm("Submit your full IELTS Writing test now? You cannot edit it after submission.")) {
+            event.preventDefault();
+            return;
+        }
+        submitting = true;
+        setStatus(autoSubmitted.value === "1" ? "Time is up — submitting your test..." : "Submitting your test...");
+        window.clearTimeout(saveTimeout);
+    });
+
+    const updateTimer = () => {
+        const remaining = Math.max(0, deadline - Date.now());
+        const totalSeconds = Math.ceil(remaining / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        clock.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        if (remaining === 0) {
+            window.clearInterval(timerInterval);
+            submitExam(true);
+        }
+    };
+
+    const timerInterval = window.setInterval(updateTimer, 1000);
+    const autosaveInterval = window.setInterval(saveToServer, 10000);
+    updateWordCounts();
+    updateTimer();
+
+    window.addEventListener("beforeunload", () => {
+        window.clearInterval(timerInterval);
+        window.clearInterval(autosaveInterval);
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,1557 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+.landing-page {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    padding: 0 0 56px;
+    background:
+        radial-gradient(ellipse at 88% 8%, rgb(80 70 229 / 8%), transparent 29rem),
+        radial-gradient(ellipse at 8% 37%, rgb(255 136 59 / 8%), transparent 25rem),
+        radial-gradient(ellipse at 84% 74%, rgb(107 171 154 / 8%), transparent 28rem);
+}
+
+.landing-hero {
+    min-height: 445px;
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    align-items: center;
+    gap: 36px;
+    padding: 58px 0 62px;
+}
+
+.hero-copy {
+    max-width: 590px;
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    margin: 0 8px 1px 0;
+    background: var(--brand-accent);
+    border-radius: 50%;
+}
+
+.hero-copy h1 {
+    margin: 0;
+    color: var(--brand-deep);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(3rem, 5.3vw, 4.65rem);
+    font-weight: 500;
+    letter-spacing: -0.065em;
+    line-height: 1.08;
+}
+
+.hero-copy h1 span {
+    color: var(--brand-primary);
+}
+
+.hero-description {
+    max-width: 485px;
+    margin: 22px 0 0;
+    color: #68767a;
+    font-size: 1.03rem;
+    line-height: 1.8;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 29px;
+}
+
+.hero-note {
+    margin: 15px 0 0;
+    color: #66726f;
+    font-size: 0.78rem;
+}
+
+.hero-banner {
+    width: min(100%, 560px);
+    justify-self: end;
+    display: block;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--brand-primary);
+    box-shadow: 0 22px 55px #5046e52b;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.hero-banner:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 27px 60px #5046e538;
+}
+
+.hero-banner:focus-visible {
+    outline: 3px solid var(--brand-accent);
+    outline-offset: 4px;
+}
+
+.hero-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.task-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.intro-strip {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    align-items: start;
+    gap: 20px;
+    padding: 27px 31px;
+    background: linear-gradient(120deg, rgb(243 242 255 / 96%), rgb(255 255 255 / 88%));
+    border: 1px solid #e5e2ff;
+    border-radius: 16px;
+    box-shadow: 0 18px 45px rgb(33 29 82 / 6%);
+}
+
+.intro-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--brand-primary);
+    border-radius: 13px 13px 13px 4px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+}
+
+.intro-strip .eyebrow {
+    margin: 0 0 5px;
+    font-size: 0.65rem;
+}
+
+.intro-strip h2 {
+    margin: 0 0 5px;
+    color: var(--brand-deep);
+    font-size: 1.16rem;
+}
+
+.intro-strip .intro-copy {
+    max-width: 900px;
+    margin: 0 0 12px;
+    color: #68767a;
+    font-size: 0.91rem;
+    line-height: 1.75;
+}
+
+.intro-strip .intro-tagline {
+    margin: 2px 0 0;
+    color: var(--brand-deep);
+    font-size: 0.91rem;
+    letter-spacing: 0.02em;
+}
+
+.section-block {
+    padding-top: 104px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 35px;
+    margin-bottom: 30px;
+}
+
+.section-heading h2,
+.how-copy h2,
+.closing-cta h2 {
+    margin: 0;
+    color: var(--brand-deep);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 3.5vw, 2.7rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.18;
+}
+
+.section-heading > p {
+    max-width: 385px;
+    margin: 0 0 2px;
+    color: #5f6b68;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.task-card {
+    min-height: 370px;
+    padding: 23px 25px 24px;
+    border: 1px solid rgb(80 70 229 / 8%);
+    border-radius: 13px;
+    box-shadow: 0 10px 28px rgb(33 29 82 / 4%);
+    transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.task-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 38px rgb(33 29 82 / 11%);
+}
+
+.task-card-blue {
+    background: #f0efff;
+}
+
+.task-card-peach {
+    background: #fff2e8;
+}
+
+.task-number {
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.65rem;
+}
+
+.task-label {
+    color: #56635f;
+    font-size: 0.56rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+}
+
+.task-illustration {
+    height: 87px;
+    position: relative;
+    margin: 16px 0 13px;
+    overflow: hidden;
+}
+
+.chart-illustration {
+    display: flex;
+    align-items: end;
+    gap: 11px;
+    padding: 0 0 2px 6px;
+}
+
+.chart-illustration span {
+    width: 25px;
+    display: block;
+    background: #80aea0;
+    border-radius: 5px 5px 0 0;
+}
+
+.chart-illustration span:nth-child(1) { height: 43px; }
+
+.chart-illustration span:nth-child(2) { height: 65px; background: #39877b; }
+
+.chart-illustration span:nth-child(3) { height: 52px; }
+
+.chart-illustration span:nth-child(4) { height: 77px; background: #39877b; }
+
+.chart-illustration i {
+    width: 100px;
+    height: 47px;
+    position: absolute;
+    top: 7px;
+    right: 25%;
+    border-top: 2px solid #cfaa71;
+    border-radius: 50%;
+    transform: rotate(-12deg);
+}
+
+.essay-illustration {
+    width: 138px;
+    height: 84px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 15px;
+    background: #fffefa;
+    border-radius: 7px;
+    box-shadow: 0 6px 18px #604d3510;
+    transform: rotate(-3deg);
+}
+
+.essay-illustration span {
+    height: 4px;
+    display: block;
+    background: #e9e4dc;
+    border-radius: 5px;
+}
+
+.essay-illustration span:nth-child(2) { width: 78%; }
+
+.essay-illustration span:nth-child(3) { width: 89%; }
+
+.essay-illustration i {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    color: #d2a15e;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-style: normal;
+}
+
+.task-card h3 {
+    margin: 0 0 8px;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.45rem;
+    font-weight: 500;
+}
+
+.task-card > p {
+    max-width: 470px;
+    margin: 0;
+    color: #5c6e67;
+    font-size: 0.86rem;
+    line-height: 1.7;
+}
+
+.centered-heading {
+    align-items: center;
+    flex-direction: column;
+    gap: 13px;
+    text-align: center;
+}
+
+.centered-heading > p {
+    max-width: 470px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    padding: 22px 4px 0;
+}
+
+.features-section {
+    margin-top: 60px;
+    padding: 38px 28px 34px;
+    background: linear-gradient(135deg, rgb(243 242 255 / 88%), rgb(255 255 255 / 92%) 62%, rgb(255 243 232 / 88%));
+    border: 1px solid #eeebff;
+    border-radius: 28px;
+    box-shadow: 0 24px 64px rgb(33 29 82 / 6%);
+}
+
+.feature-item {
+    padding: 18px 17px;
+    background: rgb(255 255 255 / 74%);
+    border: 1px solid rgb(238 235 255 / 90%);
+    border-radius: 17px;
+    transition: background-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.feature-item:hover {
+    background: #fff;
+    box-shadow: 0 14px 28px rgb(33 29 82 / 8%);
+    transform: translateY(-4px);
+}
+
+.feature-guide {
+    margin-top: 24px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 78%);
+    border: 1px solid #e8e4f6;
+    border-radius: 15px;
+}
+
+.feature-guide summary {
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 19px;
+    color: var(--brand-deep);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.feature-guide summary::-webkit-details-marker {
+    display: none;
+}
+
+.feature-guide summary:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: -3px;
+}
+
+.feature-guide-toggle {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--brand-primary);
+    background: var(--brand-soft);
+    border-radius: 50%;
+    font-size: 1.25rem;
+    transition: transform 180ms ease;
+}
+
+.feature-guide[open] .feature-guide-toggle {
+    transform: rotate(45deg);
+}
+
+.feature-guide-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 26px;
+    margin: 0;
+    padding: 4px 20px 20px;
+    border-top: 1px solid #eeebf7;
+    list-style: none;
+    counter-reset: feature-guide;
+}
+
+.feature-guide-steps li {
+    display: grid;
+    grid-template-columns: 35px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 20px 0;
+    border-bottom: 1px solid #eeebf7;
+}
+
+.feature-guide-number {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    color: var(--brand-primary);
+    background: var(--brand-soft);
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 750;
+}
+
+.feature-guide-steps h3 {
+    margin: 1px 0 6px;
+    color: var(--brand-deep);
+    font-size: 0.9rem;
+}
+
+.feature-guide-steps p {
+    margin: 0;
+    color: #68767a;
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.feature-guide-steps a {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--brand-primary);
+    font-size: 0.77rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.feature-guide-steps a:hover {
+    text-decoration: underline;
+}
+
+.feature-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 17px;
+    border-radius: 13px;
+    font-size: 1.25rem;
+}
+
+.icon-prompts { color: var(--brand-primary); background: var(--brand-soft); }
+
+.icon-focus { color: #98470f; background: #fff0e5; }
+
+.icon-progress { color: #4b6099; background: #edf0f8; }
+
+.feature-item h3,
+.steps-list h3 {
+    margin: 0 0 7px;
+    color: #294147;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.feature-item p,
+.steps-list p {
+    margin: 0;
+    color: #5f6b68;
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+
+.how-section {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 80px;
+    margin-top: 60px;
+    padding: 44px;
+    background: linear-gradient(125deg, rgb(243 242 255 / 88%), rgb(255 255 255 / 94%) 58%, rgb(255 243 232 / 82%));
+    border: 1px solid #eeebff;
+    border-radius: 28px;
+    box-shadow: 0 22px 58px rgb(33 29 82 / 5%);
+}
+
+.how-copy > p:not(.eyebrow) {
+    max-width: 390px;
+    margin: 16px 0 23px;
+    color: #5f6b68;
+    font-size: 0.91rem;
+    line-height: 1.75;
+}
+
+.steps-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps-list li {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 17px;
+    padding: 18px 0;
+    border-bottom: 1px solid #eeece5;
+}
+
+.steps-list li:first-child {
+    border-top: 1px solid #eeece5;
+}
+
+.pricing-section {
+    margin-bottom: 60px;
+}
+
+.pricing-notice {
+    margin: -7px 0 22px;
+    padding: 13px 16px;
+    color: #74420f;
+    background: #fff3e7;
+    border: 1px solid #ffe0c4;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.course-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 23px;
+    background: #fff;
+    border: 1px solid #e8e5f5;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgb(33 29 82 / 5%);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.course-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px rgb(33 29 82 / 10%);
+}
+
+.course-card-featured {
+    background: linear-gradient(145deg, #f3f2ff, #fff8f1);
+    border-color: #d9d4ff;
+}
+
+.course-category {
+    margin: 0 0 8px;
+    color: var(--brand-primary);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.course-card h3 {
+    margin: 0;
+    color: var(--brand-deep);
+    font-size: 1.18rem;
+}
+
+.course-card > p:not(.course-category, .course-price) {
+    min-height: 3.4em;
+    margin: 11px 0 17px;
+    color: #5f6b68;
+    font-size: 0.84rem;
+    line-height: 1.65;
+}
+
+.course-price {
+    margin: auto 0 14px;
+    color: var(--brand-deep);
+    font-size: 1.65rem;
+    font-weight: 750;
+}
+
+.course-price span,
+.free-plan-price span {
+    color: #69716f;
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.course-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    color: #5147c6;
+    background: #efedff;
+    border-radius: 7px;
+    font-size: 0.77rem;
+    font-weight: 700;
+}
+
+.free-plan-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 30px;
+    margin-top: 22px;
+    padding: 27px 30px;
+    background: linear-gradient(120deg, #f3f2ff, #fff);
+    border: 1px solid #e5e2ff;
+    border-radius: 18px;
+}
+
+.free-plan-card h3 {
+    margin: 0;
+    color: var(--brand-deep);
+    font-size: 1.3rem;
+}
+
+.free-plan-price {
+    margin: 13px 0 0;
+    color: var(--brand-deep);
+    font-size: 1.8rem;
+    font-weight: 750;
+}
+
+.free-plan-card h4 {
+    margin: 0 0 10px;
+    color: var(--brand-deep);
+    font-size: 0.9rem;
+}
+
+.free-plan-card ul {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding-left: 20px;
+    color: #52615f;
+    font-size: 0.84rem;
+    line-height: 1.6;
+}
+
+.free-plan-limit {
+    margin: 14px 0 0;
+    color: #5f6b68;
+    font-size: 0.78rem;
+    line-height: 1.65;
+}
+
+.free-plan-link {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 14px;
+    color: var(--brand-primary);
+    font-size: 0.83rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.free-plan-link:hover {
+    text-decoration: underline;
+}
+
+.step-number {
+    color: #ad4b12;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.18rem;
+}
+
+.closing-cta {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 36px 40px;
+    color: #fff;
+    background: linear-gradient(120deg, #3930b7, #5147e8 68%, #6d63f0);
+    border-radius: 18px;
+    box-shadow: 0 24px 58px rgb(80 70 229 / 20%);
+}
+
+.closing-cta::before {
+    width: 280px;
+    height: 280px;
+    position: absolute;
+    top: -190px;
+    right: 18%;
+    content: "";
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgb(255 255 255 / 5%), 0 0 0 58px rgb(255 255 255 / 4%);
+    pointer-events: none;
+}
+
+.closing-cta > * {
+    position: relative;
+    z-index: 1;
+}
+
+.closing-cta .eyebrow {
+    margin-bottom: 8px;
+    color: #ffbf8f;
+}
+
+.closing-cta h2 {
+    color: #fff;
+    font-size: 2rem;
+}
+
+.closing-cta > div > p:last-child {
+    margin: 8px 0 0;
+    color: #e4e1ff;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 800px) {
+.landing-hero {
+        min-height: auto;
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 25px;
+        padding: 52px 0;
+    }
+}
+
+@media (max-width: 800px) {
+.how-section {
+        gap: 40px;
+    }
+}
+
+@media (max-width: 800px) {
+.course-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+.landing-hero {
+        grid-template-columns: 1fr;
+        padding: 48px 0 38px;
+    }
+}
+
+@media (max-width: 620px) {
+.hero-copy h1 {
+        font-size: clamp(2.8rem, 12vw, 4rem);
+    }
+}
+
+@media (max-width: 620px) {
+.hero-description {
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 620px) {
+.hero-banner {
+        justify-self: center;
+    }
+}
+
+@media (max-width: 620px) {
+.intro-strip {
+        grid-template-columns: 1fr;
+        gap: 13px;
+        padding: 22px;
+    }
+}
+
+@media (max-width: 620px) {
+.section-block {
+        padding-top: 75px;
+    }
+}
+
+@media (max-width: 620px) {
+.section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+.task-grid,
+    .feature-grid,
+    .how-section,
+    .course-grid,
+    .free-plan-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 620px) {
+.task-card {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 620px) {
+.feature-grid {
+        gap: 12px;
+        padding-top: 8px;
+    }
+}
+
+@media (max-width: 620px) {
+.feature-guide-steps {
+        grid-template-columns: 1fr;
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
+@media (max-width: 620px) {
+.feature-guide summary {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+}
+
+@media (max-width: 620px) {
+.feature-item {
+        padding: 8px 0;
+    }
+}
+
+@media (max-width: 620px) {
+.course-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 620px) {
+.course-card > p:not(.course-category, .course-price) {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 620px) {
+.free-plan-card {
+        gap: 22px;
+        padding: 23px 20px;
+    }
+}
+
+@media (max-width: 620px) {
+.feature-icon {
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 620px) {
+.how-section {
+        gap: 35px;
+        padding-bottom: 65px;
+    }
+}
+
+@media (max-width: 620px) {
+.closing-cta {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 28px 24px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal {
+        opacity: 0;
+        transform: var(--scroll-reveal-transform, translateY(30px));
+        transition:
+            opacity 620ms ease,
+            transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: var(--scroll-reveal-delay, 0ms);
+        will-change: opacity, transform;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.intro-strip {
+        --scroll-reveal-transform: translateX(-42px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.tasks-section {
+        --scroll-reveal-transform: translateX(42px) scale(0.98);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.features-section {
+        --scroll-reveal-transform: translateY(38px) scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.how-section {
+        --scroll-reveal-transform: translateX(-38px) scale(0.98);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.pricing-section {
+        --scroll-reveal-transform: translateY(36px) scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.closing-cta {
+        --scroll-reveal-transform: translateY(28px) scale(0.95);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.landing-page > .scroll-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        will-change: auto;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.writing-cursor-mark {
+        width: 20px;
+        height: 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        color: var(--brand-primary);
+        background: radial-gradient(circle at 35% 30%, #fff, rgb(243 242 255 / 94%) 74%);
+        border: 1px solid rgb(80 70 229 / 20%);
+        border-radius: 50%;
+        box-shadow: 0 3px 9px rgb(33 29 82 / 14%), 0 0 7px rgb(80 70 229 / 8%);
+        font-size: 0.65rem;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.65) rotate(-18deg);
+        transition: opacity 180ms ease, transform 180ms ease;
+        user-select: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+.writing-cursor-mark.is-visible {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(1) rotate(0);
+    }
+}
+
+@media (max-width: 620px) {
+.features-section {
+        margin-top: 42px;
+        padding: 28px 18px 24px;
+        border-radius: 22px;
+    }
+}
+
+@media (max-width: 620px) {
+.feature-item {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 620px) {
+.how-section {
+        margin-top: 42px;
+        padding: 28px 20px;
+    }
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+html[data-theme="dark"] .hero-copy h1 span {
+    color: #a99eff;
+}
+
+html[data-theme="dark"] .task-number {
+    color: #c6c9d9;
+}
+
+html[data-theme="dark"] .task-label {
+    color: #c2c7d6;
+}
+
+html[data-theme="dark"] .step-number {
+    color: #ffbf8f;
+}
+
+html[data-theme="dark"] .how-copy > p:not(.eyebrow) {
+    color: #b8bdcc;
+}
+
+html[data-theme="dark"] .feature-guide summary {
+    color: #f0effa;
+}
+
+html[data-theme="dark"] .feature-guide-toggle,
+html[data-theme="dark"] .feature-guide-number {
+    color: #d0c8ff;
+    background: #302b4d;
+}
+
+html[data-theme="dark"] .feature-icon.icon-prompts {
+    color: #c9c1ff;
+    background: #302b54;
+}
+
+html[data-theme="dark"] .feature-icon.icon-focus {
+    color: #ffd1a8;
+    background: #493126;
+}
+
+html[data-theme="dark"] .feature-icon.icon-progress {
+    color: #c2d0ff;
+    background: #29344d;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .feature-guide-steps {
+    border-top-color: #36394c;
+}
+
+html[data-theme="dark"] .feature-guide-steps li {
+    border-bottom-color: #36394c;
+}
+
+html[data-theme="dark"] .feature-guide-steps h3 {
+    color: #f0effa;
+}
+
+html[data-theme="dark"] .feature-guide-steps a {
+    color: #c3baff;
+}
+
+html[data-theme="dark"] .pricing-notice {
+    color: #ffd3aa;
+    background: #38291f;
+    border-color: #5a3b2b;
+}
+
+html[data-theme="dark"] .content .course-card,
+html[data-theme="dark"] .content .free-plan-card {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content .course-card-featured,
+html[data-theme="dark"] .content .course-status {
+    background: #302b54;
+    border-color: #514b77;
+}
+
+html[data-theme="dark"] .content .course-card :is(h3, .course-price),
+html[data-theme="dark"] .content .free-plan-card :is(h3, h4, .free-plan-price) {
+    color: #f0effa;
+}
+
+html[data-theme="dark"] .content .course-card > p:not(.course-category, .course-price),
+html[data-theme="dark"] .content .free-plan-card :is(li, .free-plan-limit) {
+    color: #b8bdcc;
+}
+
+html[data-theme="dark"] .content .course-price span,
+html[data-theme="dark"] .content .free-plan-price span {
+    color: #aeb4c6;
+}
+
+html[data-theme="dark"] .content .course-status,
+html[data-theme="dark"] .content .course-category,
+html[data-theme="dark"] .content .free-plan-link {
+    color: #c9c1ff;
+}
+
+html[data-theme="dark"] .closing-cta {
+    border-color: #5147c6;
+}
+</style>
+{% endblock %}
+
+{% block title %}{{ site_settings.site_name }} | IELTS Writing Practice{% endblock %}
+
+{% block content %}
+<div class="landing-page">
+    <section class="landing-hero">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> {{ site_settings.homepage_eyebrow }}</p>
+            <h1>{{ site_settings.homepage_heading }}<br><span>{{ site_settings.homepage_highlight }}</span></h1>
+            <p class="hero-description">{{ site_settings.homepage_tagline }}</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="{% url 'practice:index' %}">Start practice <span aria-hidden="true">→</span></a>
+                {% if not user.is_authenticated %}
+                    <a class="button button-secondary" href="{% url 'accounts:register' %}">Create free account</a>
+                {% endif %}
+            </div>
+            <p class="hero-note">A focused space for your next writing milestone.</p>
+        </div>
+        <a class="hero-banner" href="{% url 'practice:index' %}" aria-label="Start IELTS writing practice with WriteBand">
+            <img
+                src="{% static 'images/writeband-banner.png' %}"
+                alt="WriteBand: Likho. Shajao. Shobar sathe. Shuru korun."
+                width="2040"
+                height="720"
+            >
+        </a>
+    </section>
+
+    <section class="intro-strip" aria-labelledby="intro-heading">
+        <div class="intro-icon" aria-hidden="true">W</div>
+        <div>
+            <p class="eyebrow">Meet your writing companion</p>
+            <h2 id="intro-heading">About WriteBand</h2>
+            <p class="intro-copy" lang="en">WriteBand is your personal practice space for IELTS Writing, designed to help you become a more confident, skilled, and effective writer.</p>
+            <p class="intro-copy" lang="en">Whether you are preparing for IELTS Academic or General Training, WriteBand provides a structured environment to practise both Writing Task 1 and Task 2, strengthen your grammar and vocabulary, and develop your writing skills step by step.</p>
+            <p class="intro-copy" lang="en">Explore useful writing resources, learn essential grammar rules, practise with topic-based exercises, and work on your essays at your own pace. Build your skills through regular practice, review your progress, identify areas for improvement, and gradually develop the confidence to express your ideas clearly and effectively.</p>
+            <p class="intro-copy" lang="en">Writing is a journey, and every great essay begins with a single draft. With WriteBand, take one step at a time, learn from every attempt, and move closer to your IELTS goals.</p>
+            <p class="intro-tagline" lang="en"><strong>Write. Practise. Improve. Achieve.</strong></p>
+        </div>
+    </section>
+
+    <section class="section-block tasks-section" id="ielts-tasks">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Know what you’re practicing</p>
+                <h2>Two tasks. One stronger you.</h2>
+            </div>
+            <p>Get familiar with both parts of IELTS Writing and make focused practice part of your routine.</p>
+        </div>
+        <div class="task-grid">
+            <article class="task-card task-card-blue">
+                <div class="task-card-top"><span class="task-number">01</span><span class="task-label">ACADEMIC · GENERAL TRAINING</span></div>
+                <div class="task-illustration chart-illustration" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+                <h3>Writing Task 1</h3>
+                <p>Describe visual information in Academic Writing, or write a letter in General Training. Practice presenting details clearly and accurately.</p>
+                <a href="{% url 'practice:index' %}" class="text-link">Explore practice <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="task-card task-card-peach">
+                <div class="task-card-top"><span class="task-number">02</span><span class="task-label">ACADEMIC · GENERAL TRAINING</span></div>
+                <div class="task-illustration essay-illustration" aria-hidden="true"><span></span><span></span><span></span><i>“</i></div>
+                <h3>Writing Task 2</h3>
+                <p>Develop a response to an essay question. Practice organizing your ideas, supporting your points, and building a clear argument.</p>
+                <a href="{% url 'practice:index' %}" class="text-link">Explore practice <span aria-hidden="true">→</span></a>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-block features-section" id="features">
+        <div class="section-heading centered-heading">
+            <div>
+                <p class="eyebrow">Made for steady progress</p>
+                <h2>A little practice goes a long way.</h2>
+            </div>
+            <p>Everything you need to make writing practice feel more focused and less overwhelming.</p>
+        </div>
+        <div class="feature-grid">
+            <article class="feature-item"><span class="feature-icon icon-prompts" aria-hidden="true">✎</span><h3>IELTS writing practice</h3><p>Practice Academic charts, General Training letters, Task 2 essays, and timed full tests.</p></article>
+            <article class="feature-item"><span class="feature-icon icon-focus" aria-hidden="true">◷</span><h3>AI writing evaluation</h3><p>Review estimated bands, IELTS criteria, strengths, weaknesses, and next-step feedback.</p></article>
+            <article class="feature-item"><span class="feature-icon icon-progress" aria-hidden="true">✦</span><h3>AI IELTS tutor</h3><p>Ask questions about your writing, grammar, vocabulary, model answers, and feedback.</p></article>
+            <article class="feature-item"><span class="feature-icon icon-progress" aria-hidden="true">↗</span><h3>Student dashboard</h3><p>Track scores, recent evaluations, progress trends, and personalized recommendations.</p></article>
+            <article class="feature-item"><span class="feature-icon icon-focus" aria-hidden="true">✓</span><h3>Learning tools</h3><p>Browse a large Bengali-English dictionary, build vocabulary, practice grammar, save prompts, and track study goals.</p></article>
+        </div>
+        <p class="feature-access-note">
+            These features are available after you log in or create an account. You can explore what WriteBand offers here before joining.
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}">Create your free account</a>
+                <span>or</span>
+                <a href="{% url 'accounts:login' %}">log in</a>.
+            {% endif %}
+        </p>
+        <details class="feature-guide">
+            <summary>
+                <span>Explore WriteBand step by step</span>
+                <span class="feature-guide-toggle" aria-hidden="true">+</span>
+            </summary>
+            <ol class="feature-guide-steps">
+                <li>
+                    <span class="feature-guide-number">01</span>
+                    <div>
+                        <h3>Create your account</h3>
+                        <p>Register or log in to unlock your personal study tools, save your activity, and follow your progress.</p>
+                        {% if not user.is_authenticated %}<a href="{% url 'accounts:register' %}">Create a free account →</a>{% endif %}
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">02</span>
+                    <div>
+                        <h3>Choose an IELTS writing task</h3>
+                        <p>Practise Academic Task 1 charts and visuals, General Training Task 1 letters, or Task 2 essays. You can also take a timed, full 60-minute writing test.</p>
+                        <a href="{% url 'practice:index' %}">Browse writing practice →</a>
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">03</span>
+                    <div>
+                        <h3>Write and review your response</h3>
+                        <p>Open a prompt, plan your ideas, and write at your own pace. Explore a model answer when one is available for the prompt.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">04</span>
+                    <div>
+                        <h3>Get AI writing feedback</h3>
+                        <p>Submit your response for an estimated band score, IELTS-criteria feedback, strengths, areas to improve, and practical next steps. These scores are for practice, not official IELTS results.</p>
+                        <a href="{% url 'evaluation:index' %}">Try AI evaluation →</a>
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">05</span>
+                    <div>
+                        <h3>Ask the AI IELTS tutor</h3>
+                        <p>Ask questions about writing, grammar, vocabulary, model answers, or evaluation feedback and get help as you study.</p>
+                        <a href="{% url 'chatbot:index' %}">Visit the AI tutor →</a>
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">06</span>
+                    <div>
+                        <h3>Build vocabulary and grammar</h3>
+                        <p>Search the Bengali-English dictionary, practise translating in either direction, and take vocabulary tests. Review grammar rules and examples, then choose topics and exercise counts for a grammar self-test.</p>
+                        <a href="{% url 'learning:index' %}">Explore study tools →</a>
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">07</span>
+                    <div>
+                        <h3>Make practice a daily habit</h3>
+                        <p>Try a daily writing challenge, set a study goal, save favourite prompts, practise areas highlighted by your feedback, and earn study badges.</p>
+                        <a href="{% url 'learning:index' %}">Open your study space →</a>
+                    </div>
+                </li>
+                <li>
+                    <span class="feature-guide-number">08</span>
+                    <div>
+                        <h3>Track your progress</h3>
+                        <p>Use your student dashboard to review completed evaluations, band-score trends, Task 1 and Task 2 performance, recurring weaknesses, and suggested practice.</p>
+                        <a href="{% url 'dashboard:index' %}">View your dashboard →</a>
+                    </div>
+                </li>
+            </ol>
+        </details>
+    </section>
+
+    <section class="section-block how-section" id="how-it-works">
+        <div class="how-copy">
+            <p class="eyebrow">Your next draft starts here</p>
+            <h2>How it works</h2>
+            <p>Keep your practice simple. Choose a task, spend time with your ideas, and come back ready to improve.</p>
+            <a class="button button-primary" href="{% url 'practice:index' %}">Start your first practice <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="steps-list">
+            <li><span class="step-number">01</span><div><h3>Choose your task</h3><p>Pick IELTS Writing Task 1 or Task 2.</p></div></li>
+            <li><span class="step-number">02</span><div><h3>Write your response</h3><p>Settle in and put your ideas into words.</p></div></li>
+            <li><span class="step-number">03</span><div><h3>Keep building</h3><p>Make practice a habit, one session at a time.</p></div></li>
+        </ol>
+    </section>
+
+    <section class="section-block pricing-section" id="courses" aria-labelledby="courses-heading">
+        <div class="section-heading centered-heading">
+            <div>
+                <p class="eyebrow">Choose your learning path</p>
+                <h2 id="courses-heading">Courses and plans</h2>
+            </div>
+            <p>Preview focused IELTS Writing courses, or start with the free WriteBand study tools.</p>
+        </div>
+        <p class="pricing-notice" role="status">Course enrolment and checkout are coming soon. Prices below are previews; no payment can be made yet.</p>
+        <div class="course-grid">
+            <article class="course-card">
+                <p class="course-category">IELTS Writing</p>
+                <h3>Task 1</h3>
+                <p>Focused practice for Academic visuals and General Training letters.</p>
+                <p class="course-price">৳100 <span>one-time</span></p>
+                <span class="course-status">Coming soon</span>
+            </article>
+            <article class="course-card">
+                <p class="course-category">IELTS Writing</p>
+                <h3>Task 2</h3>
+                <p>Build confidence planning and writing clear, well-supported essays.</p>
+                <p class="course-price">৳100 <span>one-time</span></p>
+                <span class="course-status">Coming soon</span>
+            </article>
+            <article class="course-card">
+                <p class="course-category">Study skills</p>
+                <h3>Grammar</h3>
+                <p>Review practical grammar rules, examples, and topic-based exercises.</p>
+                <p class="course-price">৳100 <span>one-time</span></p>
+                <span class="course-status">Coming soon</span>
+            </article>
+            <article class="course-card">
+                <p class="course-category">Study skills</p>
+                <h3>Vocabulary</h3>
+                <p>Strengthen word knowledge with dictionary and vocabulary practice.</p>
+                <p class="course-price">৳100 <span>one-time</span></p>
+                <span class="course-status">Coming soon</span>
+            </article>
+            <article class="course-card course-card-featured">
+                <p class="course-category">Complete package</p>
+                <h3>IELTS Writing Bundle</h3>
+                <p>Preview the full package covering Task 1, Task 2, grammar, and vocabulary.</p>
+                <p class="course-price">৳500 <span>one-time</span></p>
+                <span class="course-status">Coming soon</span>
+            </article>
+        </div>
+        <aside class="free-plan-card" aria-labelledby="free-plan-heading">
+            <div>
+                <p class="eyebrow">Start at no cost</p>
+                <h3 id="free-plan-heading">Free WriteBand account</h3>
+                <p class="free-plan-price">৳0 <span>to get started</span></p>
+            </div>
+            <div>
+                <h4>Included today</h4>
+                <ul>
+                    <li>IELTS Task 1 and Task 2 writing practice</li>
+                    <li>AI writing evaluation and AI tutor access</li>
+                    <li>Grammar, vocabulary, and study tools</li>
+                    <li>Dashboard and progress tracking</li>
+                </ul>
+                <p class="free-plan-limit">A free account is required to use study tools. Paid course access and account-specific free-tier limits are not configured yet; the course checkout is not live.</p>
+                {% if user.is_authenticated %}
+                    <p class="free-plan-link">You are signed in and can use the current free features.</p>
+                {% else %}
+                    <a class="free-plan-link" href="{% url 'accounts:register' %}">Create a free account <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </div>
+        </aside>
+    </section>
+
+    <section class="closing-cta">
+        <div><p class="eyebrow">Your writing journey starts with a draft</p><h2>Ready when you are.</h2><p>Make space for your next writing session.</p></div>
+        <a class="button button-light" href="{% url 'practice:index' %}">Start practice <span aria-hidden="true">→</span></a>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const landingPage = document.querySelector(".landing-page");
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (!landingPage || prefersReducedMotion) {
+        return;
+    }
+
+    const sections = landingPage.querySelectorAll(":scope > section");
+
+    if ("IntersectionObserver" in window && sections.length > 0) {
+        const observer = new IntersectionObserver(
+            (entries, currentObserver) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        currentObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -8% 0px",
+            },
+        );
+
+        const revealPassedSections = () => {
+            const revealLine = window.innerHeight * 0.92;
+
+            sections.forEach((section) => {
+                if (section.getBoundingClientRect().top < revealLine) {
+                    section.classList.add("is-visible");
+                    observer.unobserve(section);
+                }
+            });
+        };
+
+        sections.forEach((section, index) => {
+            section.classList.add("scroll-reveal");
+            section.style.setProperty(
+                "--scroll-reveal-delay",
+                `${Math.min(index * 65, 260)}ms`,
+            );
+            observer.observe(section);
+        });
+
+        window.addEventListener("scroll", revealPassedSections, {
+            passive: true,
+        });
+        revealPassedSections();
+    }
+
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        return;
+    }
+
+    const cursorMark = document.createElement("span");
+    cursorMark.className = "writing-cursor-mark";
+    cursorMark.setAttribute("aria-hidden", "true");
+    cursorMark.textContent = "✎";
+    document.body.append(cursorMark);
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let animationFrame = null;
+
+    const updateCursorPosition = () => {
+        currentX += (targetX - currentX) * 0.24;
+        currentY += (targetY - currentY) * 0.24;
+        cursorMark.style.left = `${currentX}px`;
+        cursorMark.style.top = `${currentY}px`;
+
+        if (Math.abs(targetX - currentX) > 0.5 || Math.abs(targetY - currentY) > 0.5) {
+            animationFrame = requestAnimationFrame(updateCursorPosition);
+        } else {
+            currentX = targetX;
+            currentY = targetY;
+            cursorMark.style.left = `${currentX}px`;
+            cursorMark.style.top = `${currentY}px`;
+            animationFrame = null;
+        }
+    };
+
+    const followPointer = (event) => {
+        targetX = event.clientX;
+        targetY = event.clientY;
+
+        if (!cursorMark.classList.contains("is-visible")) {
+            currentX = targetX;
+            currentY = targetY;
+            cursorMark.style.left = `${currentX}px`;
+            cursorMark.style.top = `${currentY}px`;
+        }
+
+        cursorMark.classList.add("is-visible");
+        if (animationFrame === null) {
+            animationFrame = requestAnimationFrame(updateCursorPosition);
+        }
+    };
+
+    const hideCursorMark = () => cursorMark.classList.remove("is-visible");
+
+    landingPage.addEventListener("pointermove", followPointer, { passive: true });
+    landingPage.addEventListener("pointerleave", hideCursorMark);
+    window.addEventListener("blur", hideCursorMark);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.exam-question .supporting-info {
+    margin-top: 12px;
+    font-size: 0.74rem;
+}
+
+.question-text {
+    margin: 16px 0 0;
+    color: #435751;
+    font-size: 0.91rem;
+    line-height: 1.8;
+}
+
+.supporting-info {
+    margin-top: 17px;
+    padding: 15px 17px;
+    color: #53645e;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.question-image {
+    margin: 18px 0;
+    text-align: center;
+}
+
+.question-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+}
+
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.learning-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.learning-narrow-page {
+    max-width: 900px;
+}
+
+.learning-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.learning-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.learning-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.learning-stat,
+.learning-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.learning-stat small,
+.learning-muted {
+    color: #82918a;
+    font-size: 0.73rem;
+}
+
+.learning-panel {
+    margin-top: 17px;
+    padding: 23px;
+}
+
+.learning-feature-grid .learning-panel {
+    margin-top: 0;
+}
+
+.learning-panel h2,
+.learning-saved-card h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.learning-success {
+    color: #176f62 !important;
+    font-weight: 650;
+}
+
+.learning-goal-form label,
+.learning-form-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #435751;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.learning-goal-form input,
+.learning-form-field input,
+.learning-form-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.learning-form-field textarea {
+    min-height: 150px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.learning-goal-form input:focus,
+.learning-form-field input:focus,
+.learning-form-field textarea:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.learning-entry-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 17px;
+}
+
+.dictionary-search-form .learning-muted {
+    margin: 10px 0 0;
+}
+
+.learning-form-field {
+    display: grid;
+}
+
+.learning-narrow-page .learning-panel > h2 {
+    margin-bottom: 8px;
+}
+
+.learning-empty-state {
+    text-align: center;
+}
+
+.learning-empty-state p {
+    color: #71807a;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.challenge-question-panel > h2 {
+    margin: 0 0 15px;
+}
+
+.challenge-question-panel .question-image {
+    text-align: left;
+}
+
+@media (max-width: 700px) {
+.learning-page {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-heading,
+    .learning-feature-grid,
+    .learning-focus-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-panel {
+        padding: 19px 16px;
+    }
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}Daily Writing Challenge | WriteBand{% endblock %}
+
+{% block content %}
+<section class="learning-page learning-narrow-page">
+    <header class="learning-heading">
+        <div><p class="eyebrow">{{ today|date:"l, F j" }}</p><h1>Daily writing challenge</h1><p>One prompt each day. Complete it to keep your study streak moving.</p></div>
+        <a class="dashboard-button" href="{% url 'learning:index' %}">Study tools</a>
+    </header>
+
+    {% if prompt %}
+        <section class="learning-panel challenge-question-panel">
+            <p class="eyebrow">{{ prompt.get_category_display }}</p>
+            <h2>{{ prompt.title }}</h2>
+            <div class="question-text">{{ prompt.prompt_text|linebreaksbr }}</div>
+            {% include "practice/_question_image.html" with prompt=prompt %}
+            {% if prompt.supporting_info %}<div class="supporting-info">{{ prompt.supporting_info }}</div>{% endif %}
+            {% if completion %}
+                <p class="learning-success">Completed today. Your response is saved in your writing history.</p>
+                <a class="button button-secondary" href="{% url 'evaluation:index' %}?prompt={{ prompt.slug|urlencode }}">Get AI feedback</a>
+            {% else %}
+                <p class="learning-muted">Suggested minimum: {{ min_words }} words.</p>
+                <form method="post" class="learning-entry-form">
+                    {% csrf_token %}
+                    <div class="learning-form-field">
+                        <label for="{{ form.response_text.id_for_label }}">Your response</label>
+                        {{ form.response_text }}
+                        {% for error in form.response_text.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                    <button class="button button-primary" type="submit">Submit today's challenge</button>
+                </form>
+            {% endif %}
+        </section>
+    {% else %}
+        <section class="learning-panel learning-empty-state"><h2>No active prompts</h2><p>An active prompt is needed to run the daily challenge.</p></section>
+    {% endif %}
+</section>
+{% endblock %}

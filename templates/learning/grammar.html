@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.learning-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.learning-narrow-page {
+    max-width: 900px;
+}
+
+.learning-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.learning-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.learning-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.learning-stat,
+.learning-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.learning-panel {
+    margin-top: 17px;
+    padding: 23px;
+}
+
+.learning-feature-grid .learning-panel {
+    margin-top: 0;
+}
+
+.learning-panel h2,
+.learning-saved-card h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.vocabulary-test-review-item.is-correct {
+    border-left: 4px solid #4d9a79;
+}
+
+.vocabulary-test-review-item.is-incorrect {
+    border-left: 4px solid #ca806c;
+}
+
+.learning-narrow-page .learning-panel > h2 {
+    margin-bottom: 8px;
+}
+
+.learning-empty-state {
+    text-align: center;
+}
+
+.learning-empty-state p {
+    color: #71807a;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.grammar-question-panel > h2 {
+    margin-top: 6px;
+}
+
+.grammar-answer-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.grammar-option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 15px;
+    color: #53645e;
+    background: #fbfbf7;
+    border: 1px solid #eeeee7;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    cursor: pointer;
+}
+
+.grammar-option:has(input:checked) {
+    background: #f1f7f2;
+    border-color: #9dc2b6;
+}
+
+.grammar-option input {
+    accent-color: #167c70;
+}
+
+.grammar-feedback {
+    margin: 18px 0;
+    padding: 14px 16px;
+    color: #705f46;
+    background: #fbf5e9;
+    border: 1px solid #eee2c9;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.grammar-feedback.is-correct {
+    color: #35574f;
+    background: #f1f7f2;
+    border-color: #dcebe1;
+}
+
+.grammar-feedback p {
+    margin: 7px 0 0;
+}
+
+@media (max-width: 700px) {
+.learning-page {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-heading,
+    .learning-feature-grid,
+    .learning-focus-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-panel {
+        padding: 19px 16px;
+    }
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}Grammar Practice | WriteBand{% endblock %}
+
+{% block content %}
+<section class="learning-page learning-narrow-page">
+    <header class="learning-heading">
+        <div><p class="eyebrow">SHORT DAILY DRILL</p><h1>Grammar practice</h1><p>{{ correct_count }} correct out of {{ attempt_count }} attempts so far.</p></div>
+        <a class="dashboard-button" href="{% url 'learning:grammar_guide' %}">Grammar rules</a>
+        <a class="dashboard-button" href="{% url 'learning:grammar_test' %}">Choose topics and test</a>
+    </header>
+
+    {% if question %}
+        <section class="learning-panel grammar-question-panel">
+            <p class="eyebrow">{{ question.get_category_display }} · {{ question.get_difficulty_display }}</p>
+            <h2>{{ question.question_text }}</h2>
+            {% if feedback %}
+                <div class="grammar-feedback{% if feedback.is_correct %} is-correct{% else %} is-incorrect{% endif %}" role="status">
+                    <strong>{% if feedback.is_correct %}Correct!{% else %}Not quite.{% endif %}</strong>
+                    {% if not feedback.is_correct %}<p>Correct answer: {{ feedback.correct_answer }}</p>{% endif %}
+                    <p>{{ feedback.explanation }}</p>
+                </div>
+                <a class="button button-primary" href="{% url 'learning:grammar' %}?question={{ next_question.pk }}">Next exercise</a>
+            {% else %}
+                {% if answer_error %}<p class="field-error" role="alert">{{ answer_error }}</p>{% endif %}
+                <form method="post" class="grammar-answer-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="question_id" value="{{ question.pk }}">
+                    {% for option in question.options %}
+                        <label class="grammar-option">
+                            <input type="radio" name="answer" value="{{ option }}">
+                            <span>{{ option }}</span>
+                        </label>
+                    {% endfor %}
+                    <button class="button button-primary" type="submit">Check answer</button>
+                </form>
+            {% endif %}
+        </section>
+    {% else %}
+        <section class="learning-panel learning-empty-state"><h2>Exercises are being prepared</h2><p>There are no active grammar questions yet.</p></section>
+    {% endif %}
+</section>
+{% endblock %}

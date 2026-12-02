@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.learning-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.learning-narrow-page {
+    max-width: 900px;
+}
+
+.learning-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.learning-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.learning-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.learning-stat,
+.learning-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.learning-stat small,
+.learning-muted {
+    color: #82918a;
+    font-size: 0.73rem;
+}
+
+.learning-panel {
+    margin-top: 17px;
+    padding: 23px;
+}
+
+.learning-feature-grid .learning-panel {
+    margin-top: 0;
+}
+
+.learning-panel h2,
+.learning-saved-card h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.learning-progress-track {
+    height: 9px;
+    margin-top: 14px;
+    overflow: hidden;
+    background: #e9eee9;
+    border-radius: 10px;
+}
+
+.learning-progress-track span {
+    display: block;
+    height: 100%;
+    background: #248476;
+    border-radius: inherit;
+    transition: width 180ms ease;
+}
+
+.dictionary-search-form .learning-muted {
+    margin: 10px 0 0;
+}
+
+.dictionary-practice-card {
+    max-width: 720px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.dictionary-practice-card > h2 {
+    margin: 8px 0 24px;
+    color: #294147;
+    font-size: clamp(1.7rem, 5vw, 2.7rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.dictionary-practice-form {
+    display: grid;
+    gap: 11px;
+}
+
+.dictionary-practice-form label {
+    color: #435751;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.dictionary-practice-form input:not([type="hidden"]),
+.dictionary-practice-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.dictionary-practice-form input:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.vocabulary-test-review {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.vocabulary-test-review-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px;
+    background: #fbfbf7;
+    border: 1px solid #eeeee7;
+    border-radius: 8px;
+}
+
+.vocabulary-test-review-item.is-correct {
+    border-left: 4px solid #4d9a79;
+}
+
+.vocabulary-test-review-item.is-incorrect {
+    border-left: 4px solid #ca806c;
+}
+
+.vocabulary-test-review-item .eyebrow {
+    margin-bottom: 6px;
+}
+
+.vocabulary-test-review-item h3,
+.vocabulary-test-review-item p {
+    margin: 4px 0;
+}
+
+.vocabulary-test-review-item h3 {
+    color: #40564f;
+    font-size: 0.95rem;
+}
+
+.vocabulary-test-review-item p,
+.vocabulary-test-review-item > strong {
+    color: #65756e;
+    font-size: 0.78rem;
+}
+
+.vocabulary-test-restart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.learning-narrow-page .learning-panel > h2 {
+    margin-bottom: 8px;
+}
+
+.grammar-feedback {
+    margin: 18px 0;
+    padding: 14px 16px;
+    color: #705f46;
+    background: #fbf5e9;
+    border: 1px solid #eee2c9;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.grammar-feedback.is-correct {
+    color: #35574f;
+    background: #f1f7f2;
+    border-color: #dcebe1;
+}
+
+.grammar-feedback p {
+    margin: 7px 0 0;
+}
+
+@media (max-width: 700px) {
+.learning-page {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-heading,
+    .learning-feature-grid,
+    .learning-focus-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-panel {
+        padding: 19px 16px;
+    }
+}
+
+@media (max-width: 700px) {
+.vocabulary-test-review-item {
+        flex-direction: column;
+    }
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.learning-progress-track {
+    background: #efedf7;
+}
+
+.learning-progress-track span {
+    background: linear-gradient(90deg, #5046e5, #8b72ed 72%, #ff883b);
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content .learning-progress-track {
+    background: #303044;
+}
+</style>
+{% endblock %}
+
+{% block title %}Vocabulary Test | WriteBand{% endblock %}
+
+{% block content %}
+<section class="learning-page learning-narrow-page">
+    <header class="learning-heading">
+        <div>
+            <p class="eyebrow">CHECK YOURSELF</p>
+            <h1>Vocabulary test</h1>
+            <p>Practise common beginner words, choose the test length, then review your answers.</p>
+        </div>
+        <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Quick practice</a>
+    </header>
+
+    {% if not quiz %}
+        <section class="learning-panel">
+            <p class="eyebrow">SET UP YOUR TEST</p>
+            <h2>Choose your test length</h2>
+            <p class="learning-muted">{{ easy_word_count }} easy words are available.</p>
+            <form method="post" class="dictionary-practice-form vocabulary-test-setup">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="start">
+                {% if setup_form.non_field_errors %}<p class="field-error" role="alert">{{ setup_form.non_field_errors }}</p>{% endif %}
+                <label for="{{ setup_form.question_count.id_for_label }}">{{ setup_form.question_count.label }} (1–100)</label>
+                {{ setup_form.question_count }}
+                {% for error in setup_form.question_count.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+
+                <label for="{{ setup_form.direction.id_for_label }}">Translation direction</label>
+                {{ setup_form.direction }}
+                {% for error in setup_form.direction.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+
+                <button class="button button-primary" type="submit">Start test</button>
+            </form>
+        </section>
+    {% elif completed %}
+        <section class="learning-panel vocabulary-test-results">
+            <p class="eyebrow">TEST COMPLETE</p>
+            <h2>Your score: {{ score }} / {{ question_count }}</h2>
+            <p class="learning-muted">{{ score|floatformat:0 }} correct answers out of {{ question_count }}. Review each answer below.</p>
+
+            <div class="vocabulary-test-review">
+                {% for result in review_rows %}
+                    <article class="vocabulary-test-review-item{% if result.is_correct %} is-correct{% else %} is-incorrect{% endif %}">
+                        <div>
+                            <span class="eyebrow">Question {{ forloop.counter }} · {% if result.direction == "english_to_bengali" %}English → বাংলা{% else %}বাংলা → English{% endif %}</span>
+                            <h3 lang="{% if result.direction == 'english_to_bengali' %}en{% else %}bn{% endif %}">{{ result.prompt }}</h3>
+                            <p>Your answer: <span lang="{% if result.direction == 'english_to_bengali' %}bn{% else %}en{% endif %}">{{ result.submitted_answer }}</span></p>
+                            {% if not result.is_correct %}<p>Correct answer: <span lang="{% if result.direction == 'english_to_bengali' %}bn{% else %}en{% endif %}">{{ result.expected_answer }}</span></p>{% endif %}
+                        </div>
+                        <strong>{% if result.is_correct %}Correct{% else %}Review{% endif %}</strong>
+                    </article>
+                {% endfor %}
+            </div>
+            <form method="post" class="vocabulary-test-restart">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="restart">
+                <button class="button button-primary" type="submit">Start another test</button>
+                <a class="button button-secondary" href="{% url 'learning:dictionary' %}">Browse dictionary</a>
+            </form>
+        </section>
+    {% else %}
+        <section class="learning-panel dictionary-practice-card">
+            <p class="eyebrow">QUESTION {{ current_index|add:1 }} OF {{ question_count }} · {% if quiz.direction == "mixed" %}MIXED DIRECTIONS{% elif current_direction == "english_to_bengali" %}ENGLISH → BANGLA{% else %}BANGLA → ENGLISH{% endif %}</p>
+            <div class="learning-progress-track" role="progressbar" aria-label="Test progress" aria-valuenow="{{ current_index }}" aria-valuemin="0" aria-valuemax="{{ question_count }}">
+                <span style="width: {{ progress_percent }}%;"></span>
+            </div>
+
+            {% if last_feedback %}
+                <div class="grammar-feedback{% if last_feedback.is_correct %} is-correct{% else %} is-incorrect{% endif %}" role="status">
+                    <strong>{% if last_feedback.is_correct %}Correct!{% else %}Not quite.{% endif %}</strong>
+                    {% if not last_feedback.is_correct %}<p>Correct answer: <span lang="{% if last_feedback.direction == 'english_to_bengali' %}bn{% else %}en{% endif %}">{{ last_feedback.expected_answer }}</span></p>{% endif %}
+                </div>
+            {% endif %}
+
+            <h2 lang="{% if current_direction == 'english_to_bengali' %}en{% else %}bn{% endif %}">{% if current_direction == "english_to_bengali" %}{{ current_entry.english_word }}{% else %}{{ current_entry.bengali_meaning }}{% endif %}</h2>
+            <form method="post" class="dictionary-practice-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="answer">
+                {{ answer_form.direction }}
+                {{ answer_form.entry }}
+                <label for="{{ answer_form.answer.id_for_label }}">{% if current_direction == "english_to_bengali" %}বাংলা অর্থ লিখুন{% else %}Write the English word{% endif %}</label>
+                {{ answer_form.answer }}
+                {% for error in answer_form.answer.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                {% if answer_form.non_field_errors %}<p class="field-error" role="alert">{{ answer_form.non_field_errors }}</p>{% endif %}
+                <button class="button button-primary" type="submit">Submit answer</button>
+            </form>
+        </section>
+    {% endif %}
+</section>
+{% endblock %}

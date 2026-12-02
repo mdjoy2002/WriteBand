@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+
+
+{% block title %}AI IELTS Tutor | WriteBand{% endblock %}
+
+{% block content %}
+<style>
+/* ==========================================================================
+   WriteBand · AI IELTS Tutor
+   Everything is scoped under .chatbot-page so it cannot leak into other pages.
+   ========================================================================== */
+.chatbot-page {
+    --wb-indigo: #4F46E5;
+    --wb-indigo-dark: #3730A3;
+    --wb-indigo-soft: #EEF2FF;
+    --wb-indigo-line: #C7D2FE;
+    --wb-orange: #FF8A3D;
+    --wb-orange-soft: #FFF4EB;
+    --wb-ink: #1E1B4B;
+    --wb-text: #374151;
+    --wb-muted: #6B7280;
+    --wb-line: #E5E7EB;
+    --wb-surface: #FFFFFF;
+    --wb-shadow: 0 14px 34px -20px rgba(30, 27, 75, .35);
+
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 72px;
+    color: var(--wb-text);
+    font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+.chatbot-page *, .chatbot-page *::before, .chatbot-page *::after { box-sizing: border-box; }
+
+/* ---------- Back link ---------- */
+.chatbot-page .back-to-practice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--wb-indigo-soft);
+    color: var(--wb-indigo-dark);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+.chatbot-page .back-to-practice:hover { background: var(--wb-indigo-line); transform: translateX(-2px); }
+
+/* ---------- Hero ---------- */
+.chatbot-page .chatbot-heading {
+    position: relative;
+    overflow: hidden;
+    margin: 18px 0 20px;
+    padding: 38px 44px;
+    border-radius: 24px;
+    color: #fff;
+    background: linear-gradient(135deg, #4F46E5 0%, #4338CA 55%, #3730A3 100%);
+    box-shadow: 0 22px 44px -22px rgba(79, 70, 229, .65);
+}
+.chatbot-page .chatbot-heading::before,
+.chatbot-page .chatbot-heading::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.chatbot-page .chatbot-heading::before { width: 320px; height: 320px; top: -140px; right: -70px; background: rgba(255, 255, 255, .08); }
+.chatbot-page .chatbot-heading::after { width: 130px; height: 130px; bottom: -56px; right: 190px; background: rgba(255, 138, 61, .30); }
+.chatbot-page .chatbot-heading > * { position: relative; z-index: 1; }
+.chatbot-page .chatbot-heading .eyebrow {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    letter-spacing: .06em;
+}
+.chatbot-page .chatbot-heading h1 {
+    margin: 14px 0 10px;
+    color: #fff;
+    font-size: clamp(28px, 4.2vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+.chatbot-page .chatbot-heading p:not(.eyebrow) {
+    max-width: 540px;
+    margin: 0;
+    color: rgba(255, 255, 255, .86);
+    font-size: 16px;
+    line-height: 1.7;
+}
+.chatbot-page .hero-mark {
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    width: 124px;
+    height: 124px;
+    transform: translateY(-50%);
+    z-index: 1;
+}
+
+.chatbot-page .eyebrow {
+    margin: 0;
+    color: var(--wb-indigo);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* ---------- Privacy notice ---------- */
+.chatbot-page .evaluation-notice {
+    display: flex;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 14px 18px;
+    border: 1px solid #FFD9BC;
+    border-radius: 16px;
+    background: var(--wb-orange-soft);
+    color: #7A3E10;
+    font-size: 13px;
+    line-height: 1.65;
+}
+.chatbot-page .evaluation-notice svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: #E26A14; }
+.chatbot-page .evaluation-notice strong { display: block; margin-bottom: 2px; color: #5C2A08; font-size: 13.5px; }
+
+/* ---------- Alerts ---------- */
+.chatbot-page .evaluation-error {
+    margin: 0 0 20px;
+    padding: 14px 18px;
+    border: 1px solid #FECACA;
+    border-radius: 14px;
+    background: #FEF2F2;
+    color: #991B1B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.chatbot-page .evaluation-error code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(153, 27, 27, .08);
+    font-size: 13px;
+}
+
+/* ---------- Layout ---------- */
+.chatbot-page .chatbot-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 24px;
+    align-items: start;
+}
+.chatbot-page .chatbot-side { position: sticky; top: 20px; }
+
+/* ---------- Context card ---------- */
+.chatbot-page .chatbot-context {
+    padding: 22px;
+    border: 1px solid var(--wb-line);
+    border-radius: 20px;
+    background: var(--wb-surface);
+    box-shadow: var(--wb-shadow);
+}
+.chatbot-page .chatbot-context h2 {
+    margin: 4px 0 14px;
+    color: var(--wb-ink);
+    font-size: 18px;
+    font-weight: 700;
+}
+.chatbot-page .chatbot-context p { margin: 10px 0 0; font-size: 14px; line-height: 1.7; }
+.chatbot-page .chatbot-context p strong { color: var(--wb-ink); }
+.chatbot-page .chatbot-context-prompt {
+    padding: 10px 14px;
+    border-left: 3px solid var(--wb-indigo-line);
+    border-radius: 0 12px 12px 0;
+    background: #F8FAFC;
+    color: var(--wb-muted);
+}
+.chatbot-page .chatbot-context-band { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.chatbot-page .chatbot-context-band strong {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--wb-orange);
+    color: #3B1D00 !important;
+    font-size: 17px;
+    font-weight: 700;
+}
+.chatbot-page .chatbot-context-response {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--wb-indigo-soft);
+    color: var(--wb-ink);
+}
+.chatbot-page .chatbot-context-available {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid #BBF7D0;
+    border-radius: 999px;
+    background: #F0FDF4;
+    color: #166534;
+    font-size: 13px !important;
+    font-weight: 500;
+}
+.chatbot-page .chatbot-context-available::before { content: "\2713"; font-weight: 700; }
+
+/* ---------- Chat panel ---------- */
+.chatbot-page .chatbot-panel {
+    overflow: hidden;
+    border: 1px solid var(--wb-line);
+    border-radius: 24px;
+    background: var(--wb-surface);
+    box-shadow: var(--wb-shadow);
+}
+.chatbot-page .chatbot-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 26px;
+    border-bottom: 1px solid var(--wb-line);
+}
+.chatbot-page .chatbot-panel-heading h2 { margin: 4px 0 0; color: var(--wb-ink); font-size: 20px; font-weight: 700; line-height: 1.3; }
+.chatbot-page .chatbot-clear {
+    padding: 8px 16px;
+    border: 1px solid var(--wb-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--wb-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: none;
+    transition: all .2s ease;
+}
+.chatbot-page .chatbot-clear:hover { border-color: #FECACA; background: #FEF2F2; color: #B91C1C; }
+
+/* Suggestions */
+.chatbot-page .chatbot-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 26px;
+    border-bottom: 1px solid var(--wb-line);
+    background: #FAFAFF;
+}
+.chatbot-page .chatbot-suggestions button {
+    padding: 8px 14px;
+    border: 1px solid var(--wb-indigo-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--wb-indigo-dark);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+}
+.chatbot-page .chatbot-suggestions button::before { content: "\2726"; margin-right: 7px; color: var(--wb-orange); }
+.chatbot-page .chatbot-suggestions button:hover {
+    border-color: var(--wb-indigo);
+    background: var(--wb-indigo);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Transcript */
+.chatbot-page .chatbot-transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 320px;
+    max-height: 560px;
+    padding: 26px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FBFBFF 100%);
+    scrollbar-width: thin;
+    scrollbar-color: var(--wb-indigo-line) transparent;
+}
+.chatbot-page .chatbot-turn { display: flex; flex-direction: column; gap: 16px; animation: wb-rise .35s ease both; }
+.chatbot-page .chatbot-message { display: flex; gap: 12px; max-width: 90%; }
+.chatbot-page .chatbot-message-user { align-self: flex-end; }
+.chatbot-page .chatbot-message-tutor { align-self: flex-start; }
+.chatbot-page .chatbot-message-body { min-width: 0; }
+.chatbot-page .chatbot-message span {
+    display: block;
+    margin: 0 4px 6px;
+    color: var(--wb-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+.chatbot-page .chatbot-message-user span { text-align: right; }
+.chatbot-page .chatbot-message p {
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 20px;
+    font-size: 15.5px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+.chatbot-page .chatbot-message-user p {
+    border-bottom-right-radius: 6px;
+    background: linear-gradient(135deg, #4F46E5, #4338CA);
+    color: #fff;
+    box-shadow: 0 12px 22px -14px rgba(79, 70, 229, .9);
+}
+.chatbot-page .chatbot-message-tutor p {
+    border: 1px solid #E0E7FF;
+    border-bottom-left-radius: 6px;
+    background: var(--wb-indigo-soft);
+    color: var(--wb-ink);
+}
+.chatbot-page .chatbot-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4F46E5, #4338CA);
+    box-shadow: 0 0 0 3px #FFE7D3;
+}
+.chatbot-page .chatbot-avatar svg { width: 22px; height: 22px; }
+
+/* Empty state */
+.chatbot-page .chatbot-empty {
+    max-width: 420px;
+    margin: auto;
+    padding: 12px 8px;
+    color: var(--wb-muted);
+    text-align: center;
+}
+.chatbot-page .chatbot-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 16px;
+    border-radius: 24px;
+    background: var(--wb-indigo-soft);
+    box-shadow: 0 0 0 6px #F5F7FF;
+}
+.chatbot-page .chatbot-empty-icon svg { width: 42px; height: 42px; }
+.chatbot-page .chatbot-empty p { margin: 0; font-size: 15px; line-height: 1.8; }
+
+/* Typing indicator (added by script on submit) */
+.chatbot-page .chatbot-typing p { display: flex; align-items: center; gap: 5px; padding: 18px 20px; }
+.chatbot-page .chatbot-typing i {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--wb-indigo);
+    opacity: .35;
+    animation: wb-dot 1.1s infinite ease-in-out;
+}
+.chatbot-page .chatbot-typing i:nth-child(2) { animation-delay: .15s; }
+.chatbot-page .chatbot-typing i:nth-child(3) { animation-delay: .3s; }
+
+/* Composer */
+.chatbot-page .chatbot-composer { padding: 18px 26px 22px; border-top: 1px solid var(--wb-line); background: #fff; }
+.chatbot-page .chatbot-field label { display: block; margin-bottom: 8px; color: var(--wb-ink); font-size: 13.5px; font-weight: 600; }
+.chatbot-page .chatbot-field textarea,
+.chatbot-page .chatbot-field input[type="text"] {
+    display: block;
+    width: 100%;
+    min-height: 100px;
+    max-height: 260px;
+    padding: 14px 16px;
+    border: 1.5px solid #D9DCF0;
+    border-radius: 16px;
+    background: #FAFAFF;
+    color: var(--wb-ink);
+    font: inherit;
+    font-size: 15.5px;
+    line-height: 1.7;
+    resize: vertical;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.chatbot-page .chatbot-field textarea::placeholder { color: #9CA3AF; }
+.chatbot-page .chatbot-field textarea:focus,
+.chatbot-page .chatbot-field input[type="text"]:focus {
+    outline: none;
+    border-color: var(--wb-indigo);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, .14);
+}
+.chatbot-page .field-error { margin: 8px 0 0; color: #B91C1C; font-size: 13px; }
+.chatbot-page .chatbot-composer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 18px;
+    margin-top: 14px;
+}
+.chatbot-page .chatbot-composer-actions > span { flex: 1 1 260px; color: var(--wb-muted); font-size: 12.5px; line-height: 1.6; }
+.chatbot-page .chatbot-composer .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #4F46E5, #4338CA);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 14px 24px -14px rgba(79, 70, 229, .95);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.chatbot-page .chatbot-composer .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.chatbot-page .chatbot-composer .button:active { transform: translateY(0); }
+.chatbot-page .chatbot-composer .button:disabled { opacity: .65; cursor: progress; transform: none; }
+
+/* Focus rings for keyboard users */
+.chatbot-page a:focus-visible,
+.chatbot-page button:focus-visible { outline: 3px solid rgba(255, 138, 61, .65); outline-offset: 2px; }
+
+/* Animations */
+@keyframes wb-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes wb-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+    .chatbot-page *, .chatbot-page *::before, .chatbot-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Responsive */
+@media (max-width: 940px) {
+    .chatbot-page .chatbot-layout { grid-template-columns: minmax(0, 1fr); }
+    .chatbot-page .chatbot-side { position: static; }
+    .chatbot-page .hero-mark { display: none; }
+}
+@media (max-width: 640px) {
+    .chatbot-page { padding: 18px 14px 56px; }
+    .chatbot-page .chatbot-heading { padding: 28px 22px; border-radius: 20px; }
+    .chatbot-page .chatbot-heading::after { right: -30px; bottom: -70px; }
+    .chatbot-page .chatbot-panel { border-radius: 20px; }
+    .chatbot-page .chatbot-panel-heading,
+    .chatbot-page .chatbot-suggestions,
+    .chatbot-page .chatbot-composer { padding-left: 16px; padding-right: 16px; }
+    .chatbot-page .chatbot-transcript { padding: 18px 14px; max-height: 480px; }
+    .chatbot-page .chatbot-message { max-width: 100%; }
+    .chatbot-page .chatbot-avatar { width: 32px; height: 32px; border-radius: 10px; }
+    .chatbot-page .chatbot-composer .button { width: 100%; justify-content: center; }
+}
+</style>
+
+<div class="chatbot-page">
+    <a class="back-to-practice" href="{% url 'practice:index' %}">← Back to writing practice</a>
+
+    <header class="chatbot-heading">
+        <svg class="hero-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <rect x="8" y="8" width="104" height="104" rx="28" fill="#FFFFFF"/>
+            <path d="M30 40 L45 82 L60 54 L75 82 L90 40" fill="none" stroke="#4F46E5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28 94 Q60 106 92 94" fill="none" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="90" cy="40" r="6" fill="#FF8A3D"/>
+        </svg>
+        <p class="eyebrow">Your IELTS writing study partner</p>
+        <h1>Ask, understand, and improve.</h1>
+        <p>Discuss grammar, vocabulary, your evaluation, or a model answer with the AI tutor.</p>
+    </header>
+
+    <aside class="evaluation-notice" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3Z"/>
+            <path d="M12 8v4"/><path d="M12 16h.01"/>
+        </svg>
+        <div>
+            <strong>Before you send</strong>
+            When you send a message, your question and available task, response, model answer,
+            and evaluation report are sent to a configured provider. If it fails, a fallback provider
+            may also receive the same information. Provider usage limits or fees may apply. Avoid sharing
+            sensitive personal information. AI feedback and band estimates are for practice, not official IELTS results.
+        </div>
+    </aside>
+
+    {% if not is_configured %}
+        <p class="evaluation-error" role="alert">
+            No chatbot provider is configured. Add <code>GROQ_API_KEY</code> or
+            <code>OPENROUTER_API_KEY</code> to your local <code>.env</code> file and restart Django.
+        </p>
+    {% endif %}
+    {% if error %}
+        <p class="evaluation-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <div class="chatbot-layout">
+        <section class="chatbot-panel" aria-label="Conversation with AI tutor">
+            <div class="chatbot-panel-heading">
+                <div>
+                    <p class="eyebrow">AI IELTS tutor</p>
+                    <h2>What would you like to work on?</h2>
+                </div>
+                {% if turns %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <button class="chatbot-clear" type="submit" name="action" value="clear">Clear chat</button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <div class="chatbot-suggestions" aria-label="Suggested questions">
+                <button type="button" data-tutor-suggestion="Why did I get this estimated band?">Explain my band</button>
+                <button type="button" data-tutor-suggestion="Correct my grammar and explain the most important mistakes.">Correct my grammar</button>
+                <button type="button" data-tutor-suggestion="Give me more precise vocabulary for my response.">Improve my vocabulary</button>
+                <button type="button" data-tutor-suggestion="How can I improve this response towards Band 8?">How can I improve?</button>
+                {% if context.model_answer %}
+                    <button type="button" data-tutor-suggestion="Explain the model answer and point out useful sentence structures.">Explain the model answer</button>
+                {% endif %}
+            </div>
+
+            <div class="chatbot-transcript" aria-live="polite">
+                {% for turn in turns %}
+                    <article class="chatbot-turn">
+                        <div class="chatbot-message chatbot-message-user">
+                            <div class="chatbot-message-body">
+                                <span>You</span>
+                                <p>{{ turn.question|linebreaksbr }}</p>
+                            </div>
+                        </div>
+                        <div class="chatbot-message chatbot-message-tutor">
+                            <div class="chatbot-avatar" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M4 7 8 18 12 11 16 18 20 7" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="7" r="1.8" fill="#FF8A3D"/></svg>
+                            </div>
+                            <div class="chatbot-message-body">
+                                <span>AI tutor{% if turn.provider_label %} · {{ turn.provider_label }}{% endif %}</span>
+                                <p>{{ turn.answer|linebreaksbr }}</p>
+                            </div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="chatbot-empty">
+                        <div class="chatbot-empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7 8 18 12 11 16 18 20 7" stroke="#4F46E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="7" r="1.8" fill="#FF8A3D"/><path d="M5 21q7 2.5 14 0" stroke="#FF8A3D" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        </div>
+                        <p>Ask a question to begin. The tutor will answer in Bengali and use your available study context.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <form method="post" class="chatbot-composer">
+                {% csrf_token %}
+                <div class="chatbot-field">
+                    <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                    {{ form.message }}
+                    {% for field_error in form.message.errors %}
+                        <p class="field-error">{{ field_error }}</p>
+                    {% endfor %}
+                </div>
+                <div class="chatbot-composer-actions">
+                    <span>
+                        Automatic fallback order: {{ configured_providers|join:" → "|default:"no providers configured" }}.
+                        Chat is stored in this login session, limited to 8 exchanges. Tip: press Ctrl + Enter to send.
+                    </span>
+                    <button class="button button-primary" type="submit">Ask the tutor <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+        </section>
+
+        <div class="chatbot-side">
+            <section class="chatbot-context" aria-labelledby="context-heading">
+                <div>
+                    <p class="eyebrow">Available to the tutor</p>
+                    <h2 id="context-heading">Your study context</h2>
+                </div>
+                {% if context.prompt_title %}
+                    <p><strong>{{ context.task_type }}:</strong> {{ context.prompt_title }}</p>
+                    <p class="chatbot-context-prompt">{{ context.prompt|truncatechars:320 }}</p>
+                    {% if context.evaluation_report %}
+                        <p class="chatbot-context-band">
+                            Latest estimated overall band:
+                            <strong>{{ context.evaluation_report.overall_estimated_band|floatformat:1 }}</strong>
+                        </p>
+                    {% endif %}
+                    {% if context.student_response %}
+                        <p class="chatbot-context-response">
+                            Your response: {{ context.student_response|truncatechars:220 }}
+                        </p>
+                    {% endif %}
+                    {% if context.model_answer %}
+                        <p class="chatbot-context-available">A model answer is available as context.</p>
+                    {% endif %}
+                {% else %}
+                    <p>No task or evaluation is selected. You can ask general IELTS Writing questions now,
+                        or open the tutor from a practice prompt or evaluation report to add context.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var transcript = document.querySelector('.chatbot-page .chatbot-transcript');
+    var form = document.querySelector('.chatbot-page .chatbot-composer');
+    if (!form) { return; }
+    var textarea = form.querySelector('textarea');
+    var button = form.querySelector('button[type="submit"]');
+
+    function toBottom() { if (transcript) { transcript.scrollTop = transcript.scrollHeight; } }
+    function grow() {
+        if (!textarea) { return; }
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.min(textarea.scrollHeight + 2, 260) + 'px';
+    }
+
+    toBottom();
+    grow();
+
+    if (textarea) {
+        textarea.addEventListener('input', grow);
+        textarea.addEventListener('keydown', function (event) {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+            }
+        });
+        document.querySelectorAll('[data-tutor-suggestion]').forEach(function (item) {
+            item.addEventListener('click', function () { setTimeout(grow, 0); });
+        });
+    }
+
+    form.addEventListener('submit', function () {
+        if (textarea && !textarea.value.trim()) { return; }
+        if (button) { button.disabled = true; }
+        if (transcript) {
+            var empty = transcript.querySelector('.chatbot-empty');
+            if (empty) { empty.remove(); }
+            var typing = document.createElement('div');
+            typing.className = 'chatbot-message chatbot-message-tutor chatbot-typing';
+            typing.innerHTML =
+                '<div class="chatbot-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">' +
+                '<path d="M4 7 8 18 12 11 16 18 20 7" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<circle cx="20" cy="7" r="1.8" fill="#FF8A3D"/></svg></div>' +
+                '<div class="chatbot-message-body"><span>AI tutor</span><p><i></i><i></i><i></i></p></div>';
+            transcript.appendChild(typing);
+            toBottom();
+        }
+    });
+
+    window.addEventListener('pageshow', function () { if (button) { button.disabled = false; } });
+})();
+</script>
+{% endblock %}

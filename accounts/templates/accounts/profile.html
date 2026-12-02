@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.profile-panel {
+    max-width: 760px;
+}
+
+.profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.profile-avatar {
+    width: 88px;
+    height: 88px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #ff883b);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 8px 22px rgb(80 70 229 / 20%);
+    font-size: 1.8rem;
+    font-weight: 750;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-heading-copy {
+    min-width: 0;
+}
+
+.profile-heading-copy .auth-intro {
+    margin-bottom: 0;
+}
+
+.profile-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+}
+
+.profile-form p:has(textarea),
+.profile-form p:has(input[type="file"]),
+.profile-form .errorlist,
+.profile-form button {
+    grid-column: 1 / -1;
+}
+
+.profile-form textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px 11px;
+    color: #203a3d;
+    background: #fffefa;
+    border: 1px solid #deded5;
+    border-radius: 7px;
+    font: inherit;
+    resize: vertical;
+}
+
+.profile-form input[type="file"] {
+    min-height: auto;
+    padding: 10px;
+}
+
+.profile-upload {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 8px;
+    margin: 2px 0 18px;
+    padding: 18px;
+    background: linear-gradient(135deg, #f7f6ff, #fff8f1);
+    border: 1px dashed #aaa4e8;
+    border-radius: 12px;
+}
+
+.profile-upload label {
+    margin: 0;
+    color: #33306f;
+    font-size: 0.95rem;
+}
+
+.profile-upload p {
+    margin: 0;
+    color: #68716f;
+    font-size: 0.82rem;
+}
+
+.profile-upload .helptext {
+    margin: 0;
+}
+
+.profile-upload input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #deded5;
+    border-radius: 8px;
+}
+
+.profile-form .helptext {
+    display: block;
+    margin-top: 6px;
+    color: #7d8983;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 560px) {
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-form p:has(textarea),
+    .profile-form .errorlist,
+    .profile-form button {
+        grid-column: auto;
+    }
+
+    .profile-upload {
+        grid-column: auto;
+    }
+
+    .profile-avatar {
+        width: 70px;
+        height: 70px;
+    }
+}
+
+.auth-panel,
+.panel {
+    max-width: 500px;
+    margin: 65px auto;
+    padding: clamp(25px, 6vw, 42px);
+    background: #fff;
+    border: 1px solid #ecebe4;
+    border-radius: 14px;
+    box-shadow: 0 15px 50px #293e380b;
+}
+
+.auth-panel h1,
+.panel h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.1rem;
+    font-weight: 500;
+}
+
+.auth-intro {
+    margin: 10px 0 23px;
+    color: #5f6b68;
+    line-height: 1.6;
+}
+
+.auth-form p {
+    margin: 0 0 16px;
+}
+
+.auth-form label {
+    display: block;
+    margin-bottom: 7px;
+    color: #435751;
+    font-size: 0.83rem;
+    font-weight: 650;
+}
+
+.auth-form input {
+    width: 100%;
+    min-height: 43px;
+    padding: 9px 11px;
+    color: #203a3d;
+    background: #fffefa;
+    border: 1px solid #deded5;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.auth-form input:focus {
+    outline: 2px solid #a6d0c3;
+    border-color: #167c70;
+}
+
+.auth-form .helptext,
+.auth-form ul {
+    display: block;
+    margin: 6px 0 0;
+    color: #7d8983;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.auth-form ul {
+    padding-left: 18px;
+}
+
+.auth-form .errorlist {
+    color: #a43e3e;
+}
+
+.auth-form .button {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+}
+
+.account-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    margin-top: 21px;
+}
+
+.account-links a {
+    color: #167c70;
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}My profile | WriteBand{% endblock %}
+
+{% block content %}
+<section class="auth-panel profile-panel">
+    <div class="profile-heading">
+        <div class="profile-avatar" aria-label="Profile photo">
+            {% if profile and profile.picture %}
+                <img src="{{ profile.picture.url }}" alt="Profile photo for {{ request.user.get_username }}">
+            {% else %}
+                {{ request.user.first_name|default:request.user.username|first|upper }}
+            {% endif %}
+        </div>
+        <div class="profile-heading-copy">
+            <p class="eyebrow">Your account</p>
+            <h1>My profile</h1>
+            <p class="auth-intro">Make your WriteBand profile yours.</p>
+        </div>
+    </div>
+    <p class="auth-intro">Add your details and IELTS goal. Changing your email requires verifying the new address.</p>
+    <form method="post" enctype="multipart/form-data" class="auth-form profile-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            {% if field.name != "picture" %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                </p>
+            {% endif %}
+        {% endfor %}
+        <div class="profile-upload">
+            <label for="{{ form.picture.id_for_label }}">Upload your profile photo</label>
+            <p>Choose an image from your device. Your photo will appear in the circle above after saving.</p>
+            {{ form.picture }}
+            {{ form.picture.errors }}
+            {% if form.picture.help_text %}<span class="helptext">{{ form.picture.help_text }}</span>{% endif %}
+        </div>
+        <button class="button button-primary" type="submit">Save changes</button>
+    </form>
+    <div class="account-links">
+        <a href="{% url 'accounts:password_change' %}">Change password</a>
+        <a href="{% url 'dashboard:index' %}">Back to dashboard</a>
+    </div>
+</section>
+{% endblock %}

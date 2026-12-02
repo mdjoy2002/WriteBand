@@ -1,0 +1,811 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.exam-question .supporting-info {
+    margin-top: 12px;
+    font-size: 0.74rem;
+}
+
+.writing-session {
+    max-width: 900px;
+    margin: 34px auto 75px;
+}
+
+.session-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.session-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+}
+
+.session-category {
+    margin: 10px 0 0;
+    color: #77827f;
+    font-size: 0.84rem;
+}
+
+.session-category span {
+    padding: 0 5px;
+    color: #c49357;
+}
+
+.saved-indicator {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 4px;
+    color: #658078;
+    font-size: 0.73rem;
+}
+
+.saved-indicator span {
+    width: 7px;
+    height: 7px;
+    background: #60a47f;
+    border-radius: 50%;
+}
+
+.question-panel,
+.editor-panel {
+    padding: 24px 26px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.question-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.question-icon {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    color: #167c70;
+    background: #eaf4ef;
+    border-radius: 50%;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+}
+
+.question-panel-title h2,
+.editor-toolbar h2 {
+    margin: 0;
+    color: #294147;
+    font-size: 1rem;
+}
+
+.question-text {
+    margin: 16px 0 0;
+    color: #435751;
+    font-size: 0.91rem;
+    line-height: 1.8;
+}
+
+.supporting-info {
+    margin-top: 17px;
+    padding: 15px 17px;
+    color: #53645e;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.word-guidance {
+    margin: 15px 0 0;
+    color: #a47c45;
+    font-size: 0.77rem;
+    font-weight: 650;
+}
+
+.editor-panel {
+    margin-top: 18px;
+    padding: 25px 26px 22px;
+}
+
+.editor-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 19px;
+}
+
+.editor-toolbar .eyebrow {
+    margin-bottom: 5px;
+    font-size: 0.64rem;
+}
+
+.editor-toolbar h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.27rem;
+    font-weight: 500;
+}
+
+.timer-widget {
+    min-width: 126px;
+    padding: 9px 12px;
+    background: #f5f5ee;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.timer-label {
+    display: block;
+    color: #89938e;
+    font-size: 0.55rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+}
+
+.timer-widget > strong {
+    display: block;
+    margin: 3px 0;
+    color: #1d6259;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.1rem;
+}
+
+.timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 11px;
+}
+
+.timer-controls button {
+    padding: 0;
+    color: #63756e;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 0.64rem;
+    cursor: pointer;
+}
+
+.timer-controls button:hover {
+    color: #167c70;
+}
+
+.writing-form {
+    margin: 0;
+}
+
+.writing-editor {
+    width: 100%;
+    min-height: 350px;
+    resize: vertical;
+    padding: 18px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.91rem;
+    line-height: 1.8;
+}
+
+.writing-editor:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.editor-meta,
+.editor-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.editor-meta {
+    padding-top: 11px;
+    color: #667771;
+    font-size: 0.75rem;
+}
+
+.editor-meta strong {
+    color: #294147;
+}
+
+.word-target {
+    color: #929b96;
+}
+
+.word-count-reached {
+    color: #167c70 !important;
+}
+
+.draft-status {
+    color: #82918a;
+    font-size: 0.7rem;
+}
+
+.draft-status-warning {
+    color: #a47c45;
+}
+
+.editor-actions {
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid #f0eee7;
+}
+
+.editor-actions .text-link {
+    margin-top: 0;
+}
+
+.editor-actions .button {
+    min-height: 42px;
+}
+
+@media (max-width: 620px) {
+.session-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.question-panel,
+    .editor-panel {
+        padding: 20px 17px;
+    }
+}
+
+@media (max-width: 620px) {
+.editor-toolbar {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 620px) {
+.writing-editor {
+        min-height: 300px;
+        padding: 13px;
+    }
+}
+
+@media (max-width: 620px) {
+.editor-meta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+
+.model-answer-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 17px;
+    padding: 22px 25px;
+    background: #f7f5ed;
+    border: 1px solid #eeece2;
+    border-radius: 11px;
+}
+
+.model-answer-cta .eyebrow {
+    margin-bottom: 5px;
+}
+
+.model-answer-cta h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.model-answer-cta p:not(.eyebrow) {
+    margin: 7px 0 0;
+    color: #728078;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.question-image {
+    margin: 18px 0;
+    text-align: center;
+}
+
+.question-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+}
+
+.evaluation-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 17px;
+    padding: 22px 25px;
+    background: #f3f6f1;
+    border: 1px solid #e6ece5;
+    border-radius: 11px;
+}
+
+.evaluation-cta .eyebrow {
+    margin-bottom: 5px;
+}
+
+.evaluation-cta h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.evaluation-cta p:not(.eyebrow) {
+    margin: 7px 0 0;
+    color: #728078;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+.model-answer-cta,
+    .evaluation-cta,
+    .evaluation-report-heading,
+    .evaluation-form-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.model-answer-cta .button,
+    .evaluation-cta .button,
+    .evaluation-form-actions .button {
+        width: 100%;
+    }
+}
+
+.challenge-question-panel .question-image {
+    text-align: left;
+}
+
+.favorite-toggle {
+    padding: 8px 11px;
+    color: #176f62;
+    background: #f1f7f2;
+    border: 1px solid #dcebe1;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.favorite-toggle:hover {
+    border-color: #9dc2b6;
+}
+
+.session-side-actions {
+    display: grid;
+    justify-items: end;
+    gap: 9px;
+}
+
+.session-side-actions form,
+.model-answer-heading form {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+.session-side-actions {
+        justify-items: start;
+    }
+}
+
+.content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.content .favorite-toggle {
+    min-height: 38px;
+    padding: 0 14px;
+    color: #5147c6;
+    background: #f3f2ff;
+    border-color: #e3def8;
+    border-radius: 999px;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.content .favorite-toggle:hover {
+    color: #3d35c5;
+    background: #eae7ff;
+    border-color: #cfc8f1;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 12%);
+    transform: translateY(-1px);
+}
+
+.content .timer-controls button {
+    min-height: 28px;
+    padding: 0 10px;
+    color: #5046e5;
+    background: #f3f2ff;
+    border: 1px solid #e4e0fa;
+    border-radius: 999px;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.content .timer-controls button:hover {
+    color: #3d35c5;
+    background: #eae7ff;
+    border-color: #cfc8f1;
+}
+
+@media (max-width: 620px) {
+.content :is(.editor-actions, .evaluation-form-actions, .chatbot-composer-actions, .model-answer-actions) {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.content :is(.editor-actions, .evaluation-form-actions, .chatbot-composer-actions, .model-answer-actions) .button {
+        width: 100%;
+    }
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.header-signup):not(.resend-code-form button):not(.timer-controls button):not(.chatbot-suggestions button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #e1e3ee;
+    background-color: #292d3d;
+    border-color: #41465a;
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #f0effa;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content .favorite-toggle,
+html[data-theme="dark"] .content .chatbot-suggestions button,
+html[data-theme="dark"] .content .timer-controls button,
+html[data-theme="dark"] .content .dashboard-text-link {
+    color: #d0c8ff;
+    background: #302b54;
+    border-color: #49436d;
+}
+</style>
+{% endblock %}
+
+{% block title %}{{ prompt.title }} | Writing Practice{% endblock %}
+
+{% block content %}
+<div class="writing-session" data-writing-session
+     data-prompt-slug="{{ prompt.slug }}"
+     data-user-key="{% if user.is_authenticated %}{{ user.pk }}{% else %}guest{% endif %}"
+     data-min-words="{{ min_words }}"
+     data-time-limit="{{ prompt.time_limit_minutes }}">
+    <a class="back-to-practice" href="{% url 'practice:index' %}">← All practice types</a>
+    <div class="session-heading">
+        <div>
+            <p class="eyebrow">IELTS writing session</p>
+            <h1>{{ prompt.title }}</h1>
+            <p class="session-category">{{ prompt.get_category_display }} <span>·</span> {{ prompt.time_limit_minutes }} minutes</p>
+        </div>
+        <div class="session-side-actions">
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'learning:toggle_favorite' slug=prompt.slug %}">
+                    {% csrf_token %}
+                    <button class="favorite-toggle" type="submit" aria-pressed="{{ is_favorite|yesno:'true,false' }}">
+                        {% if is_favorite %}★ Saved question{% else %}☆ Save question{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+            {% if saved_response %}
+                <p class="saved-indicator"><span></span> Saved {{ saved_response.updated_at|date:"M j, Y · H:i" }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="question-panel">
+        <div class="question-panel-title"><span class="question-icon" aria-hidden="true">?</span><h2>Your prompt</h2></div>
+        <p class="question-text">{{ prompt.prompt_text|linebreaksbr }}</p>
+        {% include "practice/_question_image.html" with prompt=prompt %}
+        {% if prompt.supporting_info %}
+            <div class="supporting-info">{{ prompt.supporting_info }}</div>
+        {% endif %}
+        <p class="word-guidance">Write at least {{ min_words }} words. Recommended time: {{ prompt.time_limit_minutes }} minutes.</p>
+    </section>
+
+    <section class="editor-panel" aria-labelledby="editor-heading">
+        <div class="editor-toolbar">
+            <div><p class="eyebrow">Your response</p><h2 id="editor-heading">Make this draft yours.</h2></div>
+            <div class="timer-widget" data-timer>
+                <span class="timer-label">SESSION TIMER</span>
+                <strong data-timer-display>{{ prompt.time_limit_minutes }}:00</strong>
+                <div class="timer-controls">
+                    <button type="button" data-timer-start>Start</button>
+                    <button type="button" data-timer-reset>Reset</button>
+                </div>
+            </div>
+        </div>
+        <form method="post" class="writing-form">
+            {% csrf_token %}
+            <label class="sr-only" for="{{ form.response_text.id_for_label }}">Your writing response</label>
+            {{ form.response_text }}
+            <div class="editor-meta">
+                <span><strong data-word-count>0</strong> words <span class="word-target">· target {{ min_words }}</span></span>
+                <span class="draft-status" data-draft-status aria-live="polite">Draft saved on this device</span>
+            </div>
+            <div class="editor-actions">
+                <a class="text-link" href="{% url 'practice:index' %}">Choose another task</a>
+                {% if user.is_authenticated %}
+                    <button type="submit" class="button button-primary">Save writing <span aria-hidden="true">→</span></button>
+                {% else %}
+                    <a class="button button-primary" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Log in to save <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+    {% if prompt.model_answer %}
+        <section class="model-answer-cta" aria-label="Model answer">
+            <div>
+                <p class="eyebrow">Learn from a sample</p>
+                <h2>Study a Band 9-style model answer.</h2>
+                <p>Review its vocabulary and sentence structures after trying the prompt yourself.</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'practice:model_answer' slug=prompt.slug %}">
+                View model answer <span aria-hidden="true">→</span>
+            </a>
+        </section>
+    {% endif %}
+    <section class="evaluation-cta" aria-label="AI writing feedback">
+        <div>
+            <p class="eyebrow">Ready to review your writing?</p>
+            <h2>Get feedback on all four IELTS criteria.</h2>
+            <p>Your saved response is prefilled when available. Edit it before requesting an AI estimate.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'evaluation:index' %}?prompt={{ prompt.slug|urlencode }}">
+            Get AI feedback <span aria-hidden="true">→</span>
+        </a>
+        <a class="button button-secondary" href="{% url 'chatbot:index' %}?prompt={{ prompt.slug|urlencode }}">
+            Ask the AI tutor <span aria-hidden="true">→</span>
+        </a>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const timer = document.querySelector("[data-timer]");
+
+    if (timer) {
+        const display = timer.querySelector("[data-timer-display]");
+        const startButton = timer.querySelector("[data-timer-start]");
+        const resetButton = timer.querySelector("[data-timer-reset]");
+        const duration = Number(timer.closest("[data-writing-session]").dataset.timeLimit) * 60;
+        let remaining = duration;
+        let intervalId;
+
+        const renderTime = () => {
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            display.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
+        };
+
+        startButton.addEventListener("click", () => {
+            if (intervalId) {
+                window.clearInterval(intervalId);
+                intervalId = undefined;
+                startButton.textContent = "Resume";
+                return;
+            }
+
+            if (remaining === 0) {
+                return;
+            }
+
+            startButton.textContent = "Pause";
+            intervalId = window.setInterval(() => {
+                remaining -= 1;
+                renderTime();
+                if (remaining === 0) {
+                    window.clearInterval(intervalId);
+                    intervalId = undefined;
+                    startButton.textContent = "Finished";
+                    startButton.disabled = true;
+                }
+            }, 1000);
+        });
+
+        resetButton.addEventListener("click", () => {
+            window.clearInterval(intervalId);
+            intervalId = undefined;
+            remaining = duration;
+            startButton.disabled = false;
+            startButton.textContent = "Start";
+            renderTime();
+        });
+    }
+})();
+</script>
+<script>
+(() => {
+    const writingSession = document.querySelector("[data-writing-session]");
+
+    if (writingSession) {
+        const editor = writingSession.querySelector(".writing-editor");
+        const wordCount = writingSession.querySelector("[data-word-count]");
+        const minWords = Number(writingSession.dataset.minWords);
+
+        const updateWordCount = () => {
+            const words = editor.value.trim().split(/\s+/u).filter(Boolean).length;
+            wordCount.textContent = String(words);
+            wordCount.classList.toggle("word-count-reached", words >= minWords);
+        };
+
+        editor.addEventListener("input", updateWordCount);
+        updateWordCount();
+    }
+})();
+</script>
+<script>
+(() => {
+    const writingSession = document.querySelector("[data-writing-session]");
+
+    if (writingSession) {
+        const editor = writingSession.querySelector(".writing-editor");
+        const status = writingSession.querySelector("[data-draft-status]");
+        const slug = writingSession.dataset.promptSlug;
+        const userKey = `writeband-practice-draft:${slug}:${writingSession.dataset.userKey}`;
+        const guestKey = `writeband-practice-draft:${slug}:guest`;
+
+        try {
+            let draft = window.localStorage.getItem(userKey);
+            if (draft === null && writingSession.dataset.userKey !== "guest") {
+                draft = window.localStorage.getItem(guestKey);
+                if (draft !== null) {
+                    window.localStorage.setItem(userKey, draft);
+                    window.localStorage.removeItem(guestKey);
+                }
+            }
+            if (draft !== null) {
+                editor.value = draft;
+                status.textContent = "Draft restored from this device";
+            }
+
+            editor.addEventListener("input", () => {
+                window.localStorage.setItem(userKey, editor.value);
+                status.textContent = "Draft saved on this device";
+            });
+        } catch (error) {
+            status.textContent = "Device autosave is unavailable; save your writing to your account.";
+            status.classList.add("draft-status-warning");
+        }
+    }
+})();
+</script>
+{% endblock %}

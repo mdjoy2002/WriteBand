@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.exam-page {
+    max-width: 930px;
+    margin: 35px auto 75px;
+}
+
+.exam-intro h1,
+.history-heading h1,
+.exam-session-header h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 5vw, 3.65rem);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 1.12;
+}
+
+.history-heading {
+    margin: 15px 0 27px;
+}
+
+.history-heading > p:not(.eyebrow) {
+    margin: 12px 0 0;
+    color: #77827f;
+    font-size: 0.89rem;
+}
+
+.exam-question {
+    margin: 15px 0;
+    padding: 14px 16px;
+    color: #465a54;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    line-height: 1.7;
+}
+
+.exam-question > p {
+    margin: 0;
+}
+
+.exam-question .supporting-info {
+    margin-top: 12px;
+    font-size: 0.74rem;
+}
+
+.exam-question-note {
+    margin-top: 9px !important;
+    color: #72817a;
+    white-space: pre-line;
+}
+
+.review-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 20px;
+}
+
+.review-stats span {
+    padding: 10px 13px;
+    color: #63756e;
+    background: #f5f5ee;
+    border-radius: 7px;
+    font-size: 0.72rem;
+}
+
+.review-stats strong {
+    color: #1d6259;
+}
+
+.review-response {
+    margin: 15px 0;
+    padding: 23px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 10px;
+}
+
+.review-response > .eyebrow {
+    margin-bottom: 7px;
+    font-size: 0.64rem;
+}
+
+.review-response > h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.review-writing {
+    margin-top: 15px;
+    padding: 16px;
+    color: #435751;
+    background: #fffefa;
+    border: 1px solid #eeece5;
+    border-radius: 7px;
+    font-size: 0.86rem;
+    line-height: 1.8;
+}
+
+.attempt-review > .button {
+    margin-top: 10px;
+}
+
+.supporting-info {
+    margin-top: 17px;
+    padding: 15px 17px;
+    color: #53645e;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+@media (max-width: 620px) {
+.exam-page,
+    .exam-session {
+        margin-top: 24px;
+    }
+}
+
+.question-image {
+    margin: 18px 0;
+    text-align: center;
+}
+
+.question-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+}
+
+.challenge-question-panel .question-image {
+    text-align: left;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+</style>
+{% endblock %}
+
+{% block title %}Review Exam Attempt | WriteBand{% endblock %}
+
+{% block content %}
+<div class="exam-page attempt-review">
+    <a class="back-to-practice" href="{% url 'practice:exam_history' %}">← Attempt history</a>
+    <section class="history-heading">
+        <p class="eyebrow">Submitted {{ attempt.submitted_at|date:"M j, Y · H:i" }}</p>
+        <h1>Test attempt review</h1>
+        <p>{% if attempt.auto_submitted %}Time expired; this attempt was submitted automatically.{% else %}You submitted this attempt before time expired.{% endif %}</p>
+        <div class="review-stats"><span><strong>{{ attempt.task1_word_count }}</strong> Task 1 words</span><span><strong>{{ attempt.task2_word_count }}</strong> Task 2 words</span><span><strong>{{ attempt.total_word_count }}</strong> total words</span></div>
+    </section>
+    <article class="review-response">
+        <p class="eyebrow">Task 1 · {{ attempt.task1_prompt.get_category_display }}</p>
+        <h2>{{ attempt.task1_prompt.title }}</h2>
+        <div class="exam-question"><p>{{ attempt.task1_prompt.prompt_text|linebreaksbr }}</p>{% include "practice/_question_image.html" with prompt=attempt.task1_prompt %}{% if attempt.task1_prompt.supporting_info %}<div class="supporting-info">{{ attempt.task1_prompt.supporting_info }}</div>{% endif %}</div>
+        <div class="review-writing">{{ attempt.task1_response|default:"No response was saved."|linebreaksbr }}</div>
+    </article>
+    <article class="review-response">
+        <p class="eyebrow">Task 2 · {{ attempt.task2_prompt.get_category_display }}</p>
+        <h2>{{ attempt.task2_prompt.title }}</h2>
+        <div class="exam-question"><p>{{ attempt.task2_prompt.prompt_text|linebreaksbr }}</p>{% include "practice/_question_image.html" with prompt=attempt.task2_prompt %}{% if attempt.task2_prompt.supporting_info %}<p class="exam-question-note">{{ attempt.task2_prompt.supporting_info }}</p>{% endif %}</div>
+        <div class="review-writing">{{ attempt.task2_response|default:"No response was saved."|linebreaksbr }}</div>
+    </article>
+    <a class="button button-primary" href="{% url 'practice:exam_index' %}">Start another test</a>
+</div>
+{% endblock %}

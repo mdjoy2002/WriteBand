@@ -1,0 +1,8 @@
+{% if prompt.question_image %}
+    <figure class="question-image">
+        <img
+            src="{{ prompt.question_image.url }}"
+            alt="{{ prompt.image_alt_text|default:prompt.title }}"
+        >
+    </figure>
+{% endif %}

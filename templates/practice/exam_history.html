@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.exam-page {
+    max-width: 930px;
+    margin: 35px auto 75px;
+}
+
+.exam-intro h1,
+.history-heading h1,
+.exam-session-header h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 5vw, 3.65rem);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 1.12;
+}
+
+.recent-attempt-list,
+.history-list {
+    display: grid;
+    gap: 10px;
+}
+
+.recent-attempt,
+.history-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 17px 19px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 9px;
+    text-decoration: none;
+}
+
+.history-heading {
+    margin: 15px 0 27px;
+}
+
+.history-heading > p:not(.eyebrow) {
+    margin: 12px 0 0;
+    color: #77827f;
+    font-size: 0.89rem;
+}
+
+.history-card {
+    padding: 21px 23px;
+}
+
+.history-date {
+    color: #a47c45;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.history-card h2 {
+    margin: 8px 0 6px;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+.history-card h2 span {
+    color: #788780;
+}
+
+.history-card p {
+    margin: 0;
+    color: #87918c;
+    font-size: 0.75rem;
+}
+
+.history-card .button {
+    flex-shrink: 0;
+    min-height: 39px;
+    margin: 0;
+    padding: 0 13px;
+    font-size: 0.76rem;
+}
+
+.empty-history {
+    padding: 34px;
+    background: #f5f5ee;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.empty-history h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+}
+
+.empty-history p {
+    color: #77827f;
+    font-size: 0.85rem;
+}
+
+.empty-history .button {
+    margin-top: 8px;
+}
+
+@media (max-width: 620px) {
+.exam-page,
+    .exam-session {
+        margin-top: 24px;
+    }
+}
+
+@media (max-width: 620px) {
+.history-card,
+    .recent-attempt {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.history-card .button {
+        width: 100%;
+    }
+}
+
+.practice-type-card,
+.learning-tool-card,
+.recent-attempt,
+.history-card,
+.learning-saved-card {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.practice-type-card:hover,
+.learning-tool-card:hover,
+.recent-attempt:hover,
+.history-card:hover,
+.learning-saved-card:hover {
+    border-color: #c9c2ee;
+    box-shadow: var(--ui-card-shadow-hover);
+    transform: translateY(-3px);
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}Exam History | WriteBand{% endblock %}
+
+{% block content %}
+<div class="exam-page">
+    <a class="back-to-practice" href="{% url 'practice:exam_index' %}">← Full test</a>
+    <section class="history-heading">
+        <p class="eyebrow">Your writing journey</p>
+        <h1>Attempt history</h1>
+        <p>Return to a test in progress or review a submitted attempt.</p>
+    </section>
+    {% if attempts %}
+        <div class="history-list">
+            {% for attempt in attempts %}
+                <article class="history-card">
+                    <div class="history-card-main">
+                        <span class="history-date">{{ attempt.started_at|date:"M j, Y · H:i" }}</span>
+                        <h2>{{ attempt.task1_prompt.title }} <span>+ {{ attempt.task2_prompt.title }}</span></h2>
+                        <p>
+                            {% if attempt.submitted_at %}
+                                {% if attempt.auto_submitted %}Automatically submitted{% else %}Submitted by you{% endif %}
+                                · {{ attempt.total_word_count }} words
+                            {% else %}
+                                In progress · Last autosaved {{ attempt.updated_at|date:"M j · H:i" }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if attempt.submitted_at %}
+                        <a class="button button-secondary" href="{% url 'practice:exam_attempt_detail' pk=attempt.pk %}">Review attempt</a>
+                    {% else %}
+                        <a class="button button-primary" href="{% url 'practice:exam_session' pk=attempt.pk %}">Resume test</a>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <section class="empty-history">
+            <h2>No attempts yet</h2>
+            <p>Your completed and in-progress tests will appear here.</p>
+            <a class="button button-primary" href="{% url 'practice:exam_index' %}">Start your first test</a>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

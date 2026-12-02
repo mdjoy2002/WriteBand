@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.practice-page {
+    padding: 28px 0 75px;
+}
+
+.practice-hero {
+    position: relative;
+    padding: 54px 58px;
+    overflow: hidden;
+    background: #eef4f1;
+    border-radius: 15px;
+}
+
+.practice-hero::after {
+    width: 260px;
+    height: 260px;
+    position: absolute;
+    top: -95px;
+    right: -52px;
+    border: 1px solid #d5e4dc;
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px #eef4f1, 0 0 0 29px #d5e4dc, 0 0 0 62px #eef4f1, 0 0 0 63px #d5e4dc;
+    content: "";
+}
+
+.practice-hero h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #19313a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.7rem, 5vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 1.07;
+}
+
+.practice-hero h1 span {
+    color: #167c70;
+}
+
+.practice-hero > p:not(.eyebrow) {
+    max-width: 550px;
+    position: relative;
+    z-index: 1;
+    margin: 17px 0 0;
+    color: #68767a;
+    font-size: 0.96rem;
+    line-height: 1.7;
+}
+
+.practice-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-top: 25px;
+    color: #72817a;
+    font-size: 0.77rem;
+}
+
+.practice-stats strong {
+    margin-right: 4px;
+    color: #1d6259;
+    font-size: 1.05rem;
+}
+
+.practice-exam-cta {
+    position: relative;
+    z-index: 1;
+    margin-top: 21px;
+}
+
+.practice-jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 23px 0 5px;
+}
+
+.practice-jump-links a {
+    padding: 9px 13px;
+    color: #47615b;
+    background: #f5f5ee;
+    border-radius: 7px;
+    font-size: 0.77rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.practice-jump-links a:hover {
+    color: #167c70;
+    background: #eaf4ef;
+}
+
+.practice-group {
+    padding-top: 63px;
+    scroll-margin-top: 25px;
+}
+
+.practice-section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 21px;
+}
+
+.practice-section-heading .eyebrow {
+    margin-bottom: 7px;
+}
+
+.practice-section-heading h2 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+}
+
+.practice-section-heading > p {
+    max-width: 405px;
+    margin: 0;
+    color: #77827f;
+    font-size: 0.85rem;
+    line-height: 1.65;
+}
+
+.practice-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.practice-type-card {
+    min-height: 205px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 19px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 10px;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.practice-type-card:hover {
+    border-color: #b7d4ca;
+    transform: translateY(-2px);
+}
+
+.type-card-heading {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.type-mark {
+    color: #bf9357;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.1rem;
+}
+
+.type-count {
+    color: #94a09a;
+    font-size: 0.68rem;
+}
+
+.practice-type-card h3 {
+    margin: 16px 0 6px;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.12rem;
+    font-weight: 500;
+}
+
+.prompt-preview {
+    margin: 0 0 12px;
+    color: #77827f;
+    font-size: 0.77rem;
+    line-height: 1.55;
+}
+
+.practice-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: auto;
+    color: #167c70;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.practice-coming-soon {
+    margin-top: auto;
+    color: #a38558;
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+@media (max-width: 800px) {
+.practice-type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+.practice-hero {
+        padding: 38px 25px;
+    }
+}
+
+@media (max-width: 620px) {
+.practice-hero::after {
+        right: -175px;
+    }
+}
+
+@media (max-width: 620px) {
+.practice-stats {
+        gap: 13px 20px;
+    }
+}
+
+@media (max-width: 620px) {
+.practice-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 620px) {
+.practice-type-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 620px) {
+.practice-type-card {
+        min-height: 175px;
+    }
+}
+
+.practice-evaluation-cta {
+    margin: 21px 0 0 8px;
+}
+
+.practice-hero,
+.exam-intro {
+    background:
+        radial-gradient(circle at 88% 18%, rgb(255 136 59 / 13%), transparent 17rem),
+        linear-gradient(120deg, #f1efff 0%, #fbfaff 55%, #fff4e9 100%);
+    border: 1px solid #e6e1f7;
+    border-radius: 22px;
+    box-shadow: 0 20px 48px rgb(33 29 82 / 7%);
+}
+
+.practice-hero::after,
+.exam-intro::after {
+    border-color: #d9d4f4;
+    box-shadow:
+        0 0 0 28px #f5f3ff,
+        0 0 0 29px #d9d4f4,
+        0 0 0 62px #fff7ef,
+        0 0 0 63px #f0dfcf;
+}
+
+.practice-hero h1 span,
+.practice-stats strong,
+.practice-card-link,
+.dashboard-stat strong,
+.learning-stat strong,
+.learning-tool-card > span,
+.overall-band strong {
+    color: var(--brand-primary);
+}
+
+.practice-type-card,
+.learning-tool-card,
+.recent-attempt,
+.history-card,
+.learning-saved-card {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.practice-type-card:hover,
+.learning-tool-card:hover,
+.recent-attempt:hover,
+.history-card:hover,
+.learning-saved-card:hover {
+    border-color: #c9c2ee;
+    box-shadow: var(--ui-card-shadow-hover);
+    transform: translateY(-3px);
+}
+
+.practice-type-card,
+.learning-tool-card {
+    background: linear-gradient(160deg, #fff, #fbfaff);
+}
+
+.practice-card-link,
+.dashboard-text-link {
+    color: var(--brand-primary);
+}
+
+.practice-card-link:hover,
+.dashboard-text-link:hover {
+    color: var(--brand-primary-dark);
+}
+
+.practice-jump-links a {
+    padding: 9px 15px;
+    color: #5147c6;
+    background: #f3f2ff;
+    border: 1px solid #e5e1fa;
+    border-radius: 999px;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.practice-jump-links a:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .practice-hero,
+html[data-theme="dark"] .exam-intro,
+html[data-theme="dark"] .evaluation-heading,
+html[data-theme="dark"] .chatbot-heading {
+    color: #e5e7f0;
+    background: linear-gradient(120deg, #202333, #262238 62%, #30251f);
+    border-color: #36394c;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .practice-hero::after,
+html[data-theme="dark"] .exam-intro::after {
+    border-color: #3a3654;
+    box-shadow:
+        0 0 0 28px #202333,
+        0 0 0 29px #3a3654,
+        0 0 0 62px #272331,
+        0 0 0 63px #45362d;
+}
+
+html[data-theme="dark"] .practice-hero h1 span,
+html[data-theme="dark"] .practice-stats strong,
+html[data-theme="dark"] .practice-card-link,
+html[data-theme="dark"] .dashboard-stat strong,
+html[data-theme="dark"] .learning-stat strong,
+html[data-theme="dark"] .learning-tool-card > span,
+html[data-theme="dark"] .overall-band strong {
+    color: #c9c1ff;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content :is(.practice-type-card, .learning-tool-card) {
+    background: linear-gradient(155deg, #1d2030, #202333);
+}
+
+html[data-theme="dark"] .content .practice-jump-links a {
+    color: #d0c8ff;
+    background: #302b54;
+    border-color: #49436d;
+}
+
+html[data-theme="dark"] .content .practice-jump-links a:hover,
+html[data-theme="dark"] .content .chatbot-suggestions button:hover {
+    color: #fff;
+    background: #5f56e8;
+    border-color: #7568ed;
+}
+</style>
+{% endblock %}
+
+{% block title %}Writing Practice | WriteBand{% endblock %}
+
+{% block content %}
+<div class="practice-page">
+    <section class="practice-hero">
+        <p class="eyebrow">IELTS writing practice</p>
+        <h1>Choose a task.<br><span>Find your words.</span></h1>
+        <p>Explore practice prompts across Academic Task 1, General Training Task 1, and Writing Task 2. Choose a prompt to open your writing desk.</p>
+        <div class="practice-stats">
+            <span><strong>14</strong> practice types</span>
+            <span><strong>3</strong> task groups</span>
+            <span><strong>1</strong> draft at a time</span>
+        </div>
+        <a class="button button-primary practice-exam-cta" href="{% url 'practice:exam_index' %}">Try a full 60-minute test <span aria-hidden="true">→</span></a>
+        <a class="button button-secondary practice-evaluation-cta" href="{% url 'evaluation:index' %}">Get AI writing feedback <span aria-hidden="true">→</span></a>
+    </section>
+
+    <nav class="practice-jump-links" aria-label="Writing task groups">
+        {% for group in groups %}
+            <a href="#{{ group.key }}">{{ group.title }}</a>
+        {% endfor %}
+    </nav>
+
+    {% for group in groups %}
+        <section class="practice-group" id="{{ group.key }}">
+            <div class="practice-section-heading">
+                <div><p class="eyebrow">Practice collection</p><h2>{{ group.title }}</h2></div>
+                <p>{{ group.description }}</p>
+            </div>
+            <div class="practice-type-grid">
+                {% for category in group.categories %}
+                    <article class="practice-type-card">
+                        <div class="type-card-heading">
+                            <span class="type-mark">{{ forloop.counter|stringformat:"02d" }}</span>
+                            <span class="type-count">{{ category.prompts|length }} prompt{{ category.prompts|length|pluralize }}</span>
+                        </div>
+                        <h3>{{ category.title }}</h3>
+                        {% if category.prompts %}
+                            {% for prompt in category.prompts %}
+                                <p class="prompt-preview">{{ prompt.prompt_text|truncatewords:20 }}</p>
+                                <a class="practice-card-link" href="{% url 'practice:prompt_detail' slug=prompt.slug %}">Open practice <span aria-hidden="true">→</span></a>
+                            {% endfor %}
+                        {% else %}
+                            <p class="prompt-preview">A new practice prompt is being prepared.</p>
+                            <span class="practice-coming-soon">Coming soon</span>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

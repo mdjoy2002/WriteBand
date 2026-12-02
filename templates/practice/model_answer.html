@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.exam-question .supporting-info {
+    margin-top: 12px;
+    font-size: 0.74rem;
+}
+
+.question-panel,
+.editor-panel {
+    padding: 24px 26px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.question-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.question-icon {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    color: #167c70;
+    background: #eaf4ef;
+    border-radius: 50%;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+}
+
+.question-panel-title h2,
+.editor-toolbar h2 {
+    margin: 0;
+    color: #294147;
+    font-size: 1rem;
+}
+
+.question-text {
+    margin: 16px 0 0;
+    color: #435751;
+    font-size: 0.91rem;
+    line-height: 1.8;
+}
+
+.supporting-info {
+    margin-top: 17px;
+    padding: 15px 17px;
+    color: #53645e;
+    background: #f7f7f2;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+@media (max-width: 620px) {
+.question-panel,
+    .editor-panel {
+        padding: 20px 17px;
+    }
+}
+
+.model-answer-page {
+    max-width: 960px;
+    margin: 34px auto 75px;
+}
+
+.model-answer-heading {
+    margin-bottom: 22px;
+}
+
+.model-answer-heading .eyebrow {
+    margin-bottom: 7px;
+}
+
+.model-answer-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+}
+
+.model-answer-heading > p:last-child {
+    margin: 8px 0 0;
+    color: #71807a;
+}
+
+.model-answer-question {
+    margin-top: 18px;
+}
+
+.model-answer-content,
+.model-study-card {
+    margin-top: 18px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.question-image {
+    margin: 18px 0;
+    text-align: center;
+}
+
+.question-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #e8e7df;
+    border-radius: 8px;
+}
+
+.model-answer-content-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #f0eee7;
+}
+
+.model-answer-content-heading .eyebrow,
+.model-study-card .eyebrow {
+    margin-bottom: 5px;
+    font-size: 0.65rem;
+}
+
+.model-answer-content-heading h2,
+.model-study-card > h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.model-answer-content-heading > span {
+    flex-shrink: 0;
+    color: #71807a;
+    font-size: 0.75rem;
+}
+
+.model-answer-text {
+    color: #40564f;
+    font-size: 0.93rem;
+    line-height: 1.9;
+}
+
+.model-answer-text p {
+    margin: 18px 0 0;
+}
+
+.model-study-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.model-study-card {
+    margin-top: 15px;
+    padding: 22px;
+}
+
+.model-study-example {
+    padding: 14px 0;
+    border-bottom: 1px solid #edede6;
+}
+
+.model-study-example:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.model-study-example h3 {
+    margin: 0;
+    color: #1d6259;
+    font-size: 0.86rem;
+}
+
+.model-study-example p {
+    margin: 7px 0 0;
+    color: #65756e;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.model-study-example p strong {
+    color: #40564f;
+}
+
+.model-answer-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.model-answer-actions .button {
+    text-align: center;
+}
+
+.evaluation-notice,
+.evaluation-error {
+    margin: 16px 0;
+    padding: 14px 17px;
+    color: #53645e;
+    background: #f4f4ed;
+    border: 1px solid #e8e7dd;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.65;
+}
+
+@media (max-width: 700px) {
+.model-study-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+.model-answer-content,
+    .model-study-card {
+        padding: 20px 17px;
+    }
+}
+
+@media (max-width: 700px) {
+.model-answer-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.model-answer-actions .button {
+        width: 100%;
+    }
+}
+
+.challenge-question-panel .question-image {
+    text-align: left;
+}
+
+.favorite-toggle {
+    padding: 8px 11px;
+    color: #176f62;
+    background: #f1f7f2;
+    border: 1px solid #dcebe1;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.favorite-toggle:hover {
+    border-color: #9dc2b6;
+}
+
+.session-side-actions form,
+.model-answer-heading form {
+    margin: 0;
+}
+
+.learning-text-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #167c70;
+    font-size: 0.72rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.learning-text-link:hover {
+    text-decoration: underline;
+}
+
+.content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.evaluation-notice {
+    background: linear-gradient(120deg, #fff8ee, #fff);
+    border: 1px solid #f1e4d1;
+    border-radius: 13px;
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.content .favorite-toggle {
+    min-height: 38px;
+    padding: 0 14px;
+    color: #5147c6;
+    background: #f3f2ff;
+    border-color: #e3def8;
+    border-radius: 999px;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.content .favorite-toggle:hover {
+    color: #3d35c5;
+    background: #eae7ff;
+    border-color: #cfc8f1;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 12%);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 620px) {
+.content :is(.editor-actions, .evaluation-form-actions, .chatbot-composer-actions, .model-answer-actions) {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.content :is(.editor-actions, .evaluation-form-actions, .chatbot-composer-actions, .model-answer-actions) .button {
+        width: 100%;
+    }
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.header-signup):not(.resend-code-form button):not(.timer-controls button):not(.chatbot-suggestions button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #e1e3ee;
+    background-color: #292d3d;
+    border-color: #41465a;
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #f0effa;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content :is(.evaluation-notice, .learning-challenge-panel, .dashboard-challenge-panel, .overall-band) {
+    color: #d5d8e5;
+    background: linear-gradient(135deg, #202333, #29263d);
+    border-color: #3a3654;
+}
+
+html[data-theme="dark"] .content .favorite-toggle,
+html[data-theme="dark"] .content .chatbot-suggestions button,
+html[data-theme="dark"] .content .timer-controls button,
+html[data-theme="dark"] .content .dashboard-text-link {
+    color: #d0c8ff;
+    background: #302b54;
+    border-color: #49436d;
+}
+</style>
+{% endblock %}
+
+{% block title %}{{ prompt.title }} · Model Answer | WriteBand{% endblock %}
+
+{% block content %}
+<div class="model-answer-page">
+    <a class="back-to-practice" href="{% url 'practice:prompt_detail' slug=prompt.slug %}">← Back to the prompt</a>
+    <header class="model-answer-heading">
+        <p class="eyebrow">{{ prompt.get_category_display }} · study example</p>
+        <h1>Band 9-style model answer</h1>
+        <p>{{ prompt.title }}</p>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'learning:toggle_favorite' slug=prompt.slug %}">
+                {% csrf_token %}
+                <button class="favorite-toggle" type="submit" aria-pressed="{{ is_favorite|yesno:'true,false' }}">
+                    {% if is_favorite %}★ Saved question{% else %}☆ Save question{% endif %}
+                </button>
+            </form>
+        {% endif %}
+    </header>
+
+    <aside class="evaluation-notice" role="note">
+        This is an original study sample written to demonstrate strong IELTS writing.
+        It is not an official IELTS answer, score, or guarantee of a Band 9 result.
+    </aside>
+
+    <section class="question-panel model-answer-question">
+        <div class="question-panel-title"><span class="question-icon" aria-hidden="true">?</span><h2>Prompt</h2></div>
+        <p class="question-text">{{ prompt.prompt_text|linebreaksbr }}</p>
+        {% include "practice/_question_image.html" with prompt=prompt %}
+        {% if prompt.supporting_info %}
+            <div class="supporting-info">{{ prompt.supporting_info }}</div>
+        {% endif %}
+    </section>
+
+    {% if prompt.model_answer %}
+        <article class="model-answer-content">
+            <div class="model-answer-content-heading">
+                <div>
+                    <p class="eyebrow">Sample response</p>
+                    <h2>Read for structure, not memorisation.</h2>
+                </div>
+                <span>{{ prompt.model_answer|wordcount }} words</span>
+            </div>
+            <div class="model-answer-text">{{ prompt.model_answer|linebreaks }}</div>
+        </article>
+
+        <section class="model-study-grid">
+            <article class="model-study-card">
+                <p class="eyebrow">Useful language</p>
+                <h2>Vocabulary explanations</h2>
+                {% for item in prompt.vocabulary_explanations %}
+                    <div class="model-study-example">
+                        <h3>{{ item.word }}</h3>
+                        <p>{{ item.meaning }}</p>
+                        <p><strong>Example:</strong> {{ item.example }}</p>
+                        {% if user.is_authenticated %}
+                            <a class="learning-text-link" href="{% url 'learning:vocabulary' %}?word={{ item.word|urlencode }}&meaning={{ item.meaning|urlencode }}&example={{ item.example|urlencode }}&source={{ prompt.slug|urlencode }}">Save to vocabulary</a>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p>Vocabulary notes are being prepared for this prompt.</p>
+                {% endfor %}
+            </article>
+            <article class="model-study-card">
+                <p class="eyebrow">Build better sentences</p>
+                <h2>Sentence structures</h2>
+                {% for item in prompt.sentence_structures %}
+                    <div class="model-study-example">
+                        <h3>{{ item.pattern }}</h3>
+                        <p><strong>Example:</strong> {{ item.example }}</p>
+                        <p>{{ item.explanation }}</p>
+                    </div>
+                {% empty %}
+                    <p>Sentence structure examples are being prepared for this prompt.</p>
+                {% endfor %}
+            </article>
+        </section>
+    {% else %}
+        <p class="evaluation-notice">A model answer for this prompt is being prepared.</p>
+    {% endif %}
+
+    <div class="model-answer-actions">
+        <a class="button button-secondary" href="{% url 'practice:prompt_detail' slug=prompt.slug %}">Try writing this prompt</a>
+        <a class="button button-primary" href="{% url 'evaluation:index' %}?prompt={{ prompt.slug|urlencode }}">Get AI feedback <span aria-hidden="true">→</span></a>
+        <a class="button button-secondary" href="{% url 'chatbot:index' %}?prompt={{ prompt.slug|urlencode }}">Ask the tutor about this answer <span aria-hidden="true">→</span></a>
+    </div>
+</div>
+{% endblock %}

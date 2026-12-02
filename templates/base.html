@@ -1,0 +1,857 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site_settings.site_name }}{% endblock %}</title>
+    <script src="{% static 'js/theme.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .wb-chat-widget {
+            --chat-accent: #5046e5;
+            --chat-accent-dark: #3d35c5;
+            --chat-ink: #252445;
+            --chat-muted: #72728a;
+            --chat-border: #e7e5f1;
+            --chat-surface: #fff;
+            --chat-soft: #f5f4ff;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        .wb-chat-toggle {
+            position: fixed;
+            right: 24px;
+            bottom: 22px;
+            z-index: 51;
+            min-height: 56px;
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 18px 0 12px;
+            color: #fff;
+            background: linear-gradient(135deg, #5046e5, #7163eb 70%, #8b72ed);
+            border: 0;
+            border-radius: 999px;
+            box-shadow: 0 12px 30px rgb(52 43 146 / 28%);
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 750;
+            cursor: pointer;
+            transition: box-shadow 160ms ease, transform 160ms ease;
+        }
+
+        .wb-chat-toggle:hover {
+            box-shadow: 0 16px 34px rgb(52 43 146 / 36%);
+            transform: translateY(-2px);
+        }
+
+        .wb-chat-toggle:focus-visible,
+        .wb-chat-panel button:focus-visible,
+        .wb-chat-panel a:focus-visible,
+        .wb-chat-panel textarea:focus-visible {
+            outline: 3px solid #ff883b;
+            outline-offset: 3px;
+        }
+
+        .wb-chat-toggle-icon {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            color: #5046e5;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .wb-chat-toggle-icon svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .wb-chat-toggle-dot {
+            width: 8px;
+            height: 8px;
+            margin-left: -5px;
+            align-self: flex-start;
+            background: #77e4b0;
+            border: 2px solid #5148d6;
+            border-radius: 50%;
+        }
+
+        .wb-chat-panel {
+            position: fixed;
+            right: 24px;
+            bottom: 91px;
+            z-index: 50;
+            width: min(390px, calc(100vw - 32px));
+            height: min(570px, calc(100dvh - 122px));
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--chat-ink);
+            background: var(--chat-surface);
+            border: 1px solid var(--chat-border);
+            border-radius: 20px;
+            box-shadow: 0 24px 70px rgb(28 25 75 / 24%);
+        }
+
+        .wb-chat-panel[hidden],
+        .wb-chat-panel [hidden] {
+            display: none !important;
+        }
+
+        .wb-chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 19px;
+            color: #fff;
+            background: linear-gradient(120deg, #3f37bd, #6257df 72%, #8169e7);
+        }
+
+        .wb-chat-heading {
+            display: grid;
+            gap: 3px;
+        }
+
+        .wb-chat-heading span {
+            color: rgb(255 255 255 / 76%);
+            font-size: 0.7rem;
+            font-weight: 650;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .wb-chat-heading strong {
+            font-size: 1rem;
+            font-weight: 750;
+        }
+
+        .wb-chat-close,
+        .wb-chat-clear {
+            min-width: 34px;
+            min-height: 34px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: rgb(255 255 255 / 14%);
+            border: 1px solid rgb(255 255 255 / 22%);
+            border-radius: 10px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .wb-chat-close {
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        .wb-chat-status {
+            min-height: 26px;
+            padding: 7px 16px 0;
+            color: var(--chat-muted);
+            font-size: 0.72rem;
+        }
+
+        .wb-chat-status[data-state="error"] {
+            color: #a53d3d;
+        }
+
+        .wb-chat-log {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            padding: 12px 15px 16px;
+            overscroll-behavior: contain;
+        }
+
+        .wb-chat-welcome {
+            margin: auto 0;
+            padding: 15px;
+            color: var(--chat-muted);
+            background: var(--chat-soft);
+            border: 1px solid var(--chat-border);
+            border-radius: 14px;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .wb-chat-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 11px;
+        }
+
+        .wb-chat-suggestions button {
+            padding: 6px 9px;
+            color: var(--chat-accent-dark);
+            background: #fff;
+            border: 1px solid #dedbf7;
+            border-radius: 999px;
+            font: inherit;
+            font-size: 0.68rem;
+            cursor: pointer;
+        }
+
+        .wb-chat-bubble {
+            width: fit-content;
+            max-width: 88%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .wb-chat-bubble-user {
+            align-self: flex-end;
+            color: #fff;
+            background: linear-gradient(135deg, #5046e5, #675ce2);
+            border-bottom-right-radius: 5px;
+        }
+
+        .wb-chat-bubble-tutor {
+            align-self: flex-start;
+            color: var(--chat-ink);
+            background: #f4f3fb;
+            border: 1px solid var(--chat-border);
+            border-bottom-left-radius: 5px;
+        }
+
+        .wb-chat-bubble-label {
+            display: block;
+            margin-bottom: 4px;
+            color: inherit;
+            font-size: 0.64rem;
+            font-weight: 750;
+            opacity: 0.76;
+        }
+
+        .wb-chat-bubble-text {
+            margin: 0;
+            font-size: 0.81rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .wb-chat-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 9px;
+            padding: 12px 14px 8px;
+            border-top: 1px solid var(--chat-border);
+        }
+
+        .wb-chat-input {
+            width: 100%;
+            min-height: 42px;
+            max-height: 112px;
+            resize: vertical;
+            padding: 10px 12px;
+            color: var(--chat-ink);
+            background: var(--chat-soft);
+            border: 1px solid var(--chat-border);
+            border-radius: 12px;
+            font: inherit;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .wb-chat-input:focus {
+            border-color: #9087ec;
+            outline: 0;
+            box-shadow: 0 0 0 3px rgb(80 70 229 / 13%);
+        }
+
+        .wb-chat-send {
+            min-width: 43px;
+            min-height: 42px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(135deg, #5046e5, #7163eb);
+            border: 0;
+            border-radius: 12px;
+            font: inherit;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .wb-chat-send:disabled {
+            cursor: wait;
+            opacity: 0.58;
+        }
+
+        .wb-chat-notice {
+            margin: 0;
+            padding: 0 15px 12px;
+            color: var(--chat-muted);
+            font-size: 0.64rem;
+            line-height: 1.45;
+        }
+
+        .wb-chat-auth,
+        .wb-chat-config {
+            margin: auto 16px;
+            padding: 16px;
+            color: var(--chat-ink);
+            background: var(--chat-soft);
+            border: 1px solid var(--chat-border);
+            border-radius: 14px;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+
+        .wb-chat-auth p,
+        .wb-chat-config p {
+            margin: 0 0 10px;
+        }
+
+        .wb-chat-login {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 0 13px;
+            color: #fff;
+            background: var(--chat-accent);
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        html[data-theme="dark"] .wb-chat-panel {
+            --chat-ink: #e7e8f2;
+            --chat-muted: #a7acc1;
+            --chat-border: #383b50;
+            --chat-surface: #1b1e2b;
+            --chat-soft: #25283a;
+            box-shadow: 0 24px 70px rgb(0 0 0 / 48%);
+        }
+
+        html[data-theme="dark"] .wb-chat-bubble-tutor {
+            color: #e7e8f2;
+            background: #25283a;
+        }
+
+        html[data-theme="dark"] .wb-chat-suggestions button {
+            color: #d0c8ff;
+            background: #302b54;
+            border-color: #49436d;
+        }
+
+        @media (max-width: 520px) {
+            .wb-chat-toggle {
+                right: 14px;
+                bottom: 14px;
+                min-height: 52px;
+            }
+
+            .wb-chat-panel {
+                right: 10px;
+                bottom: 76px;
+                width: calc(100vw - 20px);
+                height: min(590px, calc(100dvh - 92px));
+                border-radius: 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wb-chat-toggle {
+                transition: none;
+            }
+        }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'home' %}" aria-label="{{ site_settings.site_name }} home">
+                <img class="brand-logo" src="{% static 'images/writeband-logo.png' %}" alt="{{ site_settings.site_name }}">
+            </a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}#ielts-tasks">IELTS Tasks</a>
+                <a href="{% url 'home' %}#features">Features</a>
+                <a href="{% url 'home' %}#courses">Courses</a>
+                <a href="{% url 'home' %}#how-it-works">How it works</a>
+                <a href="{% url 'chatbot:index' %}">AI tutor</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:history' %}">My History</a>
+                {% endif %}
+                <a href="{% url 'learning:index' %}">Study tools</a>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                    <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+                    <span class="sr-only">Enable dark mode</span>
+                </button>
+                <div class="account-actions">
+                    {% if user.is_authenticated %}
+                        <a class="header-login" href="{% url 'dashboard:index' %}">My dashboard</a>
+                        <a class="header-login" href="{% url 'accounts:profile' %}">My profile</a>
+                        <form class="logout-form" action="{% url 'accounts:logout' %}" method="post">
+                            {% csrf_token %}
+                            <button class="header-signup" type="submit">Log out</button>
+                        </form>
+                    {% else %}
+                        <a class="header-login" href="{% url 'accounts:login' %}">Log in</a>
+                        <a class="header-signup" href="{% url 'accounts:register' %}">Sign up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+    <aside class="site-news-ticker" aria-label="WriteBand team">
+        <div class="ticker-heading">
+            <span class="ticker-heading-mark" aria-hidden="true">W</span>
+            <span>Team spotlight</span>
+        </div>
+        <div class="ticker-window">
+            <div class="ticker-track">
+                <div class="ticker-group">
+                    <span class="ticker-person"><strong>Md. Imtiaz Sarder</strong><span>ID: 20232150010</span></span>
+                    <span class="ticker-person"><strong>Shamman Hossan</strong><span>ID: 20232157010</span></span>
+                    <span class="ticker-person"><strong>Farhaz Ahmed</strong><span>ID: 2022059010</span></span>
+                </div>
+                <div class="ticker-group" aria-hidden="true">
+                    <span class="ticker-person"><strong>Md. Imtiaz Sarder</strong><span>ID: 20232150010</span></span>
+                    <span class="ticker-person"><strong>Shamman Hossan</strong><span>ID: 20232157010</span></span>
+                    <span class="ticker-person"><strong>Farhaz Ahmed</strong><span>ID: 2022059010</span></span>
+                </div>
+            </div>
+        </div>
+    </aside>
+    {% if site_settings.announcement %}
+        <aside class="site-announcement" role="status">{{ site_settings.announcement|linebreaksbr }}</aside>
+    {% endif %}
+    <main class="content">
+        {% if messages %}
+            <div class="message-stack" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <section class="footer-brand" aria-label="{{ site_settings.site_name }}">
+                <a class="footer-brand-name" href="{% url 'home' %}">{{ site_settings.site_name }}</a>
+                <p>{{ site_settings.footer_tagline }}</p>
+                <p class="footer-description">Build IELTS Writing confidence one draft at a time. Practise, learn, and track your progress with WriteBand.</p>
+            </section>
+            <nav class="footer-links" aria-label="Explore WriteBand">
+                <h2>Explore</h2>
+                <a href="{% url 'practice:index' %}">IELTS writing practice</a>
+                <a href="{% url 'home' %}#features">Learning features</a>
+                <a href="{% url 'chatbot:index' %}">AI writing tutor</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:history' %}">My History</a>
+                {% endif %}
+                <a href="{% url 'learning:index' %}">Study tools</a>
+            </nav>
+            <nav class="footer-links" aria-label="Your account">
+                <h2>Your account</h2>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:index' %}">My dashboard</a>
+                    <a href="{% url 'dashboard:history' %}">My history</a>
+                    <a href="{% url 'accounts:profile' %}">My profile</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Log in</a>
+                    <a href="{% url 'accounts:register' %}">Create an account</a>
+                {% endif %}
+                {% if site_settings.support_email %}
+                    <a href="mailto:{{ site_settings.support_email }}">Contact support</a>
+                {% endif %}
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <span>© {% now "Y" %} {{ site_settings.site_name }}. All rights reserved.</span>
+            <span>Write. Practise. Improve. Achieve.</span>
+        </div>
+    </footer>
+    <aside
+        class="wb-chat-widget"
+        data-chat-widget
+        data-api-url="{% url 'chatbot:widget_api' %}"
+        data-login-url="{% url 'accounts:login' %}"
+        data-authenticated="{{ request.user.is_authenticated|yesno:'true,false' }}"
+    >
+        <button
+            class="wb-chat-toggle"
+            type="button"
+            data-chat-toggle
+            aria-controls="wb-chat-panel"
+            aria-expanded="false"
+            aria-label="Open the WriteBand AI tutor"
+        >
+            <span class="wb-chat-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.5-.8L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5Z"/>
+                    <path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/>
+                </svg>
+            </span>
+            <span>AI writing tutor</span>
+            <span class="wb-chat-toggle-dot" aria-hidden="true"></span>
+        </button>
+        <section
+            class="wb-chat-panel"
+            id="wb-chat-panel"
+            data-chat-panel
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="wb-chat-title"
+            hidden
+        >
+            <header class="wb-chat-header">
+                <div class="wb-chat-heading">
+                    <span>WriteBand · IELTS support</span>
+                    <strong id="wb-chat-title">Ask the AI tutor</strong>
+                </div>
+                <div>
+                    <button class="wb-chat-clear" type="button" data-chat-clear aria-label="Clear conversation" title="Clear conversation" hidden>↻</button>
+                    <button class="wb-chat-close" type="button" data-chat-close aria-label="Close AI tutor">×</button>
+                </div>
+            </header>
+            <p class="wb-chat-status" data-chat-status role="status" aria-live="polite">Connecting to the tutor…</p>
+            <div class="wb-chat-log" data-chat-log role="log" aria-live="polite" aria-relevant="additions text">
+                <p class="wb-chat-welcome" data-chat-welcome>
+                    Ask in Bengali or English about IELTS Writing, grammar, vocabulary, or your study plan.
+                    <span class="wb-chat-suggestions">
+                        <button type="button" data-chat-suggestion="How can I improve my IELTS Writing?">Improve my writing</button>
+                        <button type="button" data-chat-suggestion="Explain a useful grammar rule for IELTS Writing.">Explain grammar</button>
+                    </span>
+                </p>
+            </div>
+            <div class="wb-chat-auth" data-chat-auth hidden>
+                <p>Please log in to chat with the WriteBand tutor. Your conversation is kept in this login session.</p>
+                <a class="wb-chat-login" data-chat-login href="{% url 'accounts:login' %}">Log in</a>
+            </div>
+            <div class="wb-chat-config" data-chat-config hidden>
+                <p>The AI tutor is not configured yet. Add a supported AI provider key to your local settings, then restart WriteBand.</p>
+            </div>
+            <form class="wb-chat-form" data-chat-form hidden>
+                {% csrf_token %}
+                <label class="sr-only" for="wb-chat-input">Your IELTS writing question</label>
+                <textarea class="wb-chat-input" id="wb-chat-input" name="message" data-chat-input rows="1" maxlength="2000" placeholder="Ask a writing question…" required></textarea>
+                <button class="wb-chat-send" type="submit" data-chat-send aria-label="Send message">↑</button>
+            </form>
+            <p class="wb-chat-notice">Messages may be sent to a configured AI provider. Avoid sharing sensitive personal information.</p>
+        </section>
+    </aside>
+    <script>
+        (() => {
+            const widget = document.querySelector("[data-chat-widget]");
+            if (!widget) {
+                return;
+            }
+
+            const toggle = widget.querySelector("[data-chat-toggle]");
+            const panel = widget.querySelector("[data-chat-panel]");
+            const closeButton = widget.querySelector("[data-chat-close]");
+            const clearButton = widget.querySelector("[data-chat-clear]");
+            const log = widget.querySelector("[data-chat-log]");
+            const status = widget.querySelector("[data-chat-status]");
+            const authMessage = widget.querySelector("[data-chat-auth]");
+            const configMessage = widget.querySelector("[data-chat-config]");
+            const loginLink = widget.querySelector("[data-chat-login]");
+            const form = widget.querySelector("[data-chat-form]");
+            const input = widget.querySelector("[data-chat-input]");
+            const sendButton = widget.querySelector("[data-chat-send]");
+            const apiUrl = widget.dataset.apiUrl;
+            let loaded = false;
+            let sending = false;
+
+            const setStatus = (message, isError = false) => {
+                status.textContent = message;
+                status.dataset.state = isError ? "error" : "ready";
+            };
+
+            const addMessage = (text, sender, providerLabel = "") => {
+                const bubble = document.createElement("article");
+                bubble.className = `wb-chat-bubble wb-chat-bubble-${sender}`;
+
+                const label = document.createElement("span");
+                label.className = "wb-chat-bubble-label";
+                label.textContent = sender === "user"
+                    ? "You"
+                    : `AI tutor${providerLabel ? ` · ${providerLabel}` : ""}`;
+
+                const message = document.createElement("p");
+                message.className = "wb-chat-bubble-text";
+                message.textContent = text;
+                bubble.append(label, message);
+                log.appendChild(bubble);
+                log.scrollTop = log.scrollHeight;
+            };
+
+            const showWelcome = () => {
+                if (log.querySelector("[data-chat-welcome]")) {
+                    return;
+                }
+                const welcome = document.createElement("p");
+                welcome.className = "wb-chat-welcome";
+                welcome.dataset.chatWelcome = "";
+                welcome.append(
+                    document.createTextNode(
+                        "Ask in Bengali or English about IELTS Writing, grammar, vocabulary, or your study plan.",
+                    ),
+                );
+
+                const suggestions = document.createElement("span");
+                suggestions.className = "wb-chat-suggestions";
+                for (const [label, question] of [
+                    ["Improve my writing", "How can I improve my IELTS Writing?"],
+                    ["Explain grammar", "Explain a useful grammar rule for IELTS Writing."],
+                ]) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.dataset.chatSuggestion = question;
+                    button.textContent = label;
+                    suggestions.appendChild(button);
+                }
+                welcome.appendChild(suggestions);
+                log.appendChild(welcome);
+            };
+
+            const showLogin = (loginUrl) => {
+                loaded = true;
+                form.hidden = true;
+                configMessage.hidden = true;
+                authMessage.hidden = false;
+                loginLink.href = loginUrl || widget.dataset.loginUrl;
+                setStatus("Log in to start a conversation.");
+            };
+
+            const readJson = async (response) => {
+                let data;
+                try {
+                    data = await response.json();
+                } catch (error) {
+                    throw new Error("The tutor returned an unreadable response.");
+                }
+
+                if (response.status === 401) {
+                    showLogin(data.login_url);
+                    return null;
+                }
+                if (!response.ok) {
+                    throw new Error(data.error || "The tutor request could not be completed.");
+                }
+                return data;
+            };
+
+            const loadConversation = async () => {
+                if (loaded) {
+                    return;
+                }
+                if (widget.dataset.authenticated !== "true") {
+                    showLogin(widget.dataset.loginUrl);
+                    return;
+                }
+                setStatus("Connecting to the tutor…");
+                try {
+                    const response = await fetch(apiUrl, {
+                        credentials: "same-origin",
+                        headers: { Accept: "application/json" },
+                    });
+                    const data = await readJson(response);
+                    if (!data) {
+                        return;
+                    }
+
+                    loaded = true;
+                    if (!data.configured) {
+                        form.hidden = true;
+                        configMessage.hidden = false;
+                        setStatus("The AI tutor is unavailable right now.", true);
+                        return;
+                    }
+
+                    authMessage.hidden = true;
+                    configMessage.hidden = true;
+                    form.hidden = false;
+                    const welcome = log.querySelector("[data-chat-welcome]");
+                    if (data.turns.length && welcome) {
+                        welcome.remove();
+                    }
+                    for (const turn of data.turns) {
+                        addMessage(turn.question, "user");
+                        addMessage(turn.answer, "tutor", turn.provider_label);
+                    }
+                    if (!data.turns.length) {
+                        showWelcome();
+                    }
+                    clearButton.hidden = data.turns.length === 0;
+                    setStatus(data.turns.length ? "Conversation restored." : "Your tutor is ready.");
+                    input.focus();
+                } catch (error) {
+                    setStatus(error.message || "Unable to connect to the tutor.", true);
+                }
+            };
+
+            const setOpen = (isOpen) => {
+                panel.hidden = !isOpen;
+                toggle.setAttribute("aria-expanded", String(isOpen));
+                toggle.setAttribute(
+                    "aria-label",
+                    isOpen ? "Close the WriteBand AI tutor" : "Open the WriteBand AI tutor",
+                );
+                if (isOpen) {
+                    loadConversation();
+                } else {
+                    toggle.focus();
+                }
+            };
+
+            toggle.addEventListener("click", () => {
+                setOpen(panel.hidden);
+            });
+            closeButton.addEventListener("click", () => setOpen(false));
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && !panel.hidden) {
+                    setOpen(false);
+                }
+            });
+
+            log.addEventListener("click", (event) => {
+                const suggestion = event.target.closest("[data-chat-suggestion]");
+                if (suggestion && !form.hidden) {
+                    input.value = suggestion.dataset.chatSuggestion;
+                    input.focus();
+                }
+            });
+
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    form.requestSubmit();
+                }
+            });
+
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const message = input.value.trim();
+                if (!message || sending) {
+                    return;
+                }
+
+                sending = true;
+                sendButton.disabled = true;
+                setStatus("The tutor is thinking…");
+                try {
+                    const csrfToken = form.querySelector("[name=csrfmiddlewaretoken]").value;
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            Accept: "application/json",
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken,
+                        },
+                        body: JSON.stringify({ message }),
+                    });
+                    const data = await readJson(response);
+                    if (!data) {
+                        return;
+                    }
+
+                    if (
+                        !data.turn
+                        || typeof data.turn.question !== "string"
+                        || typeof data.turn.answer !== "string"
+                    ) {
+                        throw new Error("The tutor response was incomplete.");
+                    }
+                    const welcome = log.querySelector("[data-chat-welcome]");
+                    if (welcome) {
+                        welcome.remove();
+                    }
+                    addMessage(data.turn.question, "user");
+                    addMessage(data.turn.answer, "tutor", data.turn.provider_label);
+                    clearButton.hidden = false;
+                    input.value = "";
+                    setStatus("Reply received.");
+                } catch (error) {
+                    setStatus(error.message || "Unable to send your question.", true);
+                } finally {
+                    sending = false;
+                    sendButton.disabled = false;
+                    input.focus();
+                }
+            });
+
+            clearButton.addEventListener("click", async () => {
+                if (!loaded || sending) {
+                    return;
+                }
+                setStatus("Clearing conversation…");
+                try {
+                    const csrfToken = form.querySelector("[name=csrfmiddlewaretoken]").value;
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            Accept: "application/json",
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken,
+                        },
+                        body: JSON.stringify({ action: "clear" }),
+                    });
+                    const data = await readJson(response);
+                    if (!data) {
+                        return;
+                    }
+                    log.replaceChildren();
+                    showWelcome();
+                    clearButton.hidden = true;
+                    setStatus("Conversation cleared.");
+                    input.focus();
+                } catch (error) {
+                    setStatus(error.message || "Unable to clear the conversation.", true);
+                }
+            });
+        })();
+    </script>
+    <script>
+        document.querySelectorAll(".auth-form input[type='password']").forEach((input) => {
+            const wrapper = document.createElement("span");
+            wrapper.className = "auth-password-field";
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            const button = document.createElement("button");
+            button.className = "auth-password-toggle";
+            button.type = "button";
+            button.textContent = "Show";
+            button.setAttribute("aria-pressed", "false");
+
+            const field = input.closest("p");
+            const label = field && field.querySelector("label");
+            const passwordName = label ? label.textContent.trim().toLowerCase() : "password";
+            button.setAttribute("aria-label", `Show ${passwordName}`);
+            button.setAttribute("aria-controls", input.id);
+            wrapper.appendChild(button);
+
+            button.addEventListener("click", () => {
+                const isVisible = input.type === "password";
+                input.type = isVisible ? "text" : "password";
+                button.textContent = isVisible ? "Hide" : "Show";
+                button.setAttribute("aria-pressed", String(isVisible));
+                button.setAttribute(
+                    "aria-label",
+                    `${isVisible ? "Hide" : "Show"} ${passwordName}`,
+                );
+            });
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

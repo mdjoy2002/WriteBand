@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.learning-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.learning-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.learning-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.learning-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.learning-stat,
+.learning-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.learning-stat small,
+.learning-muted {
+    color: #82918a;
+    font-size: 0.73rem;
+}
+
+.learning-panel {
+    margin-top: 17px;
+    padding: 23px;
+}
+
+.learning-feature-grid .learning-panel {
+    margin-top: 0;
+}
+
+.learning-panel h2,
+.learning-saved-card h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.learning-goal-form label,
+.learning-form-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #435751;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.learning-goal-form input,
+.learning-form-field input,
+.learning-form-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.learning-form-field textarea {
+    min-height: 150px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.learning-goal-form input:focus,
+.learning-form-field input:focus,
+.learning-form-field textarea:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.learning-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.learning-panel-heading .eyebrow {
+    margin-bottom: 5px;
+}
+
+.learning-saved-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.learning-saved-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 9px;
+}
+
+.learning-saved-card > div:first-child {
+    min-width: 0;
+}
+
+.learning-saved-card .eyebrow {
+    margin-bottom: 7px;
+    font-size: 0.63rem;
+}
+
+.learning-saved-card p {
+    margin: 8px 0 0;
+    color: #65756e;
+    font-size: 0.79rem;
+    line-height: 1.6;
+}
+
+.learning-saved-card small {
+    display: inline-block;
+    margin-top: 7px;
+    color: #82918a;
+    font-size: 0.69rem;
+}
+
+.learning-card-actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.learning-card-actions form {
+    margin: 0;
+}
+
+.learning-entry-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 17px;
+}
+
+.dictionary-search-form .learning-muted {
+    margin: 10px 0 0;
+}
+
+.learning-form-field {
+    display: grid;
+}
+
+.learning-narrow-page .learning-panel > h2 {
+    margin-bottom: 8px;
+}
+
+.learning-learned-label {
+    padding: 4px 7px;
+    color: #176f62;
+    background: #edf5f0;
+    border-radius: 10px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.62rem;
+    font-weight: 650;
+    vertical-align: middle;
+}
+
+.learning-saved-card.is-learned {
+    background: #fbfdfb;
+}
+
+.learning-delete-button {
+    padding: 9px 10px;
+    color: #9a5143;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 0.74rem;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+.learning-page {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-heading,
+    .learning-feature-grid,
+    .learning-focus-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-panel {
+        padding: 19px 16px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-saved-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.practice-type-card,
+.learning-tool-card,
+.recent-attempt,
+.history-card,
+.learning-saved-card {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.practice-type-card:hover,
+.learning-tool-card:hover,
+.recent-attempt:hover,
+.history-card:hover,
+.learning-saved-card:hover {
+    border-color: #c9c2ee;
+    box-shadow: var(--ui-card-shadow-hover);
+    transform: translateY(-3px);
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.content .learning-delete-button {
+    min-height: 34px;
+    padding: 0 12px;
+    color: #a34f3e;
+    background: #fff4f1;
+    border: 1px solid #f2d9d3;
+    border-radius: 9px;
+    font-weight: 650;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.content .learning-delete-button:hover {
+    color: #873a2c;
+    background: #ffe9e3;
+    border-color: #eabeb4;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.header-signup):not(.resend-code-form button):not(.timer-controls button):not(.chatbot-suggestions button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #e1e3ee;
+    background-color: #292d3d;
+    border-color: #41465a;
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content button:not(.button):not(.timer-controls button):not(.chatbot-suggestions button):not(.resend-code-form button):not(.learning-delete-button):not(.dashboard-text-link):not(.favorite-toggle):not(.chatbot-clear) {
+    color: #f0effa;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content .learning-delete-button {
+    color: #ffc0b2;
+    background: #382623;
+    border-color: #634038;
+}
+</style>
+{% endblock %}
+
+{% block title %}Vocabulary Builder | WriteBand{% endblock %}
+
+{% block content %}
+<section class="learning-page">
+    <header class="learning-heading">
+        <div><p class="eyebrow">YOUR WORD BANK</p><h1>Vocabulary builder</h1><p>Save useful words from model answers or add your own notes.</p></div>
+        <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Practice vocabulary</a>
+        <a class="dashboard-button" href="{% url 'learning:vocabulary_test' %}">Take a test</a>
+        <a class="dashboard-button" href="{% url 'practice:index' %}">Study model answers</a>
+        <a class="dashboard-button" href="{% url 'learning:dictionary' %}">Browse dictionary</a>
+    </header>
+
+    <section class="learning-panel">
+        <h2>{% if source_prompt %}Save a word from {{ source_prompt.title }}{% else %}Add vocabulary{% endif %}</h2>
+        <form method="post" class="learning-entry-form">
+            {% csrf_token %}
+            {% if source_prompt %}<input type="hidden" name="source_prompt" value="{{ source_prompt.slug }}">{% endif %}
+            {% for field in form %}
+                <div class="learning-form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="button button-primary" type="submit">Save word</button>
+        </form>
+    </section>
+
+    <section class="learning-panel">
+        <div class="learning-panel-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Saved vocabulary</h2></div><span class="learning-muted">{{ entries|length }} entries</span></div>
+        {% if entries %}
+            <div class="learning-saved-list">
+                {% for entry in entries %}
+                    <article class="learning-saved-card{% if entry.is_learned %} is-learned{% endif %}">
+                        <div>
+                            <h2>{{ entry.word }} {% if entry.is_learned %}<span class="learning-learned-label">Learned</span>{% endif %}</h2>
+                            <p>{{ entry.meaning }}</p>
+                            {% if entry.example %}<p><strong>Example:</strong> {{ entry.example }}</p>{% endif %}
+                            {% if entry.source_prompt %}<small>From {{ entry.source_prompt.title }}</small>{% endif %}
+                        </div>
+                        <div class="learning-card-actions">
+                            <form method="post" action="{% url 'learning:toggle_vocabulary_learned' pk=entry.pk %}">
+                                {% csrf_token %}
+                                <button class="button button-secondary" type="submit">{% if entry.is_learned %}Study again{% else %}Mark learned{% endif %}</button>
+                            </form>
+                            <form method="post" action="{% url 'learning:delete_vocabulary' pk=entry.pk %}">
+                                {% csrf_token %}
+                                <button class="learning-delete-button" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="learning-muted">Your word list is empty. Add a word above or save one from a model answer.</p>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

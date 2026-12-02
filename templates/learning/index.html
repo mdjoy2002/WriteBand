@@ -1,0 +1,636 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.learning-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.learning-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.learning-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.learning-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.learning-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.learning-stat,
+.learning-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.learning-stat {
+    display: grid;
+    gap: 7px;
+    padding: 17px;
+}
+
+.learning-stat > span {
+    color: #718078;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.learning-stat strong {
+    color: #176f62;
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.learning-stat small,
+.learning-muted {
+    color: #82918a;
+    font-size: 0.73rem;
+}
+
+.learning-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.learning-panel {
+    margin-top: 17px;
+    padding: 23px;
+}
+
+.learning-feature-grid .learning-panel {
+    margin-top: 0;
+}
+
+.learning-panel h2,
+.learning-saved-card h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.learning-challenge-panel {
+    background: #f2f7f2;
+    border-color: #e2ece3;
+}
+
+.learning-challenge-panel > p:not(.eyebrow) {
+    margin: 9px 0 17px;
+    color: #65756e;
+    font-size: 0.82rem;
+    line-height: 1.65;
+}
+
+.learning-success {
+    color: #176f62 !important;
+    font-weight: 650;
+}
+
+.learning-progress-track {
+    height: 9px;
+    margin-top: 14px;
+    overflow: hidden;
+    background: #e9eee9;
+    border-radius: 10px;
+}
+
+.learning-progress-track span {
+    display: block;
+    height: 100%;
+    background: #248476;
+    border-radius: inherit;
+    transition: width 180ms ease;
+}
+
+.learning-goal-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 9px 12px;
+    margin-top: 15px;
+}
+
+.learning-goal-form label,
+.learning-form-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #435751;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.learning-goal-form input,
+.learning-form-field input,
+.learning-form-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.learning-goal-form input:focus,
+.learning-form-field input:focus,
+.learning-form-field textarea:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.learning-goal-form .button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+.learning-tool-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.learning-tool-card {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-height: 150px;
+    padding: 16px;
+    color: inherit;
+    background: #fbfbf7;
+    border: 1px solid #eeeee7;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.learning-tool-card:hover {
+    border-color: #a7c7bc;
+    transform: translateY(-2px);
+}
+
+.learning-tool-card > span {
+    color: #167c70;
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.learning-tool-card strong {
+    color: #40564f;
+    font-size: 0.8rem;
+}
+
+.learning-tool-card small {
+    color: #82918a;
+    font-size: 0.71rem;
+    line-height: 1.55;
+}
+
+.learning-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.learning-panel-heading .eyebrow {
+    margin-bottom: 5px;
+}
+
+.learning-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.learning-badge {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 83px;
+    padding: 12px;
+    background: #fbfbf7;
+    border: 1px solid #eeeee7;
+    border-radius: 8px;
+    opacity: 0.62;
+}
+
+.learning-badge.is-earned {
+    background: #f1f7f2;
+    border-color: #dcebe1;
+    opacity: 1;
+}
+
+.learning-badge > span {
+    color: #a4aea8;
+    font-size: 1.1rem;
+}
+
+.learning-badge.is-earned > span {
+    color: #d29439;
+}
+
+.learning-badge strong,
+.learning-badge small {
+    display: block;
+}
+
+.learning-badge strong {
+    color: #40564f;
+    font-size: 0.73rem;
+}
+
+.learning-badge small {
+    margin-top: 4px;
+    color: #82918a;
+    font-size: 0.65rem;
+    line-height: 1.45;
+}
+
+.dictionary-search-form .learning-muted {
+    margin: 10px 0 0;
+}
+
+.learning-narrow-page .learning-panel > h2 {
+    margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+.learning-stats,
+    .learning-tool-grid,
+    .learning-badge-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+.learning-page {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-heading,
+    .learning-feature-grid,
+    .learning-focus-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-feature-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-panel {
+        padding: 19px 16px;
+    }
+}
+
+@media (max-width: 420px) {
+.learning-stats,
+    .learning-tool-grid,
+    .learning-badge-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+.learning-goal-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+.learning-goal-form .button {
+        grid-column: auto;
+        grid-row: auto;
+    }
+}
+
+.practice-hero h1 span,
+.practice-stats strong,
+.practice-card-link,
+.dashboard-stat strong,
+.learning-stat strong,
+.learning-tool-card > span,
+.overall-band strong {
+    color: var(--brand-primary);
+}
+
+.practice-type-card,
+.learning-tool-card,
+.recent-attempt,
+.history-card,
+.learning-saved-card {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.practice-type-card:hover,
+.learning-tool-card:hover,
+.recent-attempt:hover,
+.history-card:hover,
+.learning-saved-card:hover {
+    border-color: #c9c2ee;
+    box-shadow: var(--ui-card-shadow-hover);
+    transform: translateY(-3px);
+}
+
+.practice-type-card,
+.learning-tool-card {
+    background: linear-gradient(160deg, #fff, #fbfaff);
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.learning-challenge-panel,
+.dashboard-challenge-panel {
+    background: linear-gradient(130deg, #f3f2ff, #fff8ef);
+    border-color: #e7e1f8;
+}
+
+.learning-progress-track {
+    background: #efedf7;
+}
+
+.learning-progress-track span {
+    background: linear-gradient(90deg, #5046e5, #8b72ed 72%, #ff883b);
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content :is(
+    .practice-hero,
+    .exam-intro,
+    .empty-history,
+    .exam-clock,
+    .exam-question,
+    .exam-editor,
+    .exam-submit-bar,
+    .review-stats span,
+    .review-writing,
+    .timer-widget,
+    .chatbot-messages,
+    .chatbot-suggestions button,
+    .dashboard-history th,
+    .learning-badge,
+    .grammar-option,
+    .grammar-feedback,
+    .learning-focus-panel,
+    .practice-jump-links a,
+    .intro-strip,
+    .task-card-blue,
+    .task-card-peach,
+    .features-section,
+    .how-section,
+    .feature-guide
+) {
+    color: #d5d8e5;
+    background: #202333;
+    border-color: #36394c;
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .practice-hero h1 span,
+html[data-theme="dark"] .practice-stats strong,
+html[data-theme="dark"] .practice-card-link,
+html[data-theme="dark"] .dashboard-stat strong,
+html[data-theme="dark"] .learning-stat strong,
+html[data-theme="dark"] .learning-tool-card > span,
+html[data-theme="dark"] .overall-band strong {
+    color: #c9c1ff;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content :is(.practice-type-card, .learning-tool-card) {
+    background: linear-gradient(155deg, #1d2030, #202333);
+}
+
+html[data-theme="dark"] .content :is(.evaluation-notice, .learning-challenge-panel, .dashboard-challenge-panel, .overall-band) {
+    color: #d5d8e5;
+    background: linear-gradient(135deg, #202333, #29263d);
+    border-color: #3a3654;
+}
+
+html[data-theme="dark"] .content .learning-progress-track {
+    background: #303044;
+}
+</style>
+{% endblock %}
+
+{% block title %}Study Tools | WriteBand{% endblock %}
+
+{% block content %}
+<section class="learning-page">
+    <header class="learning-heading">
+        <div>
+            <p class="eyebrow">YOUR STUDY SPACE</p>
+            <h1>Build a steady writing habit.</h1>
+            <p>Practice a little each day, keep useful words close, and see your progress add up.</p>
+        </div>
+        <a class="dashboard-button" href="{% url 'dashboard:index' %}">View analytics</a>
+    </header>
+
+    <section class="learning-stats" aria-label="Study activity">
+        <article class="learning-stat"><span>Current streak</span><strong>{{ streak.current }} day{{ streak.current|pluralize }}</strong><small>Best: {{ streak.best }} day{{ streak.best|pluralize }}</small></article>
+        <article class="learning-stat"><span>Today's activities</span><strong>{{ activity_count }} / {{ daily_goal.target_activities }}</strong><small>Goal progress</small></article>
+        <article class="learning-stat"><span>Grammar practice</span><strong>{{ grammar_correct }} / {{ grammar_total }}</strong><small>Correct answers / attempts</small></article>
+        <article class="learning-stat"><span>Vocabulary saved</span><strong>{{ vocabulary_count }}</strong><small>{{ favorite_count }} favorite question{{ favorite_count|pluralize }}</small></article>
+    </section>
+
+    <div class="learning-feature-grid">
+        <section class="learning-panel learning-challenge-panel">
+            <p class="eyebrow">TODAY'S WRITING CHALLENGE</p>
+            {% if daily_prompt %}
+                <h2>{{ daily_prompt.title }}</h2>
+                <p>{{ daily_prompt.get_category_display }} · {{ daily_prompt.prompt_text|truncatewords:24 }}</p>
+                {% if challenge_complete %}
+                    <p class="learning-success">Challenge completed today. Come back tomorrow for a new prompt.</p>
+                {% else %}
+                    <a class="dashboard-button" href="{% url 'learning:daily_challenge' %}">Start today's challenge</a>
+                {% endif %}
+            {% else %}
+                <h2>No active prompts yet</h2>
+                <p>Ask an administrator to publish a writing prompt to create daily challenges.</p>
+            {% endif %}
+        </section>
+
+        <section class="learning-panel">
+            <p class="eyebrow">DAILY STUDY GOAL</p>
+            <h2>{{ activity_count }} of {{ daily_goal.target_activities }} activities</h2>
+            <div class="learning-progress-track" role="progressbar" aria-label="Daily goal progress" aria-valuenow="{{ goal_progress }}" aria-valuemin="0" aria-valuemax="100">
+                <span style="width: {{ goal_progress }}%"></span>
+            </div>
+            <p class="learning-muted">{{ streak.active_dates }} study day{{ streak.active_dates|pluralize }} recorded</p>
+            <form method="post" class="learning-goal-form">
+                {% csrf_token %}
+                <label for="{{ goal_form.target_activities.id_for_label }}">{{ goal_form.target_activities.label }}</label>
+                {{ goal_form.target_activities }}
+                {% for error in goal_form.target_activities.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                <button class="button button-secondary" type="submit">Update goal</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="learning-panel">
+        <div class="learning-panel-heading">
+            <div><p class="eyebrow">PRACTICE TOOLS</p><h2>Choose your next step</h2></div>
+        </div>
+        <div class="learning-tool-grid">
+            <a class="learning-tool-card" href="{% url 'learning:vocabulary' %}"><span aria-hidden="true">Aa</span><strong>Vocabulary builder</strong><small>Save useful words and track what you've learned.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:vocabulary_practice' %}"><span aria-hidden="true">↔</span><strong>Vocabulary practice</strong><small>Translate English to Bangla or Bangla to English.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:vocabulary_test' %}"><span aria-hidden="true">✓</span><strong>Vocabulary test</strong><small>Choose the number of questions and check your score.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:dictionary' %}"><span aria-hidden="true">অ</span><strong>Bengali-English dictionary</strong><small>Search more than 90,000 English words and Bengali meanings.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:grammar_guide' %}"><span aria-hidden="true">Aa</span><strong>Grammar rules</strong><small>Review grammar topics, rules, and examples.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:grammar_test' %}"><span aria-hidden="true">✓</span><strong>Grammar self-test</strong><small>Choose topics and the number of exercises.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:grammar' %}"><span aria-hidden="true">↻</span><strong>Quick grammar drill</strong><small>Try one short multiple-choice exercise.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:favorites' %}"><span aria-hidden="true">★</span><strong>Favorite questions</strong><small>Return to prompts you've saved.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:weakness_practice' %}"><span aria-hidden="true">↗</span><strong>Focused practice</strong><small>Choose prompts based on your evaluation feedback.</small></a>
+        </div>
+    </section>
+
+    <section class="learning-panel">
+        <div class="learning-panel-heading">
+            <div><p class="eyebrow">ACHIEVEMENTS</p><h2>Badges earned</h2></div>
+            <span class="learning-muted">{{ earned_achievements|length }} / {{ badge_total }} earned</span>
+        </div>
+        <div class="learning-badge-grid">
+            {% for badge in achievements %}
+                <article class="learning-badge{% if badge.earned %} is-earned{% endif %}">
+                    <span aria-hidden="true">{% if badge.earned %}★{% else %}◇{% endif %}</span>
+                    <div><strong>{{ badge.title }}</strong><small>{{ badge.description }}</small></div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+{% endblock %}

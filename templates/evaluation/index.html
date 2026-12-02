@@ -1,0 +1,690 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.evaluation-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 17px;
+    padding: 22px 25px;
+    background: #f3f6f1;
+    border: 1px solid #e6ece5;
+    border-radius: 11px;
+}
+
+.evaluation-cta .eyebrow {
+    margin-bottom: 5px;
+}
+
+.evaluation-cta h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.evaluation-cta p:not(.eyebrow) {
+    margin: 7px 0 0;
+    color: #728078;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.evaluation-page {
+    max-width: 960px;
+    margin: 34px auto 75px;
+}
+
+.evaluation-heading {
+    max-width: 730px;
+    margin: 0 0 23px;
+}
+
+.evaluation-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.evaluation-heading > p:last-child {
+    margin: 12px 0 0;
+    color: #71807a;
+    line-height: 1.7;
+}
+
+.evaluation-notice,
+.evaluation-error {
+    margin: 16px 0;
+    padding: 14px 17px;
+    color: #53645e;
+    background: #f4f4ed;
+    border: 1px solid #e8e7dd;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.65;
+}
+
+.evaluation-error {
+    color: #884b3d;
+    background: #fff3ef;
+    border-color: #f1d8ce;
+}
+
+.evaluation-form-panel,
+.evaluation-report {
+    margin-top: 19px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.evaluation-panel-heading .eyebrow {
+    margin-bottom: 5px;
+    font-size: 0.65rem;
+}
+
+.evaluation-panel-heading h2 {
+    margin: 0 0 20px;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.evaluation-field {
+    margin-top: 16px;
+}
+
+.evaluation-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #435751;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.evaluation-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.evaluation-select:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.evaluation-help,
+.evaluation-form-actions > span {
+    color: #82918a;
+    font-size: 0.73rem;
+    line-height: 1.6;
+}
+
+.evaluation-help {
+    margin: 7px 0 0;
+}
+
+.evaluation-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 18px;
+    padding-top: 17px;
+    border-top: 1px solid #f0eee7;
+}
+
+.evaluation-report {
+    margin-top: 25px;
+}
+
+.evaluation-report-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.evaluation-report-heading .eyebrow {
+    margin-bottom: 6px;
+}
+
+.evaluation-report-heading h2 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.55rem;
+    font-weight: 500;
+}
+
+.overall-band {
+    min-width: 150px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 12px;
+    color: #55736b;
+    background: #edf5f0;
+    border-radius: 9px;
+    text-align: center;
+}
+
+.overall-band span {
+    font-size: 0.68rem;
+}
+
+.overall-band strong {
+    color: #176f62;
+    font-size: 1.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.evaluation-disclaimer {
+    margin: 12px 0 18px;
+    color: #a47c45;
+    font-size: 0.75rem;
+}
+
+.criteria-grid,
+.feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 13px;
+}
+
+.criterion-card,
+.feedback-card,
+.off-topic-card {
+    padding: 17px;
+    background: #fbfbf7;
+    border: 1px solid #eeeee7;
+    border-radius: 8px;
+}
+
+.criterion-score {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.criterion-score h3,
+.feedback-card h3,
+.off-topic-card h3 {
+    margin: 0;
+    color: #294147;
+    font-size: 0.88rem;
+}
+
+.criterion-score strong {
+    color: #176f62;
+    font-size: 1.13rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.criterion-card > p,
+.feedback-card > p,
+.off-topic-card > p {
+    margin: 10px 0 0;
+    color: #65756e;
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.off-topic-card {
+    margin-top: 13px;
+    background: #f1f7f2;
+}
+
+.off-topic-detected {
+    background: #fff6ed;
+    border-color: #f0dfc8;
+}
+
+.feedback-card ul {
+    margin: 10px 0 0;
+    padding-left: 19px;
+    color: #65756e;
+    font-size: 0.8rem;
+    line-height: 1.7;
+}
+
+.feedback-card li + li {
+    margin-top: 6px;
+}
+
+.feedback-wide {
+    margin-top: 13px;
+}
+
+.feedback-example {
+    padding: 11px 0;
+    border-bottom: 1px solid #edede6;
+}
+
+.feedback-example:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.feedback-example p {
+    margin: 5px 0 0;
+    color: #65756e;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.feedback-example p strong {
+    color: #40564f;
+}
+
+.tutor-cta {
+    margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+.model-answer-cta,
+    .evaluation-cta,
+    .evaluation-report-heading,
+    .evaluation-form-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.model-answer-cta .button,
+    .evaluation-cta .button,
+    .evaluation-form-actions .button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+.criteria-grid,
+    .feedback-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+.overall-band {
+        width: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+.evaluation-form-panel,
+    .evaluation-report,
+    .chatbot-context,
+    .chatbot-panel {
+        padding: 20px 17px;
+    }
+}
+
+.practice-hero h1 span,
+.practice-stats strong,
+.practice-card-link,
+.dashboard-stat strong,
+.learning-stat strong,
+.learning-tool-card > span,
+.overall-band strong {
+    color: var(--brand-primary);
+}
+
+.evaluation-heading,
+.chatbot-heading {
+    max-width: none;
+    margin-bottom: 22px;
+    padding: clamp(24px, 4vw, 36px);
+    background: linear-gradient(120deg, #f3f2ff, #fff 58%, #fff4e9);
+    border: 1px solid #e8e3f7;
+    border-radius: 20px;
+    box-shadow: var(--ui-card-shadow);
+}
+
+.evaluation-notice {
+    background: linear-gradient(120deg, #fff8ee, #fff);
+    border: 1px solid #f1e4d1;
+    border-radius: 13px;
+}
+
+.overall-band {
+    color: #5147c6;
+    background: linear-gradient(140deg, #f2f0ff, #fff6ec);
+    border: 1px solid #e6e1fa;
+    border-radius: 13px;
+}
+
+.overall-band strong {
+    color: #5046e5;
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.content .evaluation-form-actions,
+.content .chatbot-composer-actions {
+    align-items: center;
+}
+
+@media (max-width: 620px) {
+.evaluation-heading,
+    .chatbot-heading {
+        padding: 23px 19px;
+        border-radius: 17px;
+    }
+}
+
+@media (max-width: 620px) {
+.content :is(.editor-actions, .evaluation-form-actions, .chatbot-composer-actions, .model-answer-actions) {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 620px) {
+.content :is(.editor-actions, .evaluation-form-actions, .chatbot-composer-actions, .model-answer-actions) .button {
+        width: 100%;
+    }
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .practice-hero,
+html[data-theme="dark"] .exam-intro,
+html[data-theme="dark"] .evaluation-heading,
+html[data-theme="dark"] .chatbot-heading {
+    color: #e5e7f0;
+    background: linear-gradient(120deg, #202333, #262238 62%, #30251f);
+    border-color: #36394c;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .practice-hero h1 span,
+html[data-theme="dark"] .practice-stats strong,
+html[data-theme="dark"] .practice-card-link,
+html[data-theme="dark"] .dashboard-stat strong,
+html[data-theme="dark"] .learning-stat strong,
+html[data-theme="dark"] .learning-tool-card > span,
+html[data-theme="dark"] .overall-band strong {
+    color: #c9c1ff;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+
+html[data-theme="dark"] .content :is(.evaluation-notice, .learning-challenge-panel, .dashboard-challenge-panel, .overall-band) {
+    color: #d5d8e5;
+    background: linear-gradient(135deg, #202333, #29263d);
+    border-color: #3a3654;
+}
+</style>
+{% endblock %}
+
+{% block title %}AI Writing Evaluation | WriteBand{% endblock %}
+
+{% block content %}
+<div class="evaluation-page">
+    <a class="back-to-practice" href="{% url 'practice:index' %}">← Back to writing practice</a>
+    <header class="evaluation-heading">
+        <p class="eyebrow">IELTS writing feedback</p>
+        <h1>Understand your writing, one criterion at a time.</h1>
+        <p>Get evidence-based practice feedback on your answer and practical ways to improve it.</p>
+    </header>
+
+    <aside class="evaluation-notice" role="note">
+        <strong>Important:</strong> Band scores are AI-generated estimates for practice only,
+        not official IELTS results. Your prompt and answer are sent to Google Gemini for evaluation.
+        Successful reports and band scores are saved to your dashboard. The evaluation history does
+        not store the full response, but a report may include short quoted examples. Avoid including
+        sensitive personal information.
+    </aside>
+
+    {% if not is_configured %}
+        <p class="evaluation-error" role="alert">
+            Gemini is not configured. Add <code>GEMINI_API_KEY</code> to your local
+            <code>.env</code> file and restart Django before requesting feedback.
+        </p>
+    {% endif %}
+    {% if error %}
+        <p class="evaluation-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <section class="evaluation-form-panel" aria-labelledby="evaluation-form-title">
+        <div class="evaluation-panel-heading">
+            <p class="eyebrow">Your response</p>
+            <h2 id="evaluation-form-title">Choose a prompt and add your answer.</h2>
+        </div>
+        <form method="post" class="evaluation-form">
+            {% csrf_token %}
+            <div class="evaluation-field">
+                <label for="{{ form.prompt.id_for_label }}">{{ form.prompt.label }}</label>
+                {{ form.prompt }}
+                {% for error in form.prompt.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="evaluation-field">
+                <label for="{{ form.response_text.id_for_label }}">{{ form.response_text.label }}</label>
+                {{ form.response_text }}
+                <p class="evaluation-help">Up to 12,000 characters. For the most useful feedback, submit a complete response.</p>
+                {% for error in form.response_text.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="evaluation-form-actions">
+                <span>Successful evaluation reports are saved to your dashboard; the full response is not.</span>
+                <button class="button button-primary" type="submit">Evaluate my writing <span aria-hidden="true">→</span></button>
+            </div>
+        </form>
+    </section>
+
+    {% if report %}
+        <section class="evaluation-report" aria-labelledby="evaluation-report-title">
+            <div class="evaluation-report-heading">
+                <div>
+                    <p class="eyebrow">{{ report_prompt.get_category_display }} · AI practice report</p>
+                    <h2 id="evaluation-report-title">{{ report_prompt.title }}</h2>
+                </div>
+                <div class="overall-band">
+                    <span>Overall estimated band</span>
+                    <strong>{{ report.overall_estimated_band|floatformat:1 }}</strong>
+                </div>
+            </div>
+            <p class="evaluation-disclaimer">This is an AI estimate, not an official IELTS score.</p>
+
+            <div class="criteria-grid">
+                {% for criterion in report.criteria %}
+                    <article class="criterion-card">
+                        <div class="criterion-score">
+                            <h3>{{ criterion.name }}</h3>
+                            <strong>{{ criterion.band|floatformat:1 }}</strong>
+                        </div>
+                        <p>{{ criterion.feedback }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <article class="off-topic-card{% if report.off_topic.detected %} off-topic-detected{% endif %}">
+                <h3>{% if report.off_topic.detected %}Possible off-topic writing{% else %}On-topic check{% endif %}</h3>
+                <p>{{ report.off_topic.explanation }}</p>
+            </article>
+
+            <div class="feedback-grid">
+                <article class="feedback-card">
+                    <h3>Strengths</h3>
+                    {% if report.strengths %}
+                        <ul>{% for item in report.strengths %}<li>{{ item }}</li>{% endfor %}</ul>
+                    {% else %}
+                        <p>No specific strengths were identified.</p>
+                    {% endif %}
+                </article>
+                <article class="feedback-card">
+                    <h3>Areas to improve</h3>
+                    {% if report.weaknesses %}
+                        <ul>{% for item in report.weaknesses %}<li>{{ item }}</li>{% endfor %}</ul>
+                    {% else %}
+                        <p>No specific weaknesses were identified.</p>
+                    {% endif %}
+                </article>
+            </div>
+
+            <div class="feedback-grid">
+                <article class="feedback-card">
+                    <h3>Grammar mistakes</h3>
+                    {% if report.grammar_mistakes %}
+                        {% for item in report.grammar_mistakes %}
+                            <div class="feedback-example">
+                                <p><strong>Original:</strong> {{ item.original }}</p>
+                                <p><strong>Correction:</strong> {{ item.correction }}</p>
+                                <p>{{ item.explanation }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No clear grammar mistakes were identified in this response.</p>
+                    {% endif %}
+                </article>
+                <article class="feedback-card">
+                    <h3>Vocabulary improvements</h3>
+                    {% if report.vocabulary_improvements %}
+                        {% for item in report.vocabulary_improvements %}
+                            <div class="feedback-example">
+                                <p><strong>{{ item.word_or_phrase }}</strong> → {{ item.suggestion }}</p>
+                                <p>{{ item.reason }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No specific vocabulary changes were suggested.</p>
+                    {% endif %}
+                </article>
+            </div>
+
+            <article class="feedback-card feedback-wide">
+                <h3>Sentence corrections</h3>
+                {% if report.sentence_corrections %}
+                    {% for item in report.sentence_corrections %}
+                        <div class="feedback-example">
+                            <p><strong>Original:</strong> {{ item.original }}</p>
+                            <p><strong>Revision:</strong> {{ item.revision }}</p>
+                            <p>{{ item.reason }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No sentence-level revisions were suggested.</p>
+                {% endif %}
+            </article>
+
+            <article class="feedback-card feedback-wide">
+                <h3>Paragraph improvement</h3>
+                {% if report.paragraph_improvements %}
+                    {% for item in report.paragraph_improvements %}
+                        <div class="feedback-example">
+                            <p><strong>Paragraph {{ item.paragraph_number }}:</strong> {{ item.feedback }}</p>
+                            <p><strong>Example revision:</strong> {{ item.suggested_revision }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No paragraph-level revision was suggested.</p>
+                {% endif %}
+            </article>
+
+            <article class="feedback-card feedback-wide">
+                <h3>Next steps</h3>
+                {% if report.improvement_suggestions %}
+                    <ul>{% for item in report.improvement_suggestions %}<li>{{ item }}</li>{% endfor %}</ul>
+                {% else %}
+                    <p>Review the criterion feedback above and revise your response.</p>
+                {% endif %}
+            </article>
+
+            <section class="evaluation-cta tutor-cta" aria-label="Discuss your feedback">
+                <div>
+                    <p class="eyebrow">Take the next step</p>
+                    <h2>Ask the AI tutor about this report.</h2>
+                    <p>Your prompt, response, and this report will be available as context.</p>
+                </div>
+                <a class="button button-secondary" href="{% url 'chatbot:index' %}">
+                    Discuss my feedback <span aria-hidden="true">→</span>
+                </a>
+            </section>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

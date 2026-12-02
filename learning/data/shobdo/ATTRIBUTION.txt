@@ -1,0 +1,13 @@
+ProjectShobdo Bengali lexical corpus
+
+Author: InanXR (Inan)
+Source: https://github.com/inanxr/ProjectShobdo
+Dataset license: CC BY-SA 4.0
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+
+The ProjectShobdo dataset metadata (package.json and scripts/build.js) identifies
+the dataset as CC BY-SA 4.0. The repository README and LICENSE also carry an
+Apache License 2.0 notice; that upstream LICENSE is preserved alongside this
+attribution. WriteBand imports the JSON records into its dictionary table and
+maps Bengali words, meanings, English translations, pronunciation, examples,
+parts of speech, and etymology into searchable dictionary entries.

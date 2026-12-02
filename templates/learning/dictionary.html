@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.dashboard-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    color: #fff;
+    background: linear-gradient(135deg, #5046e5, #7163eb);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 13px rgb(80 70 229 / 18%);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dashboard-button:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #4037c9, #6253dc);
+    box-shadow: 0 8px 17px rgb(80 70 229 / 24%);
+    transform: translateY(-2px);
+}
+
+.learning-page {
+    width: 100%;
+    margin: 38px auto 76px;
+}
+
+.learning-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.learning-heading h1 {
+    margin: 0;
+    color: #203a3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.learning-heading > div > p:last-child {
+    margin: 11px 0 0;
+    color: #71807a;
+    line-height: 1.65;
+}
+
+.learning-stat,
+.learning-panel {
+    background: #fff;
+    border: 1px solid #eeece5;
+    border-radius: 11px;
+}
+
+.learning-stat small,
+.learning-muted {
+    color: #82918a;
+    font-size: 0.73rem;
+}
+
+.learning-panel {
+    margin-top: 17px;
+    padding: 23px;
+}
+
+.learning-feature-grid .learning-panel {
+    margin-top: 0;
+}
+
+.learning-panel h2,
+.learning-saved-card h2 {
+    margin: 0;
+    color: #294147;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.learning-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.learning-panel-heading .eyebrow {
+    margin-bottom: 5px;
+}
+
+.dictionary-search-form > label {
+    display: block;
+    margin-bottom: 8px;
+    color: #435751;
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.dictionary-search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.dictionary-search-controls input {
+    flex: 1 1 280px;
+    min-width: 0;
+    min-height: 43px;
+    padding: 9px 11px;
+    color: #344b48;
+    background: #fffefa;
+    border: 1px solid #e8e7df;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.dictionary-search-controls input:focus {
+    outline: 2px solid #b7d4ca;
+    border-color: #81b3a5;
+}
+
+.dictionary-search-form .learning-muted {
+    margin: 10px 0 0;
+}
+
+.dictionary-result-list {
+    display: grid;
+    margin-top: 14px;
+}
+
+.dictionary-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 4px;
+    border-bottom: 1px solid #eeece5;
+}
+
+.dictionary-result h3,
+.dictionary-result p {
+    margin: 0;
+}
+
+.dictionary-result h3 {
+    color: #40564f;
+    font-size: 0.9rem;
+}
+
+.dictionary-result p {
+    margin-top: 5px;
+    color: #65756e;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.dictionary-source-label,
+.dictionary-etymology {
+    display: block;
+    margin-top: 6px;
+    color: #82918a;
+    font-size: 0.69rem;
+}
+
+.dictionary-result .dictionary-definition,
+.dictionary-result .dictionary-example {
+    margin-top: 7px;
+    font-size: 0.76rem;
+}
+
+.dictionary-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 20px;
+    color: #65756e;
+    font-size: 0.78rem;
+}
+
+.dictionary-attribution {
+    margin: 0 0 35px;
+    color: #82918a;
+    font-size: 0.72rem;
+    line-height: 1.6;
+}
+
+.dictionary-attribution a {
+    color: #167c70;
+}
+
+.learning-narrow-page .learning-panel > h2 {
+    margin-bottom: 8px;
+}
+
+.learning-text-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #167c70;
+    font-size: 0.72rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.learning-text-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+.learning-page {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-heading,
+    .learning-feature-grid,
+    .learning-focus-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+.learning-panel {
+        padding: 19px 16px;
+    }
+}
+
+@media (max-width: 700px) {
+.dictionary-result {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.dashboard-heading,
+.learning-heading {
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.content :is(.hero-actions, .exam-actions, .editor-actions, .evaluation-form-actions, .model-answer-actions, .chatbot-composer-actions, .dashboard-heading-actions, .learning-card-actions, .dictionary-search-controls, .practice-jump-links) {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+html[data-theme="dark"] .content :is(
+    .panel,
+    .auth-panel,
+    .task-card,
+    .feature-item,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .review-response,
+    .practice-type-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-report,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-panel,
+    .chatbot-message-tutor,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] .content a.dashboard-button {
+    color: #fff;
+    background: linear-gradient(135deg, #5f56e8, #7568ed);
+    border-color: transparent;
+}
+
+html[data-theme="dark"] .content :is(
+    .auth-panel,
+    .panel,
+    .practice-type-card,
+    .history-card,
+    .recent-attempt,
+    .exam-task-card,
+    .question-panel,
+    .editor-panel,
+    .model-study-card,
+    .evaluation-form-panel,
+    .evaluation-report,
+    .criterion-card,
+    .feedback-card,
+    .off-topic-card,
+    .chatbot-context,
+    .chatbot-panel,
+    .dashboard-stat,
+    .dashboard-panel,
+    .learning-stat,
+    .learning-panel,
+    .learning-tool-card,
+    .learning-saved-card,
+    .dictionary-result,
+    .vocabulary-card,
+    .grammar-card,
+    .timer-widget
+) {
+    color: #e5e7f0;
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: var(--ui-card-shadow);
+}
+</style>
+{% endblock %}
+
+{% block title %}Bengali-English Dictionary | WriteBand{% endblock %}
+
+{% block content %}
+<section class="learning-page">
+    <header class="learning-heading">
+        <div>
+            <p class="eyebrow">93,000+ TRANSLATIONS</p>
+            <h1>Bengali-English dictionary</h1>
+            <p>Search in English or Bangla, then save useful translations to your vocabulary list.</p>
+        </div>
+        <a class="dashboard-button" href="{% url 'learning:vocabulary' %}">My vocabulary</a>
+        <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Practice words</a>
+        <a class="dashboard-button" href="{% url 'learning:vocabulary_test' %}">Take a test</a>
+    </header>
+
+    <section class="learning-panel">
+        <form method="get" class="dictionary-search-form">
+            <label for="dictionary-query">Search an English word or Bengali meaning</label>
+            <div class="dictionary-search-controls">
+                <input id="dictionary-query" type="search" name="q" value="{{ query }}" placeholder="e.g. coherent or সুসংগত">
+                <button class="button button-primary" type="submit">Search</button>
+                {% if query %}<a class="button button-secondary" href="{% url 'learning:dictionary' %}">Clear</a>{% endif %}
+            </div>
+            <p class="learning-muted">{{ dictionary_count }} dictionary entries</p>
+        </form>
+    </section>
+
+    <section class="learning-panel">
+        <div class="learning-panel-heading">
+            <div><p class="eyebrow">DICTIONARY RESULTS</p><h2>{% if query %}Matches for “{{ query }}”{% else %}Browse words{% endif %}</h2></div>
+            <span class="learning-muted">{{ page.paginator.count }} result{{ page.paginator.count|pluralize }}</span>
+        </div>
+        {% if page.object_list %}
+            <div class="dictionary-result-list">
+                {% for entry in page %}
+                    <article class="dictionary-result">
+                        <div>
+                            <h3>{% if entry.english_word %}{{ entry.english_word }}{% else %}English translation unavailable{% endif %}</h3>
+                            <p lang="bn">{{ entry.bengali_meaning }}</p>
+                            <small class="dictionary-source-label">{{ entry.get_source_display }}{% if entry.pronunciation %} · {{ entry.pronunciation }}{% endif %}{% if entry.part_of_speech %} · {{ entry.part_of_speech }}{% endif %}</small>
+                            {% if entry.definitions %}<p class="dictionary-definition" lang="bn">{{ entry.definitions|linebreaksbr }}</p>{% endif %}
+                            {% for example in entry.examples %}<p class="dictionary-example" lang="bn"><strong>Example:</strong> {{ example }}</p>{% endfor %}
+                            {% if entry.etymology_source or entry.etymology_derivation %}<small class="dictionary-etymology">Origin{% if entry.etymology_source %}: {{ entry.etymology_source }}{% endif %}{% if entry.etymology_derivation %} · {{ entry.etymology_derivation }}{% endif %}</small>{% endif %}
+                        </div>
+                        {% if entry.english_word and entry.english_word|length <= 100 %}<a class="learning-text-link" href="{% url 'learning:vocabulary' %}?word={{ entry.english_word|urlencode }}&amp;meaning={{ entry.bengali_meaning|urlencode }}">Save word</a>{% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+            {% if page.has_other_pages %}
+                <nav class="dictionary-pagination" aria-label="Dictionary pages">
+                    {% if page.has_previous %}
+                        <a class="button button-secondary" href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>
+                    {% endif %}
+                    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+                    {% if page.has_next %}
+                        <a class="button button-secondary" href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% elif query %}
+            <p class="learning-muted">No matching translations found. Try another spelling or search in Bangla.</p>
+        {% else %}
+            <p class="learning-muted">The dictionary is empty. Run <code>python manage.py import_bengali_dictionary</code> to load the bundled word list.</p>
+        {% endif %}
+    </section>
+    <p class="dictionary-attribution">Sources: <a href="https://github.com/MinhasKamal/BengaliDictionary" rel="noopener noreferrer" target="_blank">BengaliDictionary by Minhas Kamal</a> (GPL-3.0) and <a href="https://github.com/inanxr/ProjectShobdo" rel="noopener noreferrer" target="_blank">ProjectShobdo by InanXR</a> (CC BY-SA 4.0 dataset). ProjectShobdo's upstream Apache license notice is also included in the repository.</p>
+</section>
+{% endblock %}
