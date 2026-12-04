@@ -32,6 +32,16 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
 
    Use your email provider's SMTP settings if you do not use Gmail. Never use your normal Gmail password or commit `.env` to source control.
 
+   For the PythonAnywhere deployment, open the site over HTTPS and set these values in the deployed `.env`:
+
+   ```dotenv
+   DJANGO_DEBUG=False
+   DJANGO_ALLOWED_HOSTS=writeband.pythonanywhere.com
+   DJANGO_CSRF_TRUSTED_ORIGINS=https://writeband.pythonanywhere.com
+   ```
+
+   Reload the PythonAnywhere web app after changing its environment. Keep the trusted origin scheme (`https://`) and hostname identical to the URL students use.
+
 3. Configure AI writing evaluation by creating a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and setting it in `.env`:
 
    ```dotenv
