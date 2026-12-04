@@ -54,6 +54,7 @@ def register(request):
                 user.save()
                 issue_email_verification_code(user)
         except (OSError, SMTPException):
+            logger.exception("Could not send an email verification code during registration.")
             form.add_error(
                 None,
                 "We couldn't send the verification email. Check the email "
@@ -239,6 +240,7 @@ def profile(request):
                     PasswordResetCode.objects.filter(user=user).delete()
                     issue_email_verification_code(user)
             except (OSError, SMTPException):
+                logger.exception("Could not send an email verification code after an email change.")
                 form.add_error(
                     None,
                     "We couldn't send the verification email. Your email address "

@@ -1,7 +1,9 @@
 import re
 from datetime import timedelta
 from io import BytesIO
+from smtplib import SMTPAuthenticationError
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -91,6 +93,27 @@ class AccountFlowTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="no-email-writer").exists())
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @patch(
+        "accounts.services.send_mail",
+        side_effect=SMTPAuthenticationError(535, b"Authentication failed"),
+    )
+    def test_registration_logs_email_delivery_failure_and_rolls_back(self, _send_mail):
+        with self.assertLogs("accounts.views", level="ERROR") as captured:
+            response = self.client.post(
+                reverse("accounts:register"),
+                {
+                    "username": "mail-failure-writer",
+                    "email": "mail-failure@example.com",
+                    "password1": "NewAccountPassword!357",
+                    "password2": "NewAccountPassword!357",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username="mail-failure-writer").exists())
+        self.assertIn("SMTPAuthenticationError", captured.output[0])
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_verification_code_expires_and_can_be_resent_after_cooldown(self):
