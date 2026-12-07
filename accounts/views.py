@@ -1,6 +1,5 @@
 from datetime import timedelta
 import logging
-from smtplib import SMTPException
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -16,6 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from .backends import EmailDeliveryError
 from .forms import (
     EmailVerificationForm,
     ProfileForm,
@@ -40,46 +40,29 @@ def index(request):
         return redirect("dashboard:index")
     return redirect("accounts:login")
 
-import socket
-from smtplib import SMTPAuthenticationError, SMTPException, SMTPRecipientsRefused
-
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard:index")
 
     form = RegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
+        user = None
         try:
             with transaction.atomic():
                 user = form.save(commit=False)
                 user.is_active = False
                 user.save()
                 issue_email_verification_code(user)
-        except SMTPAuthenticationError as exc:
-            logger.exception("SMTP authentication failed during registration.")
-            form.add_error(
-                None,
-                f"Email login failed (code {exc.smtp_code}). Check EMAIL_HOST_USER and App Password.",
-            )
-        except SMTPRecipientsRefused as exc:
-            logger.exception("Recipient rejected during registration: %s", exc.recipients)
-            form.add_error(None, "The email address was rejected by the mail server.")
-        except SMTPException as exc:
-            logger.exception("SMTP protocol error during registration.")
-            form.add_error(None, f"Mail server error ({exc.__class__.__name__}): {exc}")
-        except (socket.gaierror, TimeoutError, ConnectionRefusedError, OSError) as exc:
-            logger.exception("Network/socket error sending verification email.")
-            errno_info = f" [errno {exc.errno}]" if getattr(exc, "errno", None) else ""
-            form.add_error(
-                None,
-                f"Connection error ({exc.__class__.__name__}{errno_info}): {exc}",
-            )
-        except Exception as exc:
-            logger.exception("Unexpected error during registration.")
-            form.add_error(
-                None,
-                f"Unexpected error ({exc.__class__.__name__}): {exc}",
-            )
+        except EmailDeliveryError:
+            if user is not None:
+                request.session["pending_email_verification_user_id"] = user.pk
+                messages.error(
+                    request,
+                    "Your account was created, but we couldn't send the verification code. "
+                    "Request another code from the verification page.",
+                )
+                return redirect("accounts:verify_email")
+            form.add_error(None, "We couldn't send the verification email. Please try again.")
         else:
             request.session["pending_email_verification_user_id"] = user.pk
             return redirect("accounts:verify_email")
@@ -139,7 +122,7 @@ def request_verification_code(request):
             if can_resend:
                 try:
                     issue_email_verification_code(user)
-                except (OSError, SMTPException):
+                except EmailDeliveryError:
                     logger.exception("Could not resend an email verification code.")
         messages.success(
             request,
@@ -170,7 +153,7 @@ def resend_verification_code(request):
 
     try:
         issue_email_verification_code(user)
-    except (OSError, SMTPException):
+    except EmailDeliveryError:
         messages.error(request, "We couldn't send a new code. Check the email configuration and try again.")
     else:
         messages.success(request, "A new verification code has been sent to your email.")
@@ -192,7 +175,7 @@ def password_reset_request(request):
             if can_resend:
                 try:
                     issue_password_reset_code(user)
-                except (OSError, SMTPException):
+                except EmailDeliveryError:
                     logger.exception("Could not send a password reset code.")
 
         return redirect("accounts:password_reset_done")
@@ -259,13 +242,16 @@ def profile(request):
                     form.save_profile()
                     PasswordResetCode.objects.filter(user=user).delete()
                     issue_email_verification_code(user)
-            except (OSError, SMTPException):
-                logger.exception("Could not send an email verification code after an email change.")
-                form.add_error(
-                    None,
-                    "We couldn't send the verification email. Your email address "
-                    "was not changed; check the email configuration and try again.",
+            except EmailDeliveryError:
+                logger.warning("Could not deliver a verification code after an email change.")
+                logout(request)
+                request.session["pending_email_verification_user_id"] = user.pk
+                messages.error(
+                    request,
+                    "Your email address was updated, but we couldn't send the verification code. "
+                    "Request another code from this page.",
                 )
+                return redirect("accounts:verify_email")
             else:
                 request.session.pop("pending_email_verification_user_id", None)
                 logout(request)

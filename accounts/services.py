@@ -9,6 +9,7 @@ from django.core.mail import EmailMessage, get_connection
 from django.db import transaction
 from django.utils import timezone
 
+from .backends import EmailDeliveryError
 from .models import PasswordResetCode, EmailVerificationCode
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,6 @@ def _deliver_code_email(email, code, subject, purpose):
 
     try:
         connection = get_connection(fail_silently=False)
-
         msg = EmailMessage(
             subject=subject,
             body=body,
@@ -36,28 +36,22 @@ def _deliver_code_email(email, code, subject, purpose):
 
         sent = msg.send(fail_silently=False)
 
-        if sent == 1:
-            logger.info(
-                "Successfully sent %s email to %s",
-                purpose,
-                email,
-            )
-            return True
-
+        if sent != 1:
+            raise EmailDeliveryError("The email backend did not accept the message.")
+        logger.info("Email backend accepted %s email", purpose)
+        return True
+    except EmailDeliveryError:
+        logger.error("Failed to deliver %s email", purpose)
+        raise
+    except Exception as exc:
+        smtp_code = getattr(exc, "smtp_code", None)
         logger.error(
-            "Email was not sent to %s. Send result: %s",
-            email,
-            sent,
-        )
-        return False
-
-    except Exception:
-        logger.exception(
-            "Failed to send %s email to %s",
+            "Failed to deliver %s email (error_type=%s, smtp_code=%s)",
             purpose,
-            email,
+            type(exc).__name__,
+            smtp_code,
         )
-        return False
+        raise EmailDeliveryError("Email delivery failed.") from exc
 
 
 def issue_email_verification_code(user):

@@ -18,7 +18,7 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
    Copy-Item .env.example .env
    ```
 
-   Replace `DJANGO_SECRET_KEY` in `.env` with a private random value before deployment. During local development, Django prints verification and password-reset emails in the runserver console. To send from Gmail, enable 2-Step Verification, create a Google App Password, and set these values in `.env`:
+   Replace `DJANGO_SECRET_KEY` in `.env` with a private random value before deployment. During local development, Django prints verification and password-reset emails in the runserver console. Gmail SMTP can be configured for local or unrestricted hosts:
 
    ```dotenv
    DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
@@ -30,7 +30,17 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
    DJANGO_DEFAULT_FROM_EMAIL="WriteBand <your-address@gmail.com>"
    ```
 
-   Use your email provider's SMTP settings if you do not use Gmail. Never use your normal Gmail password or commit `.env` to source control.
+   Never use your normal Gmail password or commit `.env` to source control.
+
+   **PythonAnywhere Free email:** Free accounts use an outbound HTTP proxy and allowlist. Direct Gmail SMTP is not a suitable path there; the SMTP protocol does not use that HTTP proxy, and `smtp.gmail.com` is not on the Free allowlist. Use an HTTP email API instead. The Brevo API host `api.brevo.com` is currently allowlisted. Create a Brevo API key, verify the sender address in Brevo, and set:
+
+   ```dotenv
+   DJANGO_EMAIL_BACKEND=accounts.backends.BrevoEmailBackend
+   BREVO_API_KEY=your-brevo-api-key
+   DJANGO_DEFAULT_FROM_EMAIL="WriteBand <your-verified-sender@example.com>"
+   ```
+
+   This backend sends through Brevo's HTTPS transactional email API and uses Python's standard HTTP proxy support. If `api.brevo.com` is not reachable from your account, request its addition to the PythonAnywhere allowlist or use a paid account with unrestricted outbound access. Never silently fall back to SMTP when API delivery fails.
 
    For the PythonAnywhere deployment, open the site over HTTPS and set these values in the deployed `.env`:
 
@@ -41,6 +51,39 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
    ```
 
    Reload the PythonAnywhere web app after changing its environment. Keep the trusted origin scheme (`https://`) and hostname identical to the URL students use.
+
+   To verify the active email configuration in a PythonAnywhere Bash console, run:
+
+   ```bash
+   python manage.py shell -c "from django.conf import settings; print('backend:', settings.EMAIL_BACKEND); print('SMTP host/port/TLS:', settings.EMAIL_HOST or '(not used)', settings.EMAIL_PORT, settings.EMAIL_USE_TLS); print('SMTP credentials configured:', bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)); print('Brevo API key configured:', bool(settings.BREVO_API_KEY))"
+   ```
+
+   With the Brevo backend selected, send a real test message to an inbox you control:
+
+   ```bash
+   python manage.py shell -c "from django.conf import settings; from django.core.mail import send_mail; print('accepted:', send_mail('WriteBand delivery test', 'This is a non-OTP delivery test.', settings.DEFAULT_FROM_EMAIL, ['your-inbox@example.com'], fail_silently=False))"
+   ```
+
+   A result of `1` means the provider accepted the message, not that it reached the inbox; check Brevo's transactional logs and the recipient's spam folder. To test Gmail SMTP specifically (expected to fail on PythonAnywhere Free), use a Bash console:
+
+   ```bash
+   python manage.py shell
+   ```
+
+   ```python
+   import smtplib
+   import ssl
+   from django.conf import settings
+
+   smtp = smtplib.SMTP(settings.EMAIL_HOST, settings.EMAIL_PORT, timeout=settings.EMAIL_TIMEOUT)
+   smtp.ehlo()
+   smtp.starttls(context=ssl.create_default_context())
+   smtp.ehlo()
+   smtp.login(settings.EMAIL_HOST_USER, settings.EMAIL_HOST_PASSWORD)
+   smtp.quit()
+   ```
+
+   This separates connection, STARTTLS, and authentication failures. Never print or paste the password or API key into logs or support messages.
 
 3. Configure AI writing evaluation by creating a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and setting it in `.env`:
 

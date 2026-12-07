@@ -1,22 +1,24 @@
 import re
 from datetime import timedelta
+import json
 from io import BytesIO
-from smtplib import SMTPAuthenticationError
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
+from django.core.mail import EmailMessage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core import mail
 from django.utils import timezone
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from .backends import BrevoEmailBackend, EmailDeliveryError
 from .models import EmailVerificationCode, UserProfile
 
 
-class AccountFlowTests(TestCase):
+class AccountFlowTests(TransactionTestCase):
     def setUp(self):
         self.user = User.objects.create_user(
             username="writer",
@@ -95,25 +97,27 @@ class AccountFlowTests(TestCase):
         self.assertFalse(User.objects.filter(username="no-email-writer").exists())
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    @patch(
-        "accounts.services.send_mail",
-        side_effect=SMTPAuthenticationError(535, b"Authentication failed"),
-    )
-    def test_registration_logs_email_delivery_failure_and_rolls_back(self, _send_mail):
-        with self.assertLogs("accounts.views", level="ERROR") as captured:
-            response = self.client.post(
-                reverse("accounts:register"),
-                {
-                    "username": "mail-failure-writer",
-                    "email": "mail-failure@example.com",
-                    "password1": "NewAccountPassword!357",
-                    "password2": "NewAccountPassword!357",
-                },
-            )
+    @patch("accounts.services._deliver_code_email", side_effect=EmailDeliveryError)
+    def test_registration_reports_delivery_failure_without_claiming_success(self, _deliver):
+        response = self.client.post(
+            reverse("accounts:register"),
+            {
+                "username": "mail-failure-writer",
+                "email": "mail-failure@example.com",
+                "password1": "NewAccountPassword!357",
+                "password2": "NewAccountPassword!357",
+            },
+            follow=True,
+        )
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(username="mail-failure-writer").exists())
-        self.assertIn("SMTPAuthenticationError", captured.output[0])
+        user = User.objects.get(username="mail-failure-writer")
+        self.assertFalse(user.is_active)
+        self.assertEqual(
+            self.client.session["pending_email_verification_user_id"],
+            user.pk,
+        )
+        self.assertContains(response, "Your account was created")
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_verification_code_expires_and_can_be_resent_after_cooldown(self):
@@ -332,3 +336,49 @@ class AccountFlowTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.is_active)
         self.assertTrue(user.check_password("ResetSecurePassword!486"))
+
+
+class BrevoEmailBackendTests(TestCase):
+    @override_settings(
+        BREVO_API_KEY="test-api-key",
+        DEFAULT_FROM_EMAIL="WriteBand <sender@example.com>",
+    )
+    @patch("accounts.backends.urlopen")
+    def test_sends_plain_text_email_through_brevo_api(self, mock_urlopen):
+        response = MagicMock()
+        response.status = 201
+        response.__enter__.return_value = response
+        mock_urlopen.return_value = response
+        message = EmailMessage(
+            subject="Test subject",
+            body="Test body",
+            to=["recipient@example.com"],
+        )
+
+        sent = BrevoEmailBackend().send_messages([message])
+
+        self.assertEqual(sent, 1)
+        request = mock_urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, BrevoEmailBackend.api_url)
+        self.assertEqual(request.get_header("Api-key"), "test-api-key")
+        self.assertEqual(
+            json.loads(request.data.decode("utf-8")),
+            {
+                "sender": {"name": "WriteBand", "email": "sender@example.com"},
+                "to": [{"email": "recipient@example.com"}],
+                "subject": "Test subject",
+                "textContent": "Test body",
+            },
+        )
+
+    @override_settings(BREVO_API_KEY="")
+    def test_missing_brevo_key_is_a_delivery_error(self):
+        message = EmailMessage(
+            subject="Test subject",
+            body="Test body",
+            from_email="sender@example.com",
+            to=["recipient@example.com"],
+        )
+
+        with self.assertRaises(EmailDeliveryError):
+            BrevoEmailBackend().send_messages([message])
