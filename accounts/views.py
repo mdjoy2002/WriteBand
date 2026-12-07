@@ -40,30 +40,49 @@ def index(request):
         return redirect("dashboard:index")
     return redirect("accounts:login")
 
+import socket
+from smtplib import SMTPAuthenticationError, SMTPException, SMTPRecipientsRefused
+
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard:index")
 
     form = RegistrationForm(request.POST or None)
-    if request.method == "POST":
-        if not form.is_valid():
-            logger.warning("RegistrationForm invalid: %s", form.errors.as_json())
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                user = form.save(commit=False)
+                user.is_active = False
+                user.save()
+                issue_email_verification_code(user)
+        except SMTPAuthenticationError as exc:
+            logger.exception("SMTP authentication failed during registration.")
+            form.add_error(
+                None,
+                f"Email login failed (code {exc.smtp_code}). Check EMAIL_HOST_USER and App Password.",
+            )
+        except SMTPRecipientsRefused as exc:
+            logger.exception("Recipient rejected during registration: %s", exc.recipients)
+            form.add_error(None, "The email address was rejected by the mail server.")
+        except SMTPException as exc:
+            logger.exception("SMTP protocol error during registration.")
+            form.add_error(None, f"Mail server error ({exc.__class__.__name__}): {exc}")
+        except (socket.gaierror, TimeoutError, ConnectionRefusedError, OSError) as exc:
+            logger.exception("Network/socket error sending verification email.")
+            errno_info = f" [errno {exc.errno}]" if getattr(exc, "errno", None) else ""
+            form.add_error(
+                None,
+                f"Connection error ({exc.__class__.__name__}{errno_info}): {exc}",
+            )
+        except Exception as exc:
+            logger.exception("Unexpected error during registration.")
+            form.add_error(
+                None,
+                f"Unexpected error ({exc.__class__.__name__}): {exc}",
+            )
         else:
-            try:
-                with transaction.atomic():
-                    user = form.save(commit=False)
-                    user.is_active = False
-                    user.save()
-                    issue_email_verification_code(user)
-            except Exception as exc:
-                logger.exception("Registration failed while issuing verification code.")
-                form.add_error(
-                    None,
-                    f"{exc.__class__.__name__}: {exc}",
-                )
-            else:
-                request.session["pending_email_verification_user_id"] = user.pk
-                return redirect("accounts:verify_email")
+            request.session["pending_email_verification_user_id"] = user.pk
+            return redirect("accounts:verify_email")
 
     return render(request, "accounts/register.html", {"form": form})
 
