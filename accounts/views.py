@@ -40,29 +40,30 @@ def index(request):
         return redirect("dashboard:index")
     return redirect("accounts:login")
 
-
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard:index")
 
     form = RegistrationForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        try:
-            with transaction.atomic():
-                user = form.save(commit=False)
-                user.is_active = False
-                user.save()
-                issue_email_verification_code(user)
-        except (OSError, SMTPException):
-            logger.exception("Could not send an email verification code during registration.")
-            form.add_error(
-                None,
-                "We couldn't send the verification email. Check the email "
-                "configuration and try again.",
-            )
+    if request.method == "POST":
+        if not form.is_valid():
+            logger.warning("RegistrationForm invalid: %s", form.errors.as_json())
         else:
-            request.session["pending_email_verification_user_id"] = user.pk
-            return redirect("accounts:verify_email")
+            try:
+                with transaction.atomic():
+                    user = form.save(commit=False)
+                    user.is_active = False
+                    user.save()
+                    issue_email_verification_code(user)
+            except Exception as exc:
+                logger.exception("Registration failed while issuing verification code.")
+                form.add_error(
+                    None,
+                    f"{exc.__class__.__name__}: {exc}",
+                )
+            else:
+                request.session["pending_email_verification_user_id"] = user.pk
+                return redirect("accounts:verify_email")
 
     return render(request, "accounts/register.html", {"form": form})
 
