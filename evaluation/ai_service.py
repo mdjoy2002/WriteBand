@@ -61,105 +61,6 @@ without Markdown fences or additional text.
 """
 
 
-def _object_schema(properties):
-    return {
-        "type": "OBJECT",
-        "properties": properties,
-        "required": list(properties),
-    }
-
-
-def _text_schema(description):
-    return {"type": "STRING", "description": description}
-
-
-def _entry_schema(properties):
-    return _object_schema(
-        {
-            key: _text_schema(description)
-            for key, description in properties.items()
-        }
-    )
-
-
-def _evaluation_schema():
-    criterion_schema = _object_schema(
-        {
-            "band": {"type": "NUMBER"},
-            "feedback": _text_schema("Criterion-specific feedback and evidence."),
-        }
-    )
-    return _object_schema(
-        {
-            "criteria": _object_schema(
-                {key: criterion_schema for key, _ in CRITERIA}
-            ),
-            "grammar_mistakes": {
-                "type": "ARRAY",
-                "items": _entry_schema(
-                    {
-                        "original": "Exact wording from the response.",
-                        "correction": "A corrected version.",
-                        "explanation": "A brief explanation of the correction.",
-                    }
-                ),
-            },
-            "vocabulary_improvements": {
-                "type": "ARRAY",
-                "items": _entry_schema(
-                    {
-                        "word_or_phrase": "Wording from the response.",
-                        "suggestion": "A suitable alternative.",
-                        "reason": "Why this alternative may be more precise or natural.",
-                    }
-                ),
-            },
-            "sentence_corrections": {
-                "type": "ARRAY",
-                "items": _entry_schema(
-                    {
-                        "original": "A sentence from the response.",
-                        "revision": "A clearer or more accurate version.",
-                        "reason": "Why the revision improves the sentence.",
-                    }
-                ),
-            },
-            "paragraph_improvements": {
-                "type": "ARRAY",
-                "items": _object_schema(
-                    {
-                        "paragraph_number": {"type": "INTEGER"},
-                        "feedback": _text_schema("A focused improvement."),
-                        "suggested_revision": _text_schema(
-                            "An example revision that preserves the student's meaning."
-                        ),
-                    }
-                ),
-            },
-            "off_topic": _object_schema(
-                {
-                    "detected": {"type": "BOOLEAN"},
-                    "explanation": _text_schema(
-                        "Why the response is or is not relevant to the prompt."
-                    ),
-                }
-            ),
-            "strengths": {
-                "type": "ARRAY",
-                "items": _text_schema("A specific strength in the response."),
-            },
-            "weaknesses": {
-                "type": "ARRAY",
-                "items": _text_schema("A specific area for improvement."),
-            },
-            "improvement_suggestions": {
-                "type": "ARRAY",
-                "items": _text_schema("A concrete next step for the student."),
-            },
-        }
-    )
-
-
 def _require_text(value, field_name):
     if not isinstance(value, str) or not value.strip() or len(value) > 1600:
         raise EvaluationServiceError(
@@ -353,10 +254,8 @@ def evaluate_writing(prompt, response_text):
                 provider,
                 SYSTEM_INSTRUCTION,
                 user_content,
-                response_schema=(
-                    _evaluation_schema() if provider == "gemini" else None
-                ),
-                json_mode=provider != "gemini",
+                response_schema=None,
+                json_mode=True,
                 max_output_tokens=8192,
                 timeout_seconds=45,
             )

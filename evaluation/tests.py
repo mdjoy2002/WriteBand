@@ -243,7 +243,8 @@ class GeminiEvaluationServiceTests(TestCase):
             [call.args[0] for call in mock_generate.call_args_list],
             ["gemini", "openrouter", "groq"],
         )
-        self.assertIsNotNone(mock_generate.call_args_list[0].kwargs["response_schema"])
+        self.assertIsNone(mock_generate.call_args_list[0].kwargs["response_schema"])
+        self.assertTrue(mock_generate.call_args_list[0].kwargs["json_mode"])
         self.assertTrue(mock_generate.call_args_list[1].kwargs["json_mode"])
 
     def test_invalid_band_score_is_rejected(self):
