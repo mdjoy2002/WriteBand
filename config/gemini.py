@@ -23,6 +23,21 @@ class GeminiServiceError(GeminiError):
     """Raised when Gemini cannot return a usable response."""
 
 
+def _error_detail(error):
+    try:
+        response_data = json.loads(error.read().decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return ""
+
+    error_data = (
+        response_data.get("error") if isinstance(response_data, dict) else None
+    )
+    detail = error_data.get("message") if isinstance(error_data, dict) else None
+    if not isinstance(detail, str):
+        return ""
+    return " ".join(detail.split())[:400]
+
+
 def _read_response(request, timeout_seconds):
     for attempt in range(2):
         try:
@@ -54,6 +69,9 @@ def _read_response(request, timeout_seconds):
                 message = (
                     f"Gemini returned an HTTP {exc.code} error. Please try again."
                 )
+            detail = _error_detail(exc)
+            if detail:
+                message = f"{message} Details: {detail}"
             raise GeminiServiceError(message) from exc
         except TimeoutError as exc:
             raise GeminiServiceError(
@@ -109,14 +127,14 @@ def generate_gemini_text(
     max_output_tokens=2048,
     timeout_seconds=45,
 ):
-    api_key = settings.GEMINI_API_KEY
+    api_key = settings.GEMINI_API_KEY.strip()
     if not api_key:
         raise GeminiConfigurationError(
             "Gemini is not configured. Add GEMINI_API_KEY to your local .env file "
             "and restart Django."
         )
 
-    model = settings.GEMINI_MODEL
+    model = settings.GEMINI_MODEL.strip()
     if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
         raise GeminiConfigurationError(
             "GEMINI_MODEL must contain only letters, numbers, dots, underscores, "

@@ -154,6 +154,71 @@
 }
 .chatbot-page .chatbot-side { position: sticky; top: 20px; }
 
+/* ---------- Saved conversations ---------- */
+.chatbot-page .chatbot-history {
+    margin-bottom: 16px;
+    padding: 18px;
+    border: 1px solid var(--wb-line);
+    border-radius: 20px;
+    background: var(--wb-surface);
+    box-shadow: var(--wb-shadow);
+}
+.chatbot-page .chatbot-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.chatbot-page .chatbot-history-heading h2 {
+    margin: 4px 0 0;
+    color: var(--wb-ink);
+    font-size: 18px;
+    font-weight: 700;
+}
+.chatbot-page .chatbot-history-new {
+    flex: none;
+    color: var(--wb-indigo-dark);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.chatbot-page .chatbot-history-list {
+    display: grid;
+    gap: 7px;
+    max-height: 280px;
+    margin-top: 14px;
+    overflow-y: auto;
+}
+.chatbot-page .chatbot-history-item {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    color: var(--wb-text);
+    background: #FAFAFF;
+    border: 1px solid var(--wb-line);
+    border-radius: 12px;
+    text-decoration: none;
+}
+.chatbot-page .chatbot-history-item:hover,
+.chatbot-page .chatbot-history-item.is-active {
+    background: var(--wb-indigo-soft);
+    border-color: var(--wb-indigo-line);
+}
+.chatbot-page .chatbot-history-item strong {
+    overflow: hidden;
+    color: var(--wb-ink);
+    font-size: 12.5px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.chatbot-page .chatbot-history-item small,
+.chatbot-page .chatbot-history-empty {
+    color: var(--wb-muted);
+    font-size: 11px;
+}
+.chatbot-page .chatbot-history-empty { margin: 14px 0 0; line-height: 1.6; }
+
 /* ---------- Context card ---------- */
 .chatbot-page .chatbot-context {
     padding: 22px;
@@ -515,6 +580,28 @@ html[data-theme="dark"] .chatbot-page .chatbot-tools {
     border-color: #34384a;
     box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
 }
+html[data-theme="dark"] .chatbot-page .chatbot-history {
+    background: #1b1e2b;
+    border-color: #34384a;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 16%);
+}
+html[data-theme="dark"] .chatbot-page .chatbot-history-heading h2,
+html[data-theme="dark"] .chatbot-page .chatbot-history-item strong {
+    color: #e5e7f0;
+}
+html[data-theme="dark"] .chatbot-page .chatbot-history-new {
+    color: #c9c1ff;
+}
+html[data-theme="dark"] .chatbot-page .chatbot-history-item {
+    color: #e5e7f0;
+    background: #202333;
+    border-color: #36394c;
+}
+html[data-theme="dark"] .chatbot-page .chatbot-history-item:hover,
+html[data-theme="dark"] .chatbot-page .chatbot-history-item.is-active {
+    background: #302b54;
+    border-color: #514b77;
+}
 html[data-theme="dark"] .chatbot-page .chatbot-tools h2,
 html[data-theme="dark"] .chatbot-page .chatbot-tool-link,
 html[data-theme="dark"] .chatbot-page .chatbot-tool-copy strong {
@@ -587,10 +674,10 @@ html[data-theme="dark"] .chatbot-page .chatbot-tool-copy small {
                     <p class="eyebrow">AI IELTS tutor</p>
                     <h2>What would you like to work on?</h2>
                 </div>
-                {% if turns %}
+                {% if turns or active_conversation_id %}
                     <form method="post">
                         {% csrf_token %}
-                        <button class="chatbot-clear" type="submit" name="action" value="clear">Clear chat</button>
+                        <button class="chatbot-clear" type="submit" name="action" value="clear">New chat</button>
                     </form>
                 {% endif %}
             </div>
@@ -646,7 +733,7 @@ html[data-theme="dark"] .chatbot-page .chatbot-tool-copy small {
                 <div class="chatbot-composer-actions">
                     <span>
                         Automatic fallback order: {{ configured_providers|join:" → "|default:"no providers configured" }}.
-                        Chat is stored in this login session, limited to 8 exchanges. Tip: press Ctrl + Enter to send.
+                        Your conversations are saved to your account. Tip: press Ctrl + Enter to send.
                     </span>
                     <button class="button button-primary" type="submit">Ask the tutor <span aria-hidden="true">→</span></button>
                 </div>
@@ -654,6 +741,31 @@ html[data-theme="dark"] .chatbot-page .chatbot-tool-copy small {
         </section>
 
         <div class="chatbot-side">
+            <section class="chatbot-history" aria-labelledby="history-heading">
+                <div class="chatbot-history-heading">
+                    <div>
+                        <p class="eyebrow">YOUR ACCOUNT</p>
+                        <h2 id="history-heading">Chat history</h2>
+                    </div>
+                    <a class="chatbot-history-new" href="{% url 'chatbot:index' %}?new=1">New chat</a>
+                </div>
+                {% if conversations %}
+                    <nav class="chatbot-history-list" aria-label="Previous tutor conversations">
+                        {% for saved_conversation in conversations %}
+                            <a
+                                class="chatbot-history-item{% if saved_conversation.pk == active_conversation_id %} is-active{% endif %}"
+                                href="{% url 'chatbot:index' %}?conversation={{ saved_conversation.pk }}"
+                                {% if saved_conversation.pk == active_conversation_id %}aria-current="page"{% endif %}
+                            >
+                                <strong>{{ saved_conversation.title|truncatechars:52 }}</strong>
+                                <small>{{ saved_conversation.updated_at|date:"M j, Y · g:i A" }}</small>
+                            </a>
+                        {% endfor %}
+                    </nav>
+                {% else %}
+                    <p class="chatbot-history-empty">Your saved conversations will appear here after your first question.</p>
+                {% endif %}
+            </section>
             <section class="chatbot-context" aria-labelledby="context-heading">
                 <div>
                     <p class="eyebrow">Available to the tutor</p>

@@ -1,6 +1,7 @@
 import json
 from io import BytesIO
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -10,6 +11,7 @@ from config.ai_providers import AIProviderError, generate_provider_text
 from practice.models import WritingPrompt, WritingResponse
 
 from .ai_tutor import TutorError, answer_student
+from .models import TutorConversation, TutorTurn
 from .views import MAX_CHAT_TURNS, MAX_CONTEXT_HISTORY
 
 
@@ -162,6 +164,60 @@ class TutorViewTests(TestCase):
         self.assertEqual(self.client.session["tutor_messages"], [])
         self.assertEqual(self.client.session["tutor_context"], context)
 
+    def test_tutor_history_is_saved_and_can_be_reopened(self):
+        context = {"prompt_title": self.prompt.title}
+        session = self.client.session
+        session["tutor_context"] = context
+        session.save()
+
+        with patch(
+            "chatbot.views.answer_student",
+            return_value=("A focused explanation.", "groq"),
+        ):
+            response = self.client.post(
+                reverse("chatbot:index"),
+                {"message": "Explain my topic sentence."},
+            )
+
+        self.assertEqual(response.status_code, 302)
+        conversation = TutorConversation.objects.get(user=self.user)
+        saved_turn = TutorTurn.objects.get(conversation=conversation)
+        self.assertEqual(conversation.context, context)
+        self.assertEqual(saved_turn.question, "Explain my topic sentence.")
+
+        self.client.session.flush()
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("chatbot:index"),
+            {"conversation": conversation.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["turns"][0]["answer"],
+            "A focused explanation.",
+        )
+        self.assertEqual(response.context["context"], context)
+        self.assertContains(response, conversation.title)
+        self.assertContains(response, 'aria-label="Previous tutor conversations"')
+
+    def test_tutor_history_is_private_to_its_owner(self):
+        other_user = User.objects.create_user(
+            username="other-tutor-writer",
+            password="OtherTutorPassword!314",
+        )
+        other_conversation = TutorConversation.objects.create(
+            user=other_user,
+            title="Another student's private conversation",
+        )
+
+        response = self.client.get(
+            reverse("chatbot:index"),
+            {"conversation": other_conversation.pk},
+        )
+
+        self.assertEqual(response.status_code, 404)
+
     def test_provider_error_is_shown_without_saving_a_turn(self):
         with patch(
             "chatbot.views.answer_student",
@@ -299,6 +355,7 @@ class TutorWidgetApiTests(TestCase):
         }
         self.assertEqual(response.json()["turn"], turn)
         self.assertEqual(self.client.session["tutor_messages"], [turn])
+        self.assertEqual(TutorTurn.objects.get().question, "Help me improve.")
         tutor.assert_called_once_with("Help me improve.", {}, [])
 
     def test_widget_api_rejects_bad_payload_and_reports_provider_failure(self):
@@ -349,6 +406,10 @@ class TutorWidgetApiTests(TestCase):
             self.client.session["tutor_context"],
             {"prompt_title": "A writing prompt"},
         )
+        self.assertEqual(
+            TutorConversation.objects.filter(user=self.user).count(),
+            1,
+        )
 
     def test_global_widget_renders_on_home_and_login_pages(self):
         for url in (reverse("home"), reverse("accounts:login")):
@@ -358,6 +419,7 @@ class TutorWidgetApiTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, "data-chat-widget")
                 self.assertContains(response, f'data-api-url="{self.url}"')
+                self.assertContains(response, "History")
 
 
 @override_settings(
@@ -367,8 +429,8 @@ class TutorWidgetApiTests(TestCase):
 )
 class ProviderClientTests(TestCase):
     @override_settings(
-        GEMINI_API_KEY="test-gemini-key",
-        GEMINI_MODEL="gemini-3.6-flash",
+        GEMINI_API_KEY=" test-gemini-key ",
+        GEMINI_MODEL=" gemini-3.6-flash ",
     )
     def test_gemini_json_mode_requests_json_response(self):
         response_body = json.dumps(
@@ -388,10 +450,45 @@ class ProviderClientTests(TestCase):
         self.assertEqual(answer, "{}")
         request = mock_urlopen.call_args.args[0]
         request_body = json.loads(request.data.decode("utf-8"))
+        headers = {
+            name.lower(): value for name, value in request.header_items()
+        }
         self.assertEqual(
             request_body["generationConfig"]["responseMimeType"],
             "application/json",
         )
+        self.assertIn(
+            "/models/gemini-3.6-flash:generateContent",
+            request.full_url,
+        )
+        self.assertEqual(headers["x-goog-api-key"], "test-gemini-key")
+
+    @override_settings(
+        GEMINI_API_KEY="test-gemini-key",
+        GEMINI_MODEL="gemini-3.6-flash",
+    )
+    def test_gemini_http_error_includes_provider_detail(self):
+        error_body = json.dumps(
+            {"error": {"code": 400, "message": "Invalid JSON response mode."}}
+        ).encode("utf-8")
+        http_error = HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            400,
+            "Bad Request",
+            {},
+            BytesIO(error_body),
+        )
+        with patch("config.gemini.urlopen", side_effect=http_error):
+            with self.assertRaisesRegex(
+                AIProviderError,
+                "Details: Invalid JSON response mode.",
+            ):
+                generate_provider_text(
+                    "gemini",
+                    "Return JSON.",
+                    '{"question":"Help"}',
+                    json_mode=True,
+                )
 
     def test_groq_request_uses_configured_model_and_parses_reply(self):
         response_body = json.dumps(

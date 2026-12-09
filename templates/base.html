@@ -133,7 +133,8 @@
         }
 
         .wb-chat-close,
-        .wb-chat-clear {
+        .wb-chat-clear,
+        .wb-chat-history {
             min-width: 34px;
             min-height: 34px;
             display: grid;
@@ -146,9 +147,22 @@
             cursor: pointer;
         }
 
+        .wb-chat-history {
+            padding: 0 9px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
         .wb-chat-close {
             font-size: 1.3rem;
             line-height: 1;
+        }
+
+        .wb-chat-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .wb-chat-status {
@@ -581,8 +595,9 @@
                     <span>WriteBand · IELTS support</span>
                     <strong id="wb-chat-title">Ask the AI tutor</strong>
                 </div>
-                <div>
-                    <button class="wb-chat-clear" type="button" data-chat-clear aria-label="Clear conversation" title="Clear conversation" hidden>↻</button>
+                <div class="wb-chat-actions">
+                    <a class="wb-chat-history" href="{% url 'chatbot:index' %}">History</a>
+                    <button class="wb-chat-clear" type="button" data-chat-clear aria-label="Start a new chat" title="Start a new chat" hidden>↻</button>
                     <button class="wb-chat-close" type="button" data-chat-close aria-label="Close AI tutor">×</button>
                 </div>
             </header>
@@ -597,7 +612,7 @@
                 </p>
             </div>
             <div class="wb-chat-auth" data-chat-auth hidden>
-                <p>Please log in to chat with the WriteBand tutor. Your conversation is kept in this login session.</p>
+                <p>Please log in to chat with the WriteBand tutor and save your conversation history.</p>
                 <a class="wb-chat-login" data-chat-login href="{% url 'accounts:login' %}">Log in</a>
             </div>
             <div class="wb-chat-config" data-chat-config hidden>
@@ -756,7 +771,7 @@
                         showWelcome();
                     }
                     clearButton.hidden = data.turns.length === 0;
-                    setStatus(data.turns.length ? "Conversation restored." : "Your tutor is ready.");
+                    setStatus(data.turns.length ? "Saved conversation restored." : "Your tutor is ready.");
                     input.focus();
                 } catch (error) {
                     setStatus(error.message || "Unable to connect to the tutor.", true);
@@ -858,7 +873,7 @@
                 if (!loaded || sending) {
                     return;
                 }
-                setStatus("Clearing conversation…");
+                setStatus("Starting a new chat…");
                 try {
                     const csrfToken = form.querySelector("[name=csrfmiddlewaretoken]").value;
                     const response = await fetch(apiUrl, {
@@ -878,7 +893,7 @@
                     log.replaceChildren();
                     showWelcome();
                     clearButton.hidden = true;
-                    setStatus("Conversation cleared.");
+                    setStatus("New chat started. Your saved history is still available.");
                     input.focus();
                 } catch (error) {
                     setStatus(error.message || "Unable to clear the conversation.", true);
