@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-labelledby="title description">
+  <title id="title">How glass bottles are recycled</title>
+  <desc id="description">Six stages show bottles being collected, transported, sorted, washed and crushed, melted and moulded, and delivered to shops.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#8a84cb"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="500" rx="18" fill="#fff"/>
+  <text x="48" y="46" fill="#211d52" font-family="Arial,sans-serif" font-size="24" font-weight="700">How glass bottles are recycled</text>
+  <text x="48" y="73" fill="#6d6a82" font-family="Arial,sans-serif" font-size="15">Six stages from collection to delivery</text>
+  <g fill="#f4f2ff" stroke="#dedaf5" stroke-width="2">
+    <rect x="48" y="118" width="255" height="112" rx="14"/>
+    <rect x="372" y="118" width="255" height="112" rx="14"/>
+    <rect x="696" y="118" width="255" height="112" rx="14"/>
+    <rect x="696" y="286" width="255" height="112" rx="14"/>
+    <rect x="372" y="286" width="255" height="112" rx="14"/>
+    <rect x="48" y="286" width="255" height="112" rx="14"/>
+  </g>
+  <g fill="#5046e5" font-family="Arial,sans-serif" font-size="13" font-weight="700">
+    <text x="70" y="148">STAGE 1</text><text x="394" y="148">STAGE 2</text><text x="718" y="148">STAGE 3</text>
+    <text x="718" y="316">STAGE 4</text><text x="394" y="316">STAGE 5</text><text x="70" y="316">STAGE 6</text>
+  </g>
+  <g fill="#34305d" font-family="Arial,sans-serif" font-size="17" font-weight="700">
+    <text x="70" y="180">Collection</text><text x="394" y="180">Transport</text><text x="718" y="180">Sorting</text>
+    <text x="718" y="348">Washing and crushing</text><text x="394" y="348">Melting and moulding</text><text x="70" y="348">Delivery to shops</text>
+  </g>
+  <g fill="#6d6a82" font-family="Arial,sans-serif" font-size="13">
+    <text x="70" y="204">Used bottles are placed at</text><text x="70" y="220">recycling points.</text>
+    <text x="394" y="204">Collected bottles are taken</text><text x="394" y="220">to a processing plant.</text>
+    <text x="718" y="204">Bottles are separated</text><text x="718" y="220">according to colour.</text>
+    <text x="718" y="372">Bottles are cleaned and</text><text x="718" y="388">crushed into small pieces.</text>
+    <text x="394" y="372">Glass pieces are melted</text><text x="394" y="388">and made into new bottles.</text>
+    <text x="70" y="372">New bottles are sent</text><text x="70" y="388">to shops for sale.</text>
+  </g>
+  <g fill="none" stroke="#8a84cb" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M307 174H360"/><path d="M631 174H684"/><path d="M824 237V275"/>
+    <path d="M685 342H637"/><path d="M361 342H313"/>
+    <path d="M48 342H26V174H38"/>
+  </g>
+  <text x="500" y="456" fill="#6d6a82" font-family="Arial,sans-serif" font-size="13" text-anchor="middle">The cycle can begin again when used bottles are returned to recycling points.</text>
+</svg>

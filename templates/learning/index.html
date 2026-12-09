@@ -607,8 +607,9 @@ html[data-theme="dark"] .content .learning-progress-track {
         </div>
         <div class="learning-tool-grid">
             <a class="learning-tool-card" href="{% url 'learning:vocabulary' %}"><span aria-hidden="true">Aa</span><strong>Vocabulary builder</strong><small>Save useful words and track what you've learned.</small></a>
-            <a class="learning-tool-card" href="{% url 'learning:vocabulary_practice' %}"><span aria-hidden="true">↔</span><strong>Vocabulary practice</strong><small>Translate English to Bangla or Bangla to English.</small></a>
-            <a class="learning-tool-card" href="{% url 'learning:vocabulary_test' %}"><span aria-hidden="true">✓</span><strong>Vocabulary test</strong><small>Choose the number of questions and check your score.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:own_vocabulary_test' %}"><span aria-hidden="true">✓</span><strong>Own Vocabulary Test</strong><small>Auto-build a private quiz from your saved words.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:vocabulary_practice' %}"><span aria-hidden="true">↔</span><strong>Dictionary practice</strong><small>Translate words from the shared dictionary.</small></a>
+            <a class="learning-tool-card" href="{% url 'learning:vocabulary_test' %}"><span aria-hidden="true">✓</span><strong>Dictionary vocabulary test</strong><small>Choose the number of questions and check your score.</small></a>
             <a class="learning-tool-card" href="{% url 'learning:dictionary' %}"><span aria-hidden="true">অ</span><strong>Bengali-English dictionary</strong><small>Search more than 90,000 English words and Bengali meanings.</small></a>
             <a class="learning-tool-card" href="{% url 'learning:grammar_guide' %}"><span aria-hidden="true">Aa</span><strong>Grammar rules</strong><small>Review grammar topics, rules, and examples.</small></a>
             <a class="learning-tool-card" href="{% url 'learning:grammar_test' %}"><span aria-hidden="true">✓</span><strong>Grammar self-test</strong><small>Choose topics and the number of exercises.</small></a>

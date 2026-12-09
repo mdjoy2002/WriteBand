@@ -11,7 +11,7 @@ urlpatterns = [
     path("", views.index, name="index"),
     path(
         "login/",
-        auth_views.LoginView.as_view(
+        views.LoginNotificationView.as_view(
             template_name="accounts/login.html",
             authentication_form=UsernameOrEmailAuthenticationForm,
         ),
@@ -19,17 +19,6 @@ urlpatterns = [
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("register/", views.register, name="register"),
-    path("verify-email/", views.verify_email, name="verify_email"),
-    path(
-        "resend-verification/",
-        views.request_verification_code,
-        name="request_verification_code",
-    ),
-    path(
-        "verify-email/resend/",
-        views.resend_verification_code,
-        name="resend_verification_code",
-    ),
     path("profile/", views.profile, name="profile"),
     path(
         "password-change/",

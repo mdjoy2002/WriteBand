@@ -50,9 +50,9 @@ class WritingPromptAdmin(admin.ModelAdmin):
         ),
     )
 
-    @admin.display(boolean=True, description="Has image")
+    @admin.display(boolean=True, description="Has visual")
     def has_question_image(self, obj):
-        return bool(obj.question_image)
+        return bool(obj.question_image or obj.default_question_visual)
 
 
 @admin.register(WritingResponse)

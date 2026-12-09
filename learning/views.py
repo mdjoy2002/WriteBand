@@ -31,6 +31,7 @@ from .forms import (
     DictionaryPracticeAnswerForm,
     DictionaryTestSetupForm,
     GrammarTestSetupForm,
+    OwnVocabularyAnswerForm,
     VocabularyEntryForm,
 )
 from .models import (
@@ -267,6 +268,19 @@ def _normalize_dictionary_answer(answer):
         for character in normalized
     )
     return " ".join(normalized.split())
+
+
+def _saved_vocabulary_answer_matches(answer, expected_answer):
+    submitted = _normalize_dictionary_answer(answer)
+    if not submitted:
+        return False
+
+    candidates = set()
+    for candidate in DICTIONARY_ANSWER_SEPARATORS.split(expected_answer):
+        normalized = _normalize_dictionary_answer(candidate)
+        if normalized:
+            candidates.add(normalized)
+    return submitted in candidates
 
 
 def _one_edit_apart(first, second):
@@ -620,6 +634,239 @@ def vocabulary_test(request):
             return redirect("learning:vocabulary_test")
 
     return _render_vocabulary_test(
+        request,
+        answer_form=answer_form,
+    )
+
+
+def _valid_own_vocabulary_quiz(quiz):
+    if not isinstance(quiz, dict):
+        return False
+
+    entry_ids = quiz.get("entry_ids")
+    question_directions = quiz.get("question_directions")
+    answers = quiz.get("answers")
+    valid_directions = {
+        direction
+        for direction, _ in DICTIONARY_PRACTICE_DIRECTIONS
+    }
+    return (
+        isinstance(entry_ids, list)
+        and 0 < len(entry_ids) <= 100
+        and all(type(entry_id) is int for entry_id in entry_ids)
+        and isinstance(question_directions, list)
+        and len(question_directions) == len(entry_ids)
+        and all(direction in valid_directions for direction in question_directions)
+        and isinstance(answers, list)
+        and len(answers) <= len(entry_ids)
+        and all(
+            isinstance(answer, dict)
+            and isinstance(answer.get("is_correct"), bool)
+            for answer in answers
+        )
+    )
+
+
+def _render_own_vocabulary_test(
+    request,
+    setup_form=None,
+    answer_form=None,
+):
+    quiz = request.session.get("own_vocabulary_test")
+    if quiz is not None and not _valid_own_vocabulary_quiz(quiz):
+        request.session.pop("own_vocabulary_test", None)
+        messages.error(request, "Your test could not be loaded. Please start again.")
+        return redirect("learning:own_vocabulary_test")
+
+    own_word_count = VocabularyEntry.objects.filter(user=request.user).count()
+    if quiz is None:
+        return render(
+            request,
+            "learning/vocabulary_test.html",
+            {
+                "setup_form": setup_form or DictionaryTestSetupForm(
+                    initial={"question_count": max(1, min(10, own_word_count))}
+                ),
+                "quiz": None,
+                "own_vocabulary_test": True,
+                "own_word_count": own_word_count,
+            },
+        )
+
+    answers = quiz["answers"]
+    question_count = len(quiz["entry_ids"])
+    current_index = len(answers)
+    completed = current_index >= question_count
+    score = sum(answer["is_correct"] for answer in answers)
+    current_entry = None
+    current_direction = None
+    if not completed:
+        current_entry = VocabularyEntry.objects.filter(
+            pk=quiz["entry_ids"][current_index],
+            user=request.user,
+        ).first()
+        if current_entry is None:
+            request.session.pop("own_vocabulary_test", None)
+            messages.error(
+                request,
+                "A saved word in this test is no longer available. Please start again.",
+            )
+            return redirect("learning:own_vocabulary_test")
+
+        current_direction = quiz["question_directions"][current_index]
+        if answer_form is None:
+            answer_form = OwnVocabularyAnswerForm(
+                initial={
+                    "question_index": current_index,
+                    "direction": current_direction,
+                    "entry": current_entry.pk,
+                }
+            )
+
+    return render(
+        request,
+        "learning/vocabulary_test.html",
+        {
+            "quiz": quiz,
+            "completed": completed,
+            "score": score,
+            "question_count": question_count,
+            "current_index": current_index,
+            "progress_percent": round(current_index * 100 / question_count),
+            "current_entry": current_entry,
+            "current_direction": current_direction,
+            "answer_form": answer_form,
+            "last_feedback": answers[-1] if answers and not completed else None,
+            "review_rows": answers if completed else [],
+            "own_vocabulary_test": True,
+            "own_word_count": own_word_count,
+        },
+    )
+
+
+@login_required
+def own_vocabulary_test(request):
+    if request.method != "POST":
+        return _render_own_vocabulary_test(request)
+
+    action = request.POST.get("action")
+    if action == "restart":
+        request.session.pop("own_vocabulary_test", None)
+        return redirect("learning:own_vocabulary_test")
+
+    if action == "start":
+        setup_form = DictionaryTestSetupForm(request.POST)
+        if setup_form.is_valid():
+            question_count = setup_form.cleaned_data["question_count"]
+            available_ids = list(
+                VocabularyEntry.objects.filter(user=request.user)
+                .order_by()
+                .values_list("pk", flat=True)
+            )
+            available_count = len(available_ids)
+            if not available_count:
+                setup_form.add_error(
+                    None,
+                    "Save vocabulary words before starting your own test.",
+                )
+            elif question_count > available_count:
+                setup_form.add_error(
+                    "question_count",
+                    (
+                        f"Choose no more than {available_count} saved word"
+                        f"{'s' if available_count != 1 else ''}."
+                    ),
+                )
+            else:
+                direction = setup_form.cleaned_data["direction"]
+                entry_ids = random.sample(available_ids, question_count)
+                if direction == "mixed":
+                    direction_codes = [
+                        direction_code
+                        for direction_code, _ in DICTIONARY_PRACTICE_DIRECTIONS
+                    ]
+                    question_directions = [
+                        direction_codes[index % len(direction_codes)]
+                        for index in range(len(entry_ids))
+                    ]
+                    random.shuffle(question_directions)
+                else:
+                    question_directions = [direction] * len(entry_ids)
+                request.session["own_vocabulary_test"] = {
+                    "direction": direction,
+                    "entry_ids": entry_ids,
+                    "question_directions": question_directions,
+                    "answers": [],
+                }
+                return redirect("learning:own_vocabulary_test")
+        return _render_own_vocabulary_test(request, setup_form=setup_form)
+
+    quiz = request.session.get("own_vocabulary_test")
+    if action != "answer" or not _valid_own_vocabulary_quiz(quiz):
+        return redirect("learning:own_vocabulary_test")
+
+    answers = quiz["answers"]
+    if len(answers) >= len(quiz["entry_ids"]):
+        return redirect("learning:own_vocabulary_test")
+
+    current_index = len(answers)
+    expected_entry_id = quiz["entry_ids"][current_index]
+    expected_direction = quiz["question_directions"][current_index]
+    entry = VocabularyEntry.objects.filter(
+        pk=expected_entry_id,
+        user=request.user,
+    ).first()
+    if entry is None:
+        request.session.pop("own_vocabulary_test", None)
+        messages.error(
+            request,
+            "A saved word in this test is no longer available. Please start again.",
+        )
+        return redirect("learning:own_vocabulary_test")
+
+    answer_form = OwnVocabularyAnswerForm(request.POST)
+    if answer_form.is_valid():
+        direction = answer_form.cleaned_data["direction"]
+        if (
+            answer_form.cleaned_data["question_index"] != current_index
+            or answer_form.cleaned_data["entry"] != expected_entry_id
+            or direction != expected_direction
+        ):
+            answer_form.add_error(
+                None,
+                "This question changed. Please answer the question shown.",
+            )
+        else:
+            prompt = (
+                entry.word
+                if direction == "english_to_bengali"
+                else entry.meaning
+            )
+            expected_answer = (
+                entry.meaning
+                if direction == "english_to_bengali"
+                else entry.word
+            )
+            submitted_answer = answer_form.cleaned_data["answer"]
+            answers.append(
+                {
+                    "direction": direction,
+                    "prompt": prompt,
+                    "submitted_answer": submitted_answer,
+                    "expected_answer": expected_answer,
+                    "is_correct": _saved_vocabulary_answer_matches(
+                        submitted_answer,
+                        expected_answer,
+                    ),
+                }
+            )
+            quiz["answers"] = answers
+            request.session["own_vocabulary_test"] = quiz
+            if len(answers) == len(quiz["entry_ids"]):
+                record_study_activity(request.user, ActivityType.VOCABULARY)
+            return redirect("learning:own_vocabulary_test")
+
+    return _render_own_vocabulary_test(
         request,
         answer_form=answer_form,
     )

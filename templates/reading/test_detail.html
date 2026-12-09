@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ test.title }} | IELTS Reading{% endblock %}
+
+{% block content %}
+<main class="reading-page">
+    <header class="reading-test-heading">
+        <div>
+            <a class="text-link" href="{% url 'reading:index' %}">← Reading dashboard</a>
+            <p class="eyebrow">{{ test.get_test_type_display }} Reading · {% if test.test_format == "full" %}Full mock test{% else %}Practice test{% endif %}</p>
+            <h1>{{ test.title }}</h1>
+            <p>{{ test.description|default:"Choose a complete timed test, a passage, or a question type to practice." }}</p>
+        </div>
+        <div class="reading-test-meta"><span class="reading-badge">{{ test.duration_minutes }} minutes</span><span class="reading-badge">{{ test.questions.count }} questions</span></div>
+    </header>
+
+    {% if open_attempts %}
+        <section class="reading-panel">
+            <div class="reading-panel-heading"><h2>Continue your unfinished attempt</h2></div>
+            <ul class="reading-list">
+                {% for attempt in open_attempts %}
+                    <li class="reading-list-item"><a href="{% url 'reading:attempt' pk=attempt.pk %}">{{ attempt.get_scope_display }} · started {{ attempt.started_at|date:"M j, H:i" }}</a><span>Answers are saved automatically</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="reading-panel">
+        <div class="reading-panel-heading"><h2>Start practice</h2></div>
+        <div class="reading-test-grid">
+            {% if test.test_format == "full" %}
+                <article class="reading-test-card">
+                    <span class="reading-badge">Timed · {{ test.duration_minutes }} minutes</span>
+                    <h2>Full Reading mock test</h2>
+                    <p>Complete all three passages or sections and 40 questions in one sitting.</p>
+                    <form method="post" action="{% url 'reading:start_attempt' slug=test.slug %}">
+                        {% csrf_token %}<input type="hidden" name="scope" value="full">
+                        <button class="reading-button" type="submit">Start full test</button>
+                    </form>
+                </article>
+            {% endif %}
+            {% if passages %}
+                <article class="reading-test-card">
+                    <span class="reading-badge">Focused practice</span>
+                    <h2>Practice by passage</h2>
+                    <p>Choose one passage or section and work through its questions.</p>
+                    {% for item in passages %}
+                        <form method="post" action="{% url 'reading:start_attempt' slug=test.slug %}">
+                            {% csrf_token %}<input type="hidden" name="scope" value="passage"><input type="hidden" name="passage_id" value="{{ item.passage.pk }}">
+                            <button class="reading-button is-secondary" type="submit">{{ test.section_label }} {{ item.passage.section_number }} · {{ item.question_count }} questions</button>
+                        </form>
+                    {% endfor %}
+                </article>
+            {% endif %}
+            {% if question_types %}
+                <article class="reading-test-card">
+                    <span class="reading-badge">Targeted practice</span>
+                    <h2>Practice by question type</h2>
+                    <p>Focus on one question format from this test.</p>
+                    {% for item in question_types %}
+                        <form method="post" action="{% url 'reading:start_attempt' slug=test.slug %}">
+                            {% csrf_token %}<input type="hidden" name="scope" value="question_type"><input type="hidden" name="question_type" value="{{ item.value }}">
+                            <button class="reading-button is-secondary" type="submit">{{ item.label }} · {{ item.count }}</button>
+                        </form>
+                    {% endfor %}
+                </article>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

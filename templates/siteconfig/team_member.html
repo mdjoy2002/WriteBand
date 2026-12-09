@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ member.name }} | WriteBand Team{% endblock %}
+
+{% block content %}
+<section class="team-profile-page">
+    <nav class="team-profile-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'home' %}#footer-team-title">Our team</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ member.name }}</span>
+    </nav>
+
+    <article class="team-profile-card">
+        <div class="team-profile-visual">
+            <span class="team-profile-number">TEAM MEMBER {{ member.position }}</span>
+            <img src="{% static member.photo %}" alt="{{ member.name }}" decoding="async">
+            <span class="team-profile-visual-caption">WRITEBAND · IELTS PRACTICE</span>
+        </div>
+
+        <div class="team-profile-content">
+            <p class="team-profile-kicker">MEET THE TEAM</p>
+            <h1>{{ member.name }}</h1>
+            <p class="team-profile-role">{{ member.role }}</p>
+
+            <dl class="team-profile-details">
+                <div>
+                    <dt>Student ID</dt>
+                    <dd>{{ member.student_id }}</dd>
+                </div>
+                <div>
+                    <dt>University</dt>
+                    <dd>North Western University</dd>
+                </div>
+            </dl>
+
+            <section class="team-profile-contribution" aria-labelledby="team-contribution-title">
+                <span class="team-profile-contribution-mark" aria-hidden="true">✦</span>
+                <div>
+                    <p>PROJECT CONTRIBUTION</p>
+                    <h2 id="team-contribution-title">{{ member.contribution_title }}</h2>
+                    <ul class="team-profile-contributions">
+                        {% for contribution in member.contributions %}
+                            <li>
+                                <span aria-hidden="true">✓</span>
+                                <p>{{ contribution }}</p>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+
+            <a class="team-profile-back" href="{% url 'home' %}#footer-team-title">
+                <span aria-hidden="true">←</span> Back to the WriteBand team
+            </a>
+        </div>
+    </article>
+</section>
+{% endblock %}

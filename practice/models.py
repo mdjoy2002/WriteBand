@@ -49,6 +49,33 @@ CATEGORY_CHOICES = tuple(
     for category, label in categories
 )
 
+DEFAULT_QUESTION_VISUALS = {
+    "city-commuting-line-graph": (
+        "images/questions/city-commuting-line-graph.svg",
+        "Line graph showing commuter travel by car, bus, and bicycle from 2000 to 2020.",
+    ),
+    "library-visitors-bar-chart": (
+        "images/questions/library-visitors-bar-chart.svg",
+        "Bar chart comparing weekly visitors at four libraries in 2015 and 2025.",
+    ),
+    "household-waste-pie-chart": (
+        "images/questions/household-waste-pie-chart.svg",
+        "Two pie charts comparing household waste categories in 2010 and 2020.",
+    ),
+    "university-enrolment-table": (
+        "images/questions/university-enrolment-table.svg",
+        "Table of international student enrolments at three universities in 2012, 2017, and 2022.",
+    ),
+    "riverside-park-map": (
+        "images/questions/riverside-park-map.svg",
+        "Maps comparing Riverside Park in 2005 and today.",
+    ),
+    "glass-recycling-process": (
+        "images/questions/glass-recycling-process.svg",
+        "Process diagram showing the six stages of glass bottle recycling.",
+    ),
+}
+
 
 class WritingPrompt(models.Model):
     slug = models.SlugField(unique=True)
@@ -93,6 +120,18 @@ class WritingPrompt(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def default_question_visual(self):
+        visual = DEFAULT_QUESTION_VISUALS.get(self.slug)
+        return visual[0] if visual else ""
+
+    @property
+    def question_visual_alt_text(self):
+        if self.image_alt_text:
+            return self.image_alt_text
+        visual = DEFAULT_QUESTION_VISUALS.get(self.slug)
+        return visual[1] if visual else self.title
 
 
 class WritingResponse(models.Model):

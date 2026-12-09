@@ -1,0 +1,19 @@
+Hello,
+
+Thank you for choosing {{ site_name }}. We have received your enrollment request.
+
+COURSE DETAILS
+Course: {{ enrollment.course_title }}
+Listed course fee: BDT {{ enrollment.price_bdt }} (one-time)
+Reference: WB-{{ enrollment.pk }}
+Status: Request received
+
+WHAT HAPPENS NEXT
+We will share the payment and enrollment steps when checkout is available. No payment has been processed yet, and course access will be activated after enrollment is complete.
+
+Explore courses: {{ home_url }}
+
+Need help?{% if support_email %} Contact us at {{ support_email }}.{% else %} Reply to this email for assistance.{% endif %}
+
+Regards,
+The {{ site_name }} Team

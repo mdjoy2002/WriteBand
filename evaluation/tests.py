@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from config.ai_providers import AIProviderError
 from practice.models import WritingPrompt, WritingResponse
 
 from .models import WritingEvaluation
@@ -92,6 +93,7 @@ def gemini_response(report=None):
     )
 
 
+@override_settings(OPENROUTER_API_KEY="", GROQ_API_KEY="")
 class GeminiEvaluationServiceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -213,6 +215,37 @@ class GeminiEvaluationServiceTests(TestCase):
                 evaluate_writing(self.task1_prompt, "A short writing response.")
         self.assertEqual(mock_urlopen.call_args.kwargs["timeout"], 45)
 
+    @override_settings(
+        GEMINI_API_KEY="test-gemini-key",
+        GEMINI_MODEL="gemini-3.6-flash",
+        OPENROUTER_API_KEY="test-openrouter-key",
+        OPENROUTER_MODEL="openai/gpt-oss-20b",
+        GROQ_API_KEY="test-groq-key",
+        GROQ_MODEL="openai/gpt-oss-20b",
+    )
+    @patch(
+        "evaluation.ai_service.generate_provider_text",
+        side_effect=[
+            AIProviderError("Gemini's request limit or quota was reached."),
+            "not valid JSON",
+            json.dumps(provider_report()),
+        ],
+    )
+    def test_evaluation_falls_back_across_all_providers(
+        self,
+        mock_generate,
+    ):
+        report = evaluate_writing(self.task1_prompt, "A complete response.")
+
+        self.assertEqual(report["overall_estimated_band"], 7.0)
+        self.assertEqual(mock_generate.call_count, 3)
+        self.assertEqual(
+            [call.args[0] for call in mock_generate.call_args_list],
+            ["gemini", "openrouter", "groq"],
+        )
+        self.assertIsNotNone(mock_generate.call_args_list[0].kwargs["response_schema"])
+        self.assertTrue(mock_generate.call_args_list[1].kwargs["json_mode"])
+
     def test_invalid_band_score_is_rejected(self):
         data = provider_report()
         data["criteria"]["lexical_resource"]["band"] = 9.5
@@ -305,7 +338,11 @@ class EvaluationViewTests(TestCase):
             str(saved_evaluation.report),
         )
 
-    @override_settings(GEMINI_API_KEY="")
+    @override_settings(
+        GEMINI_API_KEY="",
+        OPENROUTER_API_KEY="",
+        GROQ_API_KEY="",
+    )
     def test_missing_configuration_is_explained_without_provider_call(self):
         self.client.force_login(self.user)
 
@@ -317,8 +354,8 @@ class EvaluationViewTests(TestCase):
             },
         )
 
+        self.assertContains(response, "No AI provider is configured.")
         self.assertContains(response, "GEMINI_API_KEY")
-        self.assertContains(response, "Gemini is not configured.")
 
     def test_provider_failure_is_shown_to_the_student(self):
         self.client.force_login(self.user)

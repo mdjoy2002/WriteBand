@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-labelledby="title description">
+  <title id="title">Commuters by transport mode in Greyford</title>
+  <desc id="description">Line graph of car, bus, and bicycle use from 2000 to 2020, measured as percentages.</desc>
+  <rect width="900" height="460" rx="18" fill="#fff"/>
+  <text x="54" y="46" fill="#211d52" font-family="Arial,sans-serif" font-size="24" font-weight="700">Commuters by transport mode in Greyford</text>
+  <text x="54" y="73" fill="#6d6a82" font-family="Arial,sans-serif" font-size="15">Share of commuters travelling to work (%)</text>
+  <g stroke="#e8e6f0" stroke-width="1">
+    <path d="M105 105H815 M105 137H815 M105 169H815 M105 201H815 M105 233H815 M105 265H815 M105 297H815 M105 329H815"/>
+    <path d="M145 105V329 M312 105V329 M479 105V329 M646 105V329 M813 105V329"/>
+  </g>
+  <g fill="#77748d" font-family="Arial,sans-serif" font-size="13" text-anchor="end">
+    <text x="93" y="334">0</text><text x="93" y="302">10</text><text x="93" y="270">20</text>
+    <text x="93" y="238">30</text><text x="93" y="206">40</text><text x="93" y="174">50</text>
+    <text x="93" y="142">60</text><text x="93" y="110">70</text>
+  </g>
+  <g fill="#77748d" font-family="Arial,sans-serif" font-size="13" text-anchor="middle">
+    <text x="145" y="354">2000</text><text x="312" y="354">2005</text><text x="479" y="354">2010</text>
+    <text x="646" y="354">2015</text><text x="813" y="354">2020</text>
+  </g>
+  <path d="M145 121 L312 131 L479 144 L646 166 L813 185" fill="none" stroke="#5046e5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M145 249 L312 243 L479 240 L646 237 L813 233" fill="none" stroke="#ff883b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M145 297 L312 294 L479 284 L646 265 L813 249" fill="none" stroke="#309582" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#5046e5"><circle cx="145" cy="121" r="5"/><circle cx="312" cy="131" r="5"/><circle cx="479" cy="144" r="5"/><circle cx="646" cy="166" r="5"/><circle cx="813" cy="185" r="5"/></g>
+  <g fill="#ff883b"><circle cx="145" cy="249" r="5"/><circle cx="312" cy="243" r="5"/><circle cx="479" cy="240" r="5"/><circle cx="646" cy="237" r="5"/><circle cx="813" cy="233" r="5"/></g>
+  <g fill="#309582"><circle cx="145" cy="297" r="5"/><circle cx="312" cy="294" r="5"/><circle cx="479" cy="284" r="5"/><circle cx="646" cy="265" r="5"/><circle cx="813" cy="249" r="5"/></g>
+  <g font-family="Arial,sans-serif" font-size="14" font-weight="700">
+    <circle cx="300" cy="406" r="6" fill="#5046e5"/><text x="314" y="411" fill="#4a4662">Car</text>
+    <circle cx="412" cy="406" r="6" fill="#ff883b"/><text x="426" y="411" fill="#4a4662">Bus</text>
+    <circle cx="520" cy="406" r="6" fill="#309582"/><text x="534" y="411" fill="#4a4662">Bicycle</text>
+  </g>
+</svg>

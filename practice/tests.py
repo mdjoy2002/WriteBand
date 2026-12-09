@@ -3,8 +3,10 @@ from tempfile import TemporaryDirectory
 from datetime import timedelta
 
 from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -69,6 +71,31 @@ class WritingPracticeTests(TestCase):
         self.assertContains(response, "Process Diagram")
         self.assertContains(response, "Two-part Question")
         self.assertEqual(WritingPrompt.objects.filter(is_active=True).count(), 14)
+
+    def test_academic_task_1_prompts_show_matching_visuals(self):
+        prompts = WritingPrompt.objects.filter(category__startswith="academic_")
+        self.assertEqual(prompts.count(), 6)
+
+        for prompt in prompts:
+            with self.subTest(prompt=prompt.slug):
+                self.assertTrue(prompt.default_question_visual)
+                self.assertTrue(finders.find(prompt.default_question_visual))
+                response = self.client.get(
+                    reverse("practice:prompt_detail", args=(prompt.slug,))
+                )
+                self.assertContains(
+                    response,
+                    f'src="{static(prompt.default_question_visual)}"',
+                )
+                self.assertContains(
+                    response,
+                    f'alt="{prompt.question_visual_alt_text}"',
+                )
+
+        other_prompts = WritingPrompt.objects.exclude(
+            category__startswith="academic_"
+        )
+        self.assertFalse(any(prompt.default_question_visual for prompt in other_prompts))
 
     def test_every_starter_prompt_has_a_complete_model_answer(self):
         prompts = WritingPrompt.objects.filter(is_active=True)

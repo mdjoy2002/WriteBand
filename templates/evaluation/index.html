@@ -515,16 +515,18 @@ html[data-theme="dark"] .content :is(.evaluation-notice, .learning-challenge-pan
 
     <aside class="evaluation-notice" role="note">
         <strong>Important:</strong> Band scores are AI-generated estimates for practice only,
-        not official IELTS results. Your prompt and answer are sent to Google Gemini for evaluation.
-        Successful reports and band scores are saved to your dashboard. The evaluation history does
-        not store the full response, but a report may include short quoted examples. Avoid including
-        sensitive personal information.
+        not official IELTS results. Configured AI providers are tried in this order: Gemini,
+        OpenRouter, then Groq; if one fails, the next is tried. Your prompt and answer may be
+        sent to each provider attempted. Successful reports and band scores are saved to your
+        dashboard. The evaluation history does not store the full response, but a report may
+        include short quoted examples. Avoid including sensitive personal information.
     </aside>
 
     {% if not is_configured %}
         <p class="evaluation-error" role="alert">
-            Gemini is not configured. Add <code>GEMINI_API_KEY</code> to your local
-            <code>.env</code> file and restart Django before requesting feedback.
+            No AI provider is configured. Add at least one of
+            <code>GEMINI_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, or
+            <code>GROQ_API_KEY</code> to your local <code>.env</code> file and restart Django.
         </p>
     {% endif %}
     {% if error %}

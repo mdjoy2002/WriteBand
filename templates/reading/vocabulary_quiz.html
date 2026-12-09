@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Vocabulary Exam | WriteBand{% endblock %}
+
+{% block content %}
+<main class="reading-page reading-vocabulary-quiz">
+    <header class="reading-heading">
+        <div>
+            <p class="eyebrow">Personal vocabulary test</p>
+            <h1>Vocabulary exam</h1>
+            <p>Test yourself on your saved Reading words. Every saved word appears once in this exam.</p>
+        </div>
+        <div class="reading-actions">
+            <a class="reading-button is-secondary" href="{% url 'reading:vocabulary' %}">Saved vocabulary</a>
+            <a class="reading-button" href="{% url 'reading:index' %}">Reading dashboard</a>
+        </div>
+    </header>
+
+    {% if submitted %}
+        <section class="reading-panel">
+            <h2>Exam result: {{ score }}/{{ total }} · {{ accuracy_percent }}%</h2>
+            <p>{{ incorrect_count }} incorrect · {{ unanswered_count }} unanswered</p>
+            <ol class="reading-list">
+                {% for item in results %}
+                    <li class="reading-list-item {% if item.is_correct %}is-correct{% elif item.is_answered %}is-incorrect{% else %}is-unanswered{% endif %}">
+                        <div>
+                            <strong>{{ item.prompt_label }}:</strong> {{ item.prompt }}
+                            <p>Your answer: {{ item.selected }} · Correct word: {{ item.correct }}</p>
+                        </div>
+                        <strong>{% if item.is_correct %}Correct{% elif item.is_answered %}Review{% else %}Unanswered{% endif %}</strong>
+                    </li>
+                {% endfor %}
+            </ol>
+            <a class="reading-button" href="{% url 'reading:vocabulary_quiz' %}">Retake vocabulary exam</a>
+        </section>
+    {% elif can_start %}
+        <form class="reading-panel reading-vocabulary-quiz-form" method="post">
+            {% csrf_token %}
+            {% for question in questions %}
+                <fieldset class="reading-vocabulary-quiz-question">
+                    <legend>{{ forloop.counter }}. {{ question.prompt_label }}</legend>
+                    <p class="reading-vocabulary-prompt">{{ question.prompt }}</p>
+                    {% if question.input_kind == "choice" %}
+                        {% for option in question.options %}
+                            <label class="reading-option">
+                                <input type="radio" name="question-{{ forloop.parentloop.counter0 }}" value="{{ option.pk }}">
+                                <span>{{ option.word }}</span>
+                            </label>
+                        {% endfor %}
+                    {% else %}
+                        <label class="sr-only" for="vocabulary-answer-{{ forloop.counter0 }}">Type the saved word</label>
+                        <input class="reading-answer-input" id="vocabulary-answer-{{ forloop.counter0 }}" type="text" name="question-{{ forloop.counter0 }}" maxlength="100" autocomplete="off" placeholder="Type the saved English word">
+                    {% endif %}
+                </fieldset>
+            {% endfor %}
+            <button class="reading-button" type="submit">Submit vocabulary exam</button>
+        </form>
+    {% else %}
+        <div class="reading-empty">
+            Save at least one word before starting the exam. Your current list has {{ saved_count }}.
+            <a href="{% url 'reading:vocabulary' %}">Open saved vocabulary</a>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}

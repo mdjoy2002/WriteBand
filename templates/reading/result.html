@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Reading Results | WriteBand{% endblock %}
+
+{% block content %}
+<main class="reading-page">
+    <header class="reading-result-heading">
+        <div>
+            <p class="eyebrow">{{ attempt.test.get_test_type_display }} Reading · {% if attempt.auto_submitted %}Automatically submitted{% else %}Test complete{% endif %}</p>
+            <h1>{{ attempt.test.title }}</h1>
+            <p>{{ attempt.submitted_at|date:"F j, Y · H:i" }} · Time taken {{ time_taken_minutes }}m {{ time_taken_seconds }}s · {{ attempt.get_scope_display }}</p>
+        </div>
+        <div class="reading-actions">
+            <a class="reading-button is-secondary" href="{% url 'reading:test_detail' slug=attempt.test.slug %}">Retake test</a>
+            <a class="reading-button" href="{% url 'reading:index' %}">Reading dashboard</a>
+        </div>
+    </header>
+
+    <section class="reading-result-summary" aria-label="Test result">
+        <article class="reading-stat"><span>Estimated band</span><strong>{% if attempt.estimated_band != None %}{{ attempt.estimated_band|floatformat:1 }}{% else %}—{% endif %}</strong><small>Practice estimate</small></article>
+        <article class="reading-stat"><span>Correct</span><strong>{{ attempt.correct_count }}</strong><small>out of {{ attempt.total_questions }}</small></article>
+        <article class="reading-stat"><span>Incorrect</span><strong>{{ attempt.incorrect_count }}</strong><small>Answered but incorrect</small></article>
+        <article class="reading-stat"><span>Unanswered</span><strong>{{ attempt.unanswered_count }}</strong><small>Left blank</small></article>
+        <article class="reading-stat"><span>Test type</span><strong>{{ attempt.test.get_test_type_display }}</strong><small>{{ attempt.total_questions }} questions</small></article>
+    </section>
+    <p class="reading-empty">IELTS raw-score-to-band conversions vary between test versions. This estimate uses the editable approximate table configured by WriteBand administrators; it is not an official IELTS result.</p>
+
+    <section class="reading-performance-grid">
+        <article class="reading-panel">
+            <div class="reading-panel-heading"><h2>Passage-wise performance</h2></div>
+            {% if passage_stats %}
+                <ul class="reading-list">
+                    {% for item in passage_stats %}
+                        <li class="reading-list-item"><span>{{ attempt.test.section_label }} {{ item.number }} · {{ item.title }}</span><span>{{ item.correct }}/{{ item.total }} correct</span></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </article>
+        <article class="reading-panel">
+            <div class="reading-panel-heading"><h2>Question-type performance</h2></div>
+            {% if question_type_stats %}
+                <ul class="reading-list">
+                    {% for item in question_type_stats %}
+                        <li class="reading-list-item"><span>{{ item.label }}</span><span>{{ item.correct }}/{{ item.total }} correct</span></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="reading-panel" id="answer-review">
+        <div class="reading-panel-heading">
+            <h2>Detailed answer review</h2>
+            <button type="button" class="reading-secondary-button" data-review-incorrect>Review incorrect answers</button>
+        </div>
+        <div class="reading-review-list">
+            {% for item in review %}
+                <article class="reading-review-item {% if item.is_correct %}is-correct{% elif item.answered %}is-incorrect{% endif %}" data-review-item {% if not item.answered or item.is_correct %}data-not-incorrect{% endif %}>
+                    <span class="reading-question-type">Q{{ item.number }} · {{ item.question_type_label }} · {{ attempt.test.section_label }} {{ item.passage.number }}</span>
+                    <h3>{{ item.question_text|linebreaksbr }}</h3>
+                    {% if item.answered %}
+                        <p class="{% if item.is_correct %}reading-review-pass{% else %}reading-review-fail{% endif %}">{% if item.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
+                        <p><strong>Your answer:</strong> {{ item.student_answer|join:", " }}</p>
+                    {% else %}
+                        <p class="reading-review-fail">Unanswered</p>
+                    {% endif %}
+                    <p><strong>Accepted answer{{ item.correct_answers_display|length|pluralize }}:</strong> {{ item.correct_answers_display|join:", " }}</p>
+                    {% if item.explanation %}<p><strong>Explanation:</strong> {{ item.explanation|linebreaksbr }}</p>{% endif %}
+                    {% if reading_ai_enabled %}
+                        <div class="reading-ai-review" data-ai-review>
+                            <div class="reading-actions">
+                                <button class="reading-secondary-button" type="button" data-ai-review-action data-url="{{ item.ai_explanation_url }}">Explain this answer with AI</button>
+                                <button class="reading-secondary-button" type="button" data-ai-review-action data-url="{{ item.ai_paraphrase_url }}">Find question paraphrases</button>
+                            </div>
+                            <div class="reading-ai-output" data-ai-review-output aria-live="polite"></div>
+                        </div>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p>No questions were included in this attempt.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% if reading_ai_enabled %}
+        <section class="reading-panel reading-ai-tutor" data-reading-tutor data-url="{{ tutor_url }}">
+            <h2>Reading AI Tutor</h2>
+            <p>Ask about your submitted passage, answers, or a Reading strategy.</p>
+            <div class="reading-ai-messages" data-tutor-messages aria-live="polite">
+                {% for turn in tutor_history %}
+                    <article class="reading-ai-turn"><p><strong>You:</strong> {{ turn.question }}</p><p><strong>Tutor:</strong> {{ turn.answer }}</p></article>
+                {% endfor %}
+            </div>
+            <form data-tutor-form>
+                {% csrf_token %}
+                <label class="sr-only" for="reading-result-tutor-question">Ask the Reading Tutor</label>
+                <textarea id="reading-result-tutor-question" maxlength="1000" rows="3" placeholder="Ask a Reading question" required data-tutor-question></textarea>
+                <button class="reading-button" type="submit">Ask tutor</button>
+            </form>
+            <div class="reading-ai-output" data-tutor-status aria-live="polite"></div>
+        </section>
+    {% elif not reading_ai_enabled %}
+        <p class="reading-empty">Reading AI is disabled or not configured on this server.</p>
+    {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const csrf = document.querySelector("[data-tutor-form] [name=csrfmiddlewaretoken]")?.value;
+    const aiButtons = [...document.querySelectorAll("[data-ai-review-action]")];
+    const renderAiValue = (container, value) => {
+        container.replaceChildren();
+        const appendEntry = (parent, key, entry) => {
+            const label = key.replaceAll("_", " ");
+            if (Array.isArray(entry)) {
+                if (!entry.length) return;
+                const heading = document.createElement("h4");
+                heading.textContent = label;
+                parent.append(heading);
+                const list = document.createElement("ul");
+                entry.forEach((item) => {
+                    const row = document.createElement("li");
+                    if (item && typeof item === "object") {
+                        Object.entries(item).forEach(([childKey, childValue]) => {
+                            const line = document.createElement("p");
+                            line.textContent = `${childKey.replaceAll("_", " ")}: ${childValue}`;
+                            row.append(line);
+                        });
+                    } else {
+                        row.textContent = item;
+                    }
+                    list.append(row);
+                });
+                parent.append(list);
+            } else if (typeof entry === "string" && entry) {
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+                strong.textContent = `${label}: `;
+                paragraph.append(strong, document.createTextNode(entry));
+                parent.append(paragraph);
+            }
+        };
+        Object.entries(value).forEach(([key, entry]) => appendEntry(container, key, entry));
+    };
+    const postAi = async (url, payload) => {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+            body: JSON.stringify(payload),
+            credentials: "same-origin"
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Reading AI request failed.");
+        return data;
+    };
+
+    aiButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+            const card = button.closest("[data-review-item]");
+            const output = card.querySelector("[data-ai-review-output]");
+            output.textContent = "Analyzing this answer…";
+            try {
+                const data = await postAi(button.dataset.url, {});
+                renderAiValue(output, data.result);
+            } catch (error) {
+                output.textContent = error.message;
+            }
+        });
+    });
+
+    const tutor = document.querySelector("[data-reading-tutor]");
+    if (tutor) {
+        const form = tutor.querySelector("[data-tutor-form]");
+        const questionInput = tutor.querySelector("[data-tutor-question]");
+        const messages = tutor.querySelector("[data-tutor-messages]");
+        const status = tutor.querySelector("[data-tutor-status]");
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const question = questionInput.value.trim();
+            if (!question) return;
+            status.textContent = "Thinking…";
+            try {
+                const data = await postAi(tutor.dataset.url, {question});
+                const article = document.createElement("article");
+                article.className = "reading-ai-turn";
+                const userMessage = document.createElement("p");
+                userMessage.textContent = `You: ${data.result.question}`;
+                const answer = document.createElement("p");
+                answer.textContent = `Tutor: ${data.result.answer}`;
+                article.append(userMessage, answer);
+                messages.append(article);
+                questionInput.value = "";
+                status.textContent = "";
+            } catch (error) {
+                status.textContent = error.message;
+            }
+        });
+    }
+
+    const button = document.querySelector("[data-review-incorrect]");
+    if (!button) return;
+    let incorrectOnly = false;
+    button.addEventListener("click", () => {
+        incorrectOnly = !incorrectOnly;
+        document.querySelectorAll("[data-review-item]").forEach((item) => {
+            item.hidden = incorrectOnly && item.hasAttribute("data-not-incorrect");
+        });
+        button.textContent = incorrectOnly ? "Show all answers" : "Review incorrect answers";
+    });
+})();
+</script>
+{% endblock %}

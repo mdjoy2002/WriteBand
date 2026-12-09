@@ -11,6 +11,7 @@ urlpatterns = [
     path("vocabulary/", views.vocabulary, name="vocabulary"),
     path("vocabulary/practice/", views.vocabulary_practice, name="vocabulary_practice"),
     path("vocabulary/test/", views.vocabulary_test, name="vocabulary_test"),
+    path("vocabulary/own-test/", views.own_vocabulary_test, name="own_vocabulary_test"),
     path("dictionary/", views.dictionary, name="dictionary"),
     path("grammar/rules/", views.grammar_guide, name="grammar_guide"),
     path("grammar/test/", views.grammar_test, name="grammar_test"),

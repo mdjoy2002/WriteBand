@@ -69,6 +69,31 @@ class DictionaryPracticeAnswerForm(forms.Form):
     )
 
 
+class OwnVocabularyAnswerForm(forms.Form):
+    question_index = forms.IntegerField(
+        min_value=0,
+        widget=forms.HiddenInput,
+    )
+    direction = forms.ChoiceField(
+        choices=DICTIONARY_PRACTICE_DIRECTIONS,
+        widget=forms.HiddenInput,
+    )
+    entry = forms.IntegerField(
+        min_value=1,
+        widget=forms.HiddenInput,
+    )
+    answer = forms.CharField(
+        label="Your answer",
+        max_length=400,
+        widget=forms.TextInput(
+            attrs={
+                "autocomplete": "off",
+                "placeholder": "Type your translation",
+            }
+        ),
+    )
+
+
 class DictionaryTestSetupForm(forms.Form):
     direction = forms.ChoiceField(
         choices=DICTIONARY_TEST_DIRECTIONS,

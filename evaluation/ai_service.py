@@ -1,13 +1,14 @@
-"""Google Gemini integration for IELTS writing feedback."""
+"""Multi-provider AI integration for IELTS writing feedback."""
 
 import json
 import math
 from decimal import Decimal, ROUND_HALF_UP
 
-from config.gemini import (
-    GeminiConfigurationError,
-    GeminiServiceError,
-    generate_gemini_text,
+from config.ai_providers import (
+    AIProviderError,
+    PROVIDERS,
+    configured_providers,
+    generate_provider_text,
 )
 
 
@@ -16,11 +17,11 @@ class EvaluationError(Exception):
 
 
 class EvaluationConfigurationError(EvaluationError):
-    """Raised when Gemini is not configured for this installation."""
+    """Raised when no AI provider is configured for this installation."""
 
 
 class EvaluationServiceError(EvaluationError):
-    """Raised when Gemini cannot return a usable evaluation."""
+    """Raised when configured AI providers cannot return a usable evaluation."""
 
 
 CRITERIA = (
@@ -45,8 +46,18 @@ why and reflect that in Task Achievement/Response.
 Write explanations and suggestions in clear Bengali. Keep the student's
 original English wording and suggested English corrections in English.
 
-Return every required field in the requested JSON schema. Give concise,
-actionable examples. Empty arrays are appropriate when no clear examples exist.
+Return exactly one JSON object with these fields:
+criteria (an object containing task_achievement_response, coherence_cohesion,
+lexical_resource, and grammatical_range_accuracy; each has numeric band and
+string feedback), grammar_mistakes (array of objects with original, correction,
+explanation), vocabulary_improvements (array with word_or_phrase, suggestion,
+reason), sentence_corrections (array with original, revision, reason),
+paragraph_improvements (array with integer paragraph_number, feedback, and
+suggested_revision), off_topic (object with boolean detected and string
+explanation), strengths (array of strings), weaknesses (array of strings), and
+improvement_suggestions (array of strings). Give concise, actionable examples.
+Empty arrays are appropriate when no clear examples exist. Return valid JSON
+without Markdown fences or additional text.
 """
 
 
@@ -152,7 +163,7 @@ def _evaluation_schema():
 def _require_text(value, field_name):
     if not isinstance(value, str) or not value.strip() or len(value) > 1600:
         raise EvaluationServiceError(
-            f"Gemini returned an invalid {field_name} in its evaluation."
+            f"An AI provider returned an invalid {field_name} in its evaluation."
         )
     return value.strip()
 
@@ -160,7 +171,7 @@ def _require_text(value, field_name):
 def _require_list(value, field_name):
     if not isinstance(value, list) or len(value) > 8:
         raise EvaluationServiceError(
-            f"Gemini returned an invalid {field_name} in its evaluation."
+            f"An AI provider returned an invalid {field_name} in its evaluation."
         )
     return value
 
@@ -171,7 +182,7 @@ def _normalize_entries(value, field_name, fields):
     for entry in entries:
         if not isinstance(entry, dict):
             raise EvaluationServiceError(
-                f"Gemini returned an invalid {field_name} in its evaluation."
+                f"An AI provider returned an invalid {field_name} in its evaluation."
             )
         normalized.append(
             {
@@ -193,12 +204,12 @@ def _normalize_paragraphs(value):
     for paragraph in paragraphs:
         if not isinstance(paragraph, dict):
             raise EvaluationServiceError(
-                "Gemini returned an invalid paragraph improvement."
+                "An AI provider returned an invalid paragraph improvement."
             )
         number = paragraph.get("paragraph_number")
         if isinstance(number, bool) or not isinstance(number, int) or number < 1:
             raise EvaluationServiceError(
-                "Gemini returned an invalid paragraph number."
+                "An AI provider returned an invalid paragraph number."
             )
         normalized.append(
             {
@@ -219,22 +230,22 @@ def _normalize_paragraphs(value):
 def _normalize_band(value, criterion_name):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise EvaluationServiceError(
-            f"Gemini returned an invalid band score for {criterion_name}."
+            f"An AI provider returned an invalid band score for {criterion_name}."
         )
     if not math.isfinite(value) or value < 0 or value > 9 or value * 2 % 1:
         raise EvaluationServiceError(
-            f"Gemini returned an invalid band score for {criterion_name}."
+            f"An AI provider returned an invalid band score for {criterion_name}."
         )
     return float(value)
 
 
 def _normalize_report(payload, prompt):
     if not isinstance(payload, dict):
-        raise EvaluationServiceError("Gemini returned an invalid evaluation report.")
+        raise EvaluationServiceError("An AI provider returned an invalid evaluation report.")
 
     raw_criteria = payload.get("criteria")
     if not isinstance(raw_criteria, dict):
-        raise EvaluationServiceError("Gemini returned an invalid criteria assessment.")
+        raise EvaluationServiceError("An AI provider returned an invalid criteria assessment.")
 
     first_criterion = (
         "Task Response"
@@ -246,7 +257,7 @@ def _normalize_report(payload, prompt):
         raw_criterion = raw_criteria.get(key)
         if not isinstance(raw_criterion, dict):
             raise EvaluationServiceError(
-                f"Gemini did not return a {name} assessment."
+                f"An AI provider did not return a {name} assessment."
             )
         label = first_criterion if key == "task_achievement_response" else name
         criteria.append(
@@ -264,7 +275,7 @@ def _normalize_report(payload, prompt):
         or not isinstance(raw_off_topic.get("detected"), bool)
     ):
         raise EvaluationServiceError(
-            "Gemini returned an invalid off-topic assessment."
+            "An AI provider returned an invalid off-topic assessment."
         )
 
     band_mean = sum(
@@ -318,30 +329,46 @@ def evaluate_writing(prompt, response_text):
             "Enter a response of 1 to 12,000 characters to evaluate."
         )
 
-    try:
-        generated_text = generate_gemini_text(
-            SYSTEM_INSTRUCTION,
-            json.dumps(
-                {
-                    "task_type": prompt.get_category_display(),
-                    "prompt": prompt.prompt_text,
-                    "supporting_information": prompt.supporting_info,
-                    "student_response": response_text,
-                },
-                ensure_ascii=False,
-            ),
-            response_schema=_evaluation_schema(),
-            max_output_tokens=8192,
+    providers = configured_providers()
+    if not providers:
+        raise EvaluationConfigurationError(
+            "No AI evaluation provider is configured. Add GEMINI_API_KEY, "
+            "OPENROUTER_API_KEY, or GROQ_API_KEY to .env and restart Django."
         )
-    except GeminiConfigurationError as exc:
-        raise EvaluationConfigurationError(str(exc)) from exc
-    except GeminiServiceError as exc:
-        raise EvaluationServiceError(str(exc)) from exc
 
-    try:
-        payload = json.loads(generated_text)
-    except json.JSONDecodeError as exc:
-        raise EvaluationServiceError(
-            "Gemini returned an unreadable evaluation. Please try again."
-        ) from exc
-    return _normalize_report(payload, prompt)
+    user_content = json.dumps(
+        {
+            "task_type": prompt.get_category_display(),
+            "prompt": prompt.prompt_text,
+            "supporting_information": prompt.supporting_info,
+            "student_response": response_text,
+        },
+        ensure_ascii=False,
+    )
+    failures = []
+    for provider in providers:
+        label = PROVIDERS[provider]["label"]
+        try:
+            generated_text = generate_provider_text(
+                provider,
+                SYSTEM_INSTRUCTION,
+                user_content,
+                response_schema=(
+                    _evaluation_schema() if provider == "gemini" else None
+                ),
+                json_mode=provider != "gemini",
+                max_output_tokens=8192,
+                timeout_seconds=45,
+            )
+            payload = json.loads(generated_text)
+            return _normalize_report(payload, prompt)
+        except AIProviderError as exc:
+            failures.append(f"{label}: {exc}")
+        except json.JSONDecodeError:
+            failures.append(f"{label} returned an unreadable evaluation.")
+        except EvaluationServiceError as exc:
+            failures.append(f"{label}: {exc}")
+
+    raise EvaluationServiceError(
+        "All configured AI providers failed. " + " ".join(failures)
+    )

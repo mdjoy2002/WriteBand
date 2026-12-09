@@ -167,7 +167,7 @@ html[data-theme="dark"] .content :is(
 <section class="auth-panel">
     <p class="eyebrow">Start your writing journey</p>
     <h1>Create your account</h1>
-    <p class="auth-intro">Sign up to make WriteBand your space for IELTS writing practice. We’ll email you a code to verify your address.</p>
+    <p class="auth-intro">Sign up to make WriteBand your space for IELTS writing practice. Your account is ready right after registration.</p>
     <form method="post" class="auth-form">
         {% csrf_token %}
 
@@ -199,6 +199,5 @@ html[data-theme="dark"] .content :is(
         <button class="button button-primary" type="submit">Create account</button>
     </form>
     <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
-    <p class="auth-switch"><a href="{% url 'accounts:request_verification_code' %}">Already signed up? Resend your verification code</a></p>
 </section>
 {% endblock %}

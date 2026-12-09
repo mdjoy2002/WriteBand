@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}IELTS Reading | WriteBand{% endblock %}
+
+{% block content %}
+<main class="reading-page">
+    <header class="reading-heading">
+        <div>
+            <p class="eyebrow">IELTS Reading practice</p>
+            <h1>Read with focus.</h1>
+            <p>Practice Academic and General Training Reading, then review every answer and track your progress.</p>
+        </div>
+        <div class="reading-actions">
+            <a class="reading-button is-secondary" href="{% url 'reading:vocabulary' %}">Saved vocabulary</a>
+            <a class="reading-button is-secondary" href="{% url 'reading:history' %}">Previous test history</a>
+        </div>
+    </header>
+
+    <section class="reading-stats" aria-label="Reading performance statistics">
+        <article class="reading-stat"><span>Completed attempts</span><strong>{{ attempt_count }}</strong><small>Practice and full tests</small></article>
+        <article class="reading-stat"><span>Average estimated band</span><strong>{% if average_band != None %}{{ average_band|floatformat:1 }}{% else %}—{% endif %}</strong><small>Based on completed attempts</small></article>
+        <article class="reading-stat"><span>Latest estimated band</span><strong>{% if latest_band != None %}{{ latest_band|floatformat:1 }}{% else %}—{% endif %}</strong><small>Approximate; conversion is configurable</small></article>
+    </section>
+
+    <nav class="reading-tabs" aria-label="Filter by Reading test type">
+        <a class="reading-tab {% if not selected_type %}is-active{% endif %}" href="{% url 'reading:index' %}">All Reading tests</a>
+        {% for value, label in test_types %}
+            <a class="reading-tab {% if selected_type == value %}is-active{% endif %}" href="?type={{ value }}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <section class="reading-panel">
+        <div class="reading-panel-heading"><h2>Available Reading tests</h2><span class="reading-badge">40 questions · 60 minutes for full tests</span></div>
+        {% if tests %}
+            <div class="reading-test-grid">
+                {% for test in tests %}
+                    <article class="reading-test-card">
+                        <div class="reading-test-meta"><span class="reading-badge">{{ test.get_test_type_display }}</span><span class="reading-badge">{% if test.test_format == "full" %}Full mock{% else %}Practice set{% endif %}</span></div>
+                        <h2>{{ test.title }}</h2>
+                        <p>{{ test.description|default:"Build reading accuracy and confidence with an IELTS-style passage set."|truncatewords:28 }}</p>
+                        <div class="reading-test-meta"><span>{{ test.passage_count }} passages / sections</span><span>{{ test.question_count }} questions</span><span>{{ test.duration_minutes }} min</span></div>
+                        <div class="reading-card-actions">
+                            <a class="reading-button" href="{% url 'reading:test_detail' slug=test.slug %}">Choose practice</a>
+                            {% if test.test_format == "full" %}
+                                <form method="post" action="{% url 'reading:start_attempt' slug=test.slug %}">
+                                    {% csrf_token %}<input type="hidden" name="scope" value="full">
+                                    <button class="reading-button is-secondary" type="submit">Start full mock</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="reading-empty">No published Reading tests are available yet. An administrator can create passages and questions in Django Admin, then publish the test when it is ready.</div>
+        {% endif %}
+    </section>
+
+    {% if active_attempts %}
+        <section class="reading-panel">
+            <div class="reading-panel-heading"><h2>Continue an unfinished test</h2></div>
+            <ul class="reading-list">
+                {% for attempt in active_attempts %}
+                    <li class="reading-list-item"><a href="{% url 'reading:attempt' pk=attempt.pk %}">{{ attempt.test.title }} · {{ attempt.get_scope_display }}</a><span>Started {{ attempt.started_at|date:"M j, Y · H:i" }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="reading-performance-grid">
+        <article class="reading-panel">
+            <div class="reading-panel-heading"><h2>Practice by question type</h2></div>
+            <p>Open any published test and choose from the question types it contains: multiple choice, matching, completion and more.</p>
+        </article>
+        <article class="reading-panel">
+            <div class="reading-panel-heading"><h2>Practice by passage</h2></div>
+            <p>Choose an individual passage or section from a published test to focus your practice.</p>
+        </article>
+        <article class="reading-panel">
+            <div class="reading-panel-heading"><h2>Question types to revisit</h2></div>
+            {% if question_type_stats %}
+                <ul class="reading-list">
+                    {% for item in question_type_stats %}
+                        <li class="reading-list-item"><span>{{ item.question_type_label }}</span><span>{{ item.incorrect }} incorrect / {{ item.answered }}</span></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Complete a test to see your question-type performance here.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="reading-panel reading-ai-analysis">
+        <div class="reading-panel-heading">
+            <div><h2>AI Reading weakness analysis</h2><p>Get suggestions grounded in your completed Reading attempts.</p></div>
+            {% if reading_ai_enabled %}<button class="reading-button" type="button" data-reading-weakness data-url="{{ weakness_url }}">Analyze my progress</button>{% endif %}
+        </div>
+        {% if reading_ai_enabled %}
+            <div class="reading-ai-output" data-weakness-output aria-live="polite"></div>
+            <form hidden data-reading-ai-token>{% csrf_token %}</form>
+        {% else %}
+            <p class="reading-empty">Reading AI is disabled or not configured on this server.</p>
+        {% endif %}
+    </section>
+
+    {% if full_band_history %}
+        <section class="reading-panel">
+            <div class="reading-panel-heading"><h2>Full-test band progress</h2><span class="reading-badge">Recent full 40-question tests</span></div>
+            <ul class="reading-list">
+                {% for attempt in full_band_history %}
+                    <li class="reading-list-item"><span>{{ attempt.test.get_test_type_display }} · {{ attempt.test.title }}</span><span>Band {{ attempt.estimated_band|floatformat:1 }} · {{ attempt.submitted_at|date:"M j, Y" }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="reading-panel">
+        <div class="reading-panel-heading"><h2>Recent test history</h2><a class="reading-secondary-button" href="{% url 'reading:history' %}">View all</a></div>
+        {% if recent_attempts %}
+            <ul class="reading-list">
+                {% for attempt in recent_attempts %}
+                    <li class="reading-list-item"><a href="{% url 'reading:result' pk=attempt.pk %}">{{ attempt.test.title }} · {{ attempt.correct_count }}/{{ attempt.total_questions }} correct</a><span>{% if attempt.estimated_band != None %}Band {{ attempt.estimated_band }} · {% endif %}{{ attempt.submitted_at|date:"M j, Y" }}</span></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No Reading attempts yet. Start a test when a published test is available.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const button = document.querySelector("[data-reading-weakness]");
+    if (!button) return;
+    const output = document.querySelector("[data-weakness-output]");
+    const csrf = document.querySelector("[data-reading-ai-token] [name=csrfmiddlewaretoken]").value;
+
+    const appendText = (parent, tag, text) => {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        parent.append(element);
+    };
+    const renderList = (parent, heading, entries) => {
+        appendText(parent, "h3", heading);
+        const list = document.createElement("ul");
+        entries.forEach((entry) => appendText(list, "li", entry));
+        parent.append(list);
+    };
+
+    button.addEventListener("click", async () => {
+        output.textContent = "Analyzing your completed Reading attempts…";
+        button.disabled = true;
+        try {
+            const response = await fetch(button.dataset.url, {
+                method: "POST",
+                headers: {"X-CSRFToken": csrf, "Content-Type": "application/json"},
+                body: "{}",
+                credentials: "same-origin"
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Analysis failed.");
+            output.replaceChildren();
+            const stats = data.performance;
+            appendText(output, "p", `${stats.completed_attempts} completed attempts · ${stats.correct_answers}/${stats.questions_seen} correct · ${stats.overall_accuracy_percent}% accuracy`);
+            appendText(output, "p", `Average time used: ${stats.average_time_used_percent}% of each attempt's timer.`);
+            renderList(output, "Question-type performance", stats.question_type_performance.map((item) => `${item.question_type}: ${item.correct}/${item.total} (${item.accuracy_percent}%)`));
+            const analysis = data.analysis;
+            appendText(output, "h3", "AI summary");
+            appendText(output, "p", analysis.summary);
+            renderList(output, "Strengths", analysis.strengths);
+            renderList(output, "Areas to improve", analysis.weaknesses);
+            renderList(output, "Practice recommendations", analysis.recommendations);
+        } catch (error) {
+            output.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+})();
+</script>
+{% endblock %}

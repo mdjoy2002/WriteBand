@@ -43,8 +43,8 @@ def answer_student(question, context, history):
     providers = configured_providers()
     if not providers:
         raise TutorError(
-            "No chatbot API is configured. Add GROQ_API_KEY or "
-            "OPENROUTER_API_KEY to .env and restart Django."
+            "No chatbot API is configured. Add GEMINI_API_KEY, "
+            "OPENROUTER_API_KEY, or GROQ_API_KEY to .env and restart Django."
         )
     request_content = json.dumps(
         {

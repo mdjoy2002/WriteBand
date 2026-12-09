@@ -1,8 +1,8 @@
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, render
 
+from config.ai_providers import configured_providers
 from learning.models import ActivityType
 from learning.services import record_study_activity
 from practice.models import WritingPrompt, WritingResponse
@@ -72,6 +72,6 @@ def index(request):
             "report": report,
             "report_prompt": report_prompt,
             "error": error,
-            "is_configured": bool(settings.GEMINI_API_KEY),
+            "is_configured": bool(configured_providers()),
         },
     )

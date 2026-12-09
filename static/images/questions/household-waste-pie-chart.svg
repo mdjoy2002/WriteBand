@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" role="img" aria-labelledby="title description">
+  <title id="title">Household waste in 2010 and 2020</title>
+  <desc id="description">Two pie charts show the percentage shares of food, paper, plastic, glass, and other household waste.</desc>
+  <rect width="900" height="510" rx="18" fill="#fff"/>
+  <text x="54" y="46" fill="#211d52" font-family="Arial,sans-serif" font-size="24" font-weight="700">Household waste by material</text>
+  <text x="54" y="73" fill="#6d6a82" font-family="Arial,sans-serif" font-size="15">Share of total household waste (%)</text>
+  <text x="250" y="118" fill="#34305d" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">2010</text>
+  <text x="650" y="118" fill="#34305d" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">2020</text>
+  <g stroke="#fff" stroke-width="2">
+    <path d="M250 235 L250 143 A92 92 0 0 1 324.43 289.08 Z" fill="#5046e5"/>
+    <path d="M250 235 L324.43 289.08 A92 92 0 0 1 195.92 309.43 Z" fill="#ff883b"/>
+    <path d="M250 235 L195.92 309.43 A92 92 0 0 1 158 235 Z" fill="#309582"/>
+    <path d="M250 235 L158 235 A92 92 0 0 1 195.92 160.57 Z" fill="#f0bd4f"/>
+    <path d="M250 235 L195.92 160.57 A92 92 0 0 1 250 143 Z" fill="#8886a1"/>
+    <path d="M650 235 L650 143 A92 92 0 0 1 742 235 Z" fill="#5046e5"/>
+    <path d="M650 235 L742 235 A92 92 0 0 1 678.43 322.5 Z" fill="#ff883b"/>
+    <path d="M650 235 L678.43 322.5 A92 92 0 0 1 562.5 263.43 Z" fill="#309582"/>
+    <path d="M650 235 L562.5 263.43 A92 92 0 0 1 587.02 167.93 Z" fill="#f0bd4f"/>
+    <path d="M650 235 L587.02 167.93 A92 92 0 0 1 650 143 Z" fill="#8886a1"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="14" fill="#4a4662">
+    <circle cx="150" cy="375" r="7" fill="#5046e5"/><text x="166" y="380">Food 35% → 25%</text>
+    <circle cx="390" cy="375" r="7" fill="#ff883b"/><text x="406" y="380">Paper 25% → 20%</text>
+    <circle cx="650" cy="375" r="7" fill="#309582"/><text x="666" y="380">Plastic 15% → 25%</text>
+    <circle cx="275" cy="420" r="7" fill="#f0bd4f"/><text x="291" y="425">Glass 15% → 18%</text>
+    <circle cx="520" cy="420" r="7" fill="#8886a1"/><text x="536" y="425">Other 10% → 12%</text>
+  </g>
+</svg>

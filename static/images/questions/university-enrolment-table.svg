@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="title description">
+  <title id="title">International student enrolment</title>
+  <desc id="description">Table comparing international student numbers at East, Central, and West universities in 2012, 2017, and 2022.</desc>
+  <rect width="900" height="430" rx="18" fill="#fff"/>
+  <text x="54" y="48" fill="#211d52" font-family="Arial,sans-serif" font-size="24" font-weight="700">International students at three universities</text>
+  <text x="54" y="76" fill="#6d6a82" font-family="Arial,sans-serif" font-size="15">Number of enrolled international students</text>
+  <rect x="100" y="115" width="700" height="58" rx="8" fill="#5046e5"/>
+  <g fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">
+    <text x="145" y="151">University</text><text x="460" y="151" text-anchor="middle">2012</text>
+    <text x="610" y="151" text-anchor="middle">2017</text><text x="750" y="151" text-anchor="middle">2022</text>
+  </g>
+  <g>
+    <rect x="100" y="181" width="700" height="55" rx="5" fill="#f4f2ff"/>
+    <rect x="100" y="247" width="700" height="55" rx="5" fill="#fff8f1"/>
+    <rect x="100" y="313" width="700" height="55" rx="5" fill="#f4f2ff"/>
+  </g>
+  <g fill="#34305d" font-family="Arial,sans-serif" font-size="17">
+    <text x="145" y="216">East</text><text x="460" y="216" text-anchor="middle">1,200</text><text x="610" y="216" text-anchor="middle">1,650</text><text x="750" y="216" text-anchor="middle">2,100</text>
+    <text x="145" y="282">Central</text><text x="460" y="282" text-anchor="middle">1,800</text><text x="610" y="282" text-anchor="middle">1,900</text><text x="750" y="282" text-anchor="middle">2,050</text>
+    <text x="145" y="348">West</text><text x="460" y="348" text-anchor="middle">900</text><text x="610" y="348" text-anchor="middle">1,300</text><text x="750" y="348" text-anchor="middle">1,750</text>
+  </g>
+</svg>

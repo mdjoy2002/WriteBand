@@ -1,6 +1,12 @@
 # WriteBand
 
-WriteBand is a Django IELTS writing practice app. Its public homepage previews the available features; using the practice library, model answers, AI evaluation, AI tutor, dashboard, and study tools requires an account and login. It includes email-verified account registration, login with either username or email, logout, OTP-based password reset, profile editing, and password change. Signup and password-reset codes expire after 10 minutes; password-reset verification also activates a pending signup. Users can request replacement codes when needed. The practice library has 14 starter prompts across Academic Task 1, General Training Task 1, and Writing Task 2, with a timer, word counter, browser draft autosave, account-based response saving, and optional question-image uploads. Signed-in users can request Gemini-generated IELTS writing feedback and discuss their current prompt, response, report, or model answer with the AI tutor.
+WriteBand is a Django IELTS preparation app with IELTS Writing practice and an admin-managed IELTS Reading module. Its public homepage previews the available features; using practice, model answers, AI evaluation, the AI tutor, dashboard, and study tools requires an account and login. Registration activates the account immediately without email verification. The app includes login with either username or email, a branded email after each successful login, logout, OTP-based password reset, profile editing, and password change. Password-reset codes expire after 10 minutes; resetting a password also activates a legacy pending signup. The Writing practice library has 14 starter prompts across Academic Task 1, General Training Task 1, and Writing Task 2, with a timer, word counter, browser draft autosave, account-based response saving, and optional question-image uploads. Signed-in students can request AI IELTS writing feedback and discuss their current prompt, response, report, or model answer with the AI tutor.
+
+## IELTS Reading module
+
+The login-protected Reading dashboard is at `/reading/`. Two original Academic and General Training starter practice sets are included; each has three passages/sections and one question for each of the 14 supported formats. Twelve additional short practice sets cover familiar topics such as **The Thirsty Crow**, **Liar Shipyard**, classic fables, a lighthouse and bees. Each familiar-topic passage now has 10 questions for longer passage practice. Their passages are original retellings or explanations, not copied IELTS passages. Staff can create or edit practice and full tests in Django Admin, add passages/sections and numbered questions, add answer options and accepted answers, preview a test, and publish it when complete. A full test must have three passages/sections, 40 consecutively numbered questions, and a 60-minute duration; starter sets are practice material, not full mocks.
+
+Fourteen question formats are supported, including multiple choice, True/False/Not Given, Yes/No/Not Given, matching, completion, diagram labels, and short answers. Student attempts autosave, can be resumed, and are private to their owner. Answers and explanations are only shown after submission. Full-test score conversions for Academic and General Training are stored as editable approximate band ranges under **Reading band conversions** in Django Admin; partial practice sessions show raw counts rather than misleading full-test bands. Results include passage/type breakdowns, answer review, history, and Reading dashboard statistics. Apply database changes using `python manage.py migrate`.
 
 ## Run locally
 
@@ -18,7 +24,7 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
    Copy-Item .env.example .env
    ```
 
-   Replace `DJANGO_SECRET_KEY` in `.env` with a private random value before deployment. During local development, Django prints verification and password-reset emails in the runserver console. Gmail SMTP can be configured for local or unrestricted hosts:
+   Replace `DJANGO_SECRET_KEY` in `.env` with a private random value before deployment. During local development, Django prints password-reset and course-enrollment confirmation emails in the runserver console unless SMTP or an email API is configured. Gmail SMTP can be configured for local or unrestricted hosts:
 
    ```dotenv
    DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
@@ -46,9 +52,59 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
 
    ```dotenv
    DJANGO_DEBUG=False
-   DJANGO_ALLOWED_HOSTS=writeband.pythonanywhere.com
-   DJANGO_CSRF_TRUSTED_ORIGINS=https://writeband.pythonanywhere.com
+   DJANGO_ALLOWED_HOSTS=yourusername.pythonanywhere.com
+   DJANGO_CSRF_TRUSTED_ORIGINS=https://yourusername.pythonanywhere.com
    ```
+
+   Also configure a long random `DJANGO_SECRET_KEY`, the Brevo email settings shown above, a verified sender, and at least one working AI provider key. Set `OPENROUTER_HTTP_REFERER` to the same deployed HTTPS URL if using OpenRouter. Production settings enable HTTPS redirects, secure session/CSRF cookies, and HSTS; PythonAnywhere's forwarded-protocol header is configured so Django can detect HTTPS behind its proxy. Do not use `*` for `DJANGO_ALLOWED_HOSTS`.
+
+   **PythonAnywhere web app setup:**
+
+   1. Create a manual Django web app with a Python version supported by Django 5.2, then clone this repository into your home directory.
+   2. Create a virtual environment using the same Python version selected in the Web tab, activate it, and install `requirements.txt`.
+   3. Create the project `.env` from `.env.example` and replace every deployment placeholder. Do not commit or share the `.env` file.
+   4. In the Web tab's WSGI configuration file, point PythonAnywhere to the repository and `config.settings`:
+
+      ```python
+      import os
+      import sys
+
+      project_home = "/home/yourusername/WriteBand"
+      if project_home not in sys.path:
+          sys.path.insert(0, project_home)
+
+      os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+      from django.core.wsgi import get_wsgi_application
+
+      application = get_wsgi_application()
+      ```
+
+   5. In a Bash console, activate that virtual environment and run:
+
+      ```bash
+      cd /home/yourusername/WriteBand
+      python manage.py check --deploy
+      python manage.py migrate
+      python manage.py collectstatic --noinput
+      python manage.py import_bengali_dictionary
+      python manage.py import_shobdo_dictionary
+      ```
+
+      Keep the SQLite database and uploaded files in the persistent project directory; do not put them in a temporary directory.
+
+      `check --deploy` can report optional HSTS warnings W005/W021 on a shared `*.pythonanywhere.com` hostname. Keep HSTS subdomain inheritance and preload disabled there; enable them only for a custom domain when you control every affected subdomain and serve it exclusively over HTTPS.
+
+   6. In the Web tab, set the virtualenv path and add static mappings: URL `/static/` to `/home/yourusername/WriteBand/staticfiles`, and URL `/media/` to `/home/yourusername/WriteBand/media`. Reload the web app after every code, environment, WSGI, or static-file change. Test a CSS file, a logo, an uploaded image, login, password reset, and one real email.
+   7. PythonAnywhere Free restricts outbound network access. The selected AI and email API hosts must be reachable from the account: Gemini uses `generativelanguage.googleapis.com`, Groq uses `api.groq.com`, OpenRouter uses `openrouter.ai`, and Brevo uses `api.brevo.com`. If a provider is not reachable, use a plan with outbound access or ask PythonAnywhere to allow that host. AI calls and real email delivery cannot be verified until valid provider credentials and an accessible recipient inbox are configured.
+
+   To confirm which AI providers have keys configured without exposing the keys, run:
+
+   ```bash
+   python manage.py shell -c "from config.ai_providers import configured_providers; print('configured AI providers:', ', '.join(configured_providers()) or 'none')"
+   ```
+
+   The project uses Django's staticfiles app: `STATIC_ROOT` is `staticfiles/`, so always run `collectstatic` and map that collected directory in the Web tab. Uploaded profile and question images use `MEDIA_ROOT` and need the separate `/media/` mapping.
 
    Reload the PythonAnywhere web app after changing its environment. Keep the trusted origin scheme (`https://`) and hostname identical to the URL students use.
 
@@ -92,7 +148,7 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
    GEMINI_MODEL=gemini-3.6-flash
    ```
 
-   Keep the key private and restart Django after changing `.env`. Evaluation sends the selected IELTS prompt and submitted response to Google Gemini. The four criterion bands, examples, and overall band are AI estimates for practice only and are not official IELTS results. Successful evaluation reports and scores are saved for the student dashboard; this evaluation history does not save the full response, though the report may contain short quoted examples.
+   Keep the key private and restart Django after changing `.env`. Writing evaluation and the AI tutor both try configured providers in order: Gemini, OpenRouter, then Groq. If a provider fails or returns an unusable answer, the next configured provider is tried. Configure OpenRouter and/or Groq in the following step for fallback. Prompts and responses may be sent to each provider attempted. The four criterion bands, examples, and overall band are AI estimates for practice only and are not official IELTS results. Successful evaluation reports and scores are saved for the student dashboard; this evaluation history does not save the full response, though the report may contain short quoted examples.
 
 4. Configure chatbot providers by creating keys for [Groq](https://console.groq.com/keys) and/or [OpenRouter](https://openrouter.ai/settings/keys), then add them to `.env`:
 
@@ -100,10 +156,20 @@ WriteBand is a Django IELTS writing practice app. Its public homepage previews t
    GROQ_API_KEY=your-groq-api-key
    GROQ_MODEL=openai/gpt-oss-20b
    OPENROUTER_API_KEY=your-openrouter-api-key
-   OPENROUTER_MODEL=openai/gpt-oss-20b
+   OPENROUTER_MODEL=openai/gpt-4o
+   OPENROUTER_HTTP_REFERER=http://127.0.0.1:8000
+   OPENROUTER_APP_NAME=WriteBand
    ```
 
-   The chatbot automatically tries configured providers in order (OpenRouter, then Groq). If one fails, it tries the next; no provider selection is needed in the chat. Chat data may be sent to each provider attempted. Provider plans, quotas, and prices can change, so check their current terms; usage may not be free. Keep all keys in `.env`, never in source control or chat messages.
+   No provider selection is needed in the chat. Provider plans, quotas, and prices can change, so check their current terms; usage may not be free. Keep all keys in `.env`, never in source control or chat messages.
+
+## Reading AI tools
+
+The Reading module can use the same configured Gemini → OpenRouter → Groq fallback. Set `READING_AI_ENABLED=True` and configure at least one provider key/model above; otherwise the Reading AI controls are hidden and AI endpoints return a clear unavailable error. The available tools are passage explanation (including Bengali support), contextual vocabulary lookup and a personal saved-word exam, a passage-aware Reading tutor, post-submission answer explanations, question-to-passage paraphrase analysis, and measured weakness analysis from completed attempts. The exam at `/reading/vocabulary/quiz/` tests every saved Reading word once, checks answers, and shows a score and review; with fewer than four saved words it uses typed answers instead of multiple choice.
+
+AI help is blocked during an active full mock test. Answer explanations and paraphrase analysis become available after submission. Staff can also generate question drafts from a passage in Django Admin; every draft must be reviewed, and saving drafts unpublishes the test so staff must verify it before publishing again. AI-generated content is a study aid, not an official IELTS answer or score.
+
+Reading AI sends the relevant passage/question context to the configured provider. It does not send account passwords or API keys. Validated responses are cached per student using a request hash. Request payloads are not stored as separate prompt logs, but cached AI responses and saved vocabulary are stored in the application database; tutor questions are included with their cached answers to show conversation history. Configure `READING_AI_ENABLED=False` to disable these tools.
 
 5. Initialize the database and start Django:
 

@@ -105,6 +105,7 @@ def generate_gemini_text(
     user_content,
     *,
     response_schema=None,
+    json_mode=False,
     max_output_tokens=2048,
     timeout_seconds=45,
 ):
@@ -123,13 +124,10 @@ def generate_gemini_text(
         )
 
     generation_config = {"maxOutputTokens": max_output_tokens}
+    if json_mode or response_schema is not None:
+        generation_config["responseMimeType"] = "application/json"
     if response_schema is not None:
-        generation_config.update(
-            {
-                "responseMimeType": "application/json",
-                "responseSchema": response_schema,
-            }
-        )
+        generation_config["responseSchema"] = response_schema
     request_data = {
         "systemInstruction": {"parts": [{"text": system_instruction}]},
         "contents": [{"role": "user", "parts": [{"text": user_content}]}],

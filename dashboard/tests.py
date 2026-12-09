@@ -66,6 +66,12 @@ class StudentDashboardTests(TestCase):
         response = self.client.get(reverse("dashboard:index"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            'data-personal-greeting data-name="dashboard-writer"',
+        )
+        self.assertContains(response, "Tip for dashboard-writer:")
+        self.assertContains(response, "Review your recent trend and weakest criterion")
         self.assertContains(response, "Your progress starts with a first evaluation")
         self.assertContains(response, "Only successful AI evaluations")
         self.assertNotContains(response, "Band score progression")

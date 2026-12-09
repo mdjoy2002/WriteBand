@@ -1,4 +1,4 @@
-"""OpenAI-compatible chat-completion clients for configured AI providers."""
+"""Shared text-generation client for configured AI providers."""
 
 import json
 from urllib.error import HTTPError, URLError
@@ -6,9 +6,16 @@ from urllib.request import Request, urlopen
 
 from django.conf import settings
 
+from .gemini import GeminiError, generate_gemini_text
 
-PROVIDER_ORDER = ("openrouter", "groq")
+
+PROVIDER_ORDER = ("gemini", "openrouter", "groq")
 PROVIDERS = {
+    "gemini": {
+        "label": "Gemini",
+        "api_key_setting": "GEMINI_API_KEY",
+        "model_setting": "GEMINI_MODEL",
+    },
     "groq": {
         "label": "Groq",
         "api_key_setting": "GROQ_API_KEY",
@@ -81,6 +88,8 @@ def generate_provider_text(
     *,
     max_output_tokens=1200,
     timeout_seconds=90,
+    response_schema=None,
+    json_mode=False,
 ):
     provider_config = PROVIDERS.get(provider)
     if provider_config is None:
@@ -94,6 +103,19 @@ def generate_provider_text(
     if not model:
         raise AIProviderError(f"{label} is not configured with a model in .env.")
 
+    if provider == "gemini":
+        try:
+            return generate_gemini_text(
+                system_instruction,
+                user_content,
+                response_schema=response_schema,
+                json_mode=json_mode,
+                max_output_tokens=max_output_tokens,
+                timeout_seconds=timeout_seconds,
+            )
+        except GeminiError as exc:
+            raise AIProviderError(str(exc)) from exc
+
     request_data = {
         "model": model,
         "messages": [
@@ -102,13 +124,25 @@ def generate_provider_text(
         ],
         provider_config["token_limit_field"]: max_output_tokens,
     }
+    if json_mode:
+        request_data["response_format"] = {"type": "json_object"}
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    if provider == "openrouter":
+        headers.update(
+            {
+                "HTTP-Referer": settings.OPENROUTER_HTTP_REFERER,
+                "X-Title": settings.OPENROUTER_APP_NAME,
+            }
+        )
+
     request = Request(
         provider_config["url"],
         data=json.dumps(request_data).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
         method="POST",
     )
     try:

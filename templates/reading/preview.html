@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Preview {{ test.title }} | Reading Admin{% endblock %}
+
+{% block content %}
+<main class="reading-page">
+    <header class="reading-heading">
+        <div>
+            <p class="eyebrow">Administrator preview · not a student attempt</p>
+            <h1>{{ test.title }}</h1>
+            <p>{{ test.get_test_type_display }} · {{ test.get_test_format_display }} · {{ questions|length }} questions</p>
+        </div>
+        <a class="reading-button is-secondary" href="{% url 'admin:reading_readingtest_change' test.pk %}">Back to Django Admin</a>
+    </header>
+    {% for passage in passages %}
+        <section class="reading-panel">
+            <h2>{{ test.section_label }} {{ passage.number }} · {{ passage.title }}</h2>
+            <p class="reading-passage-body">{{ passage.body }}</p>
+            <div class="reading-preview-grid">
+                {% for question in questions %}
+                    {% if question.passage_id == passage.id %}
+                        <article class="reading-preview-item">
+                            <h3>Q{{ question.number }} · {{ question.question_type_label }}</h3>
+                            <p>{{ question.question_text }}</p>
+                            {% if question.options %}
+                                <ul>{% for option in question.options %}<li>{{ option.value }}. {{ option.text }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </article>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+</main>
+{% endblock %}

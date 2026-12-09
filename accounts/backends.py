@@ -11,13 +11,16 @@ logger = logging.getLogger(__name__)
 
 
 class EmailDeliveryError(Exception):
-    pass
+    """Raised when an email cannot be delivered through the configured backend."""
 
 
 class BrevoEmailBackend(BaseEmailBackend):
     api_url = "https://api.brevo.com/v3/smtp/email"
 
     def send_messages(self, email_messages):
+        if not email_messages:
+            return 0
+
         sent_count = 0
         for message in email_messages:
             try:
@@ -37,12 +40,14 @@ class BrevoEmailBackend(BaseEmailBackend):
         return sent_count
 
     def _send_message(self, message):
-        if not settings.BREVO_API_KEY:
+        api_key = getattr(settings, "BREVO_API_KEY", "").strip()
+        if not api_key:
             raise EmailDeliveryError("BREVO_API_KEY is not configured.")
         if message.attachments:
             raise EmailDeliveryError("The Brevo backend does not support attachments.")
 
-        sender_name, sender_email = parseaddr(message.from_email or settings.DEFAULT_FROM_EMAIL)
+        default_from = getattr(settings, "DEFAULT_FROM_EMAIL", "")
+        sender_name, sender_email = parseaddr(message.from_email or default_from)
         if not sender_email:
             raise EmailDeliveryError("A valid sender email address is required.")
         if not message.to:
@@ -66,6 +71,7 @@ class BrevoEmailBackend(BaseEmailBackend):
             payload["htmlContent"] = message.body
         else:
             payload["textContent"] = message.body
+
         for content, mimetype in getattr(message, "alternatives", ()):
             if mimetype == "text/html":
                 payload["htmlContent"] = content
@@ -76,14 +82,23 @@ class BrevoEmailBackend(BaseEmailBackend):
             self.api_url,
             data=json.dumps(payload).encode("utf-8"),
             headers={
-                "api-key": settings.BREVO_API_KEY,
+                "api-key": api_key,
                 "accept": "application/json",
                 "content-type": "application/json",
             },
             method="POST",
         )
+
+        timeout = getattr(settings, "EMAIL_TIMEOUT", 15)
         try:
-            response = urlopen(request, timeout=settings.EMAIL_TIMEOUT)
+            with urlopen(request, timeout=timeout) as response:
+                status = getattr(response, "status", None) or response.getcode()
+                if not 200 <= status < 300:
+                    raise EmailDeliveryError(
+                        f"Brevo returned an unexpected HTTP status ({status})."
+                    )
+        except EmailDeliveryError:
+            raise
         except HTTPError as exc:
             logger.error("Brevo rejected an email request (HTTP %s)", exc.code)
             raise EmailDeliveryError(
@@ -93,9 +108,3 @@ class BrevoEmailBackend(BaseEmailBackend):
             raise EmailDeliveryError(
                 f"Brevo connection failed ({type(exc).__name__})."
             ) from exc
-
-        with response:
-            if not 200 <= response.status < 300:
-                raise EmailDeliveryError(
-                    f"Brevo returned an unexpected HTTP status ({response.status})."
-                )

@@ -118,25 +118,6 @@ class ProfileForm(forms.ModelForm):
         return profile
 
 
-class EmailVerificationForm(forms.Form):
-    code = forms.CharField(
-        label="6-digit verification code",
-        min_length=6,
-        max_length=6,
-        strip=True,
-        validators=[
-            RegexValidator(
-                regex=r"\A\d{6}\Z",
-                message="Enter the 6-digit code from your email.",
-            )
-        ],
-    )
-
-
-class ResendVerificationForm(forms.Form):
-    email = forms.EmailField()
-
-
 class PasswordResetRequestForm(forms.Form):
     email = forms.EmailField()
 

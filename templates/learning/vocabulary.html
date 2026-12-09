@@ -407,10 +407,13 @@ html[data-theme="dark"] .content .learning-delete-button {
 <section class="learning-page">
     <header class="learning-heading">
         <div><p class="eyebrow">YOUR WORD BANK</p><h1>Vocabulary builder</h1><p>Save useful words from model answers or add your own notes.</p></div>
-        <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Practice vocabulary</a>
-        <a class="dashboard-button" href="{% url 'learning:vocabulary_test' %}">Take a test</a>
-        <a class="dashboard-button" href="{% url 'practice:index' %}">Study model answers</a>
-        <a class="dashboard-button" href="{% url 'learning:dictionary' %}">Browse dictionary</a>
+        <div class="dashboard-heading-actions">
+            <a class="dashboard-button" href="{% url 'learning:own_vocabulary_test' %}">Own Vocabulary Test</a>
+            <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Dictionary practice</a>
+            <a class="dashboard-button" href="{% url 'learning:vocabulary_test' %}">Dictionary test</a>
+            <a class="dashboard-button" href="{% url 'practice:index' %}">Study model answers</a>
+            <a class="dashboard-button" href="{% url 'learning:dictionary' %}">Browse dictionary</a>
+        </div>
     </header>
 
     <section class="learning-panel">

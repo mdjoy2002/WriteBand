@@ -1,8 +1,13 @@
-{% if prompt.question_image %}
+{% load static %}
+{% if prompt.question_image or prompt.default_question_visual %}
     <figure class="question-image">
         <img
+            {% if prompt.question_image %}
             src="{{ prompt.question_image.url }}"
-            alt="{{ prompt.image_alt_text|default:prompt.title }}"
+            {% else %}
+            src="{% static prompt.default_question_visual %}"
+            {% endif %}
+            alt="{{ prompt.question_visual_alt_text }}"
         >
     </figure>
 {% endif %}

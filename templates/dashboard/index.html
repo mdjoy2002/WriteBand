@@ -860,11 +860,14 @@ html[data-theme="dark"] .content .learning-progress-track {
 <section class="dashboard-page">
     <header class="dashboard-heading">
         <div>
-            <p class="eyebrow">YOUR LEARNING OVERVIEW</p>
+            <p class="eyebrow">
+                <span data-personal-greeting data-name="{{ display_name }}" aria-live="polite">Hello, {{ display_name }}</span>
+            </p>
             <h1>Student dashboard</h1>
             <p>Track your AI-evaluated writing practice and choose what to work on next.</p>
         </div>
         <div class="dashboard-heading-actions">
+            <a class="dashboard-button" href="{% url 'reading:index' %}">Reading practice</a>
             <a class="dashboard-button" href="{% url 'learning:index' %}">Study tools</a>
             <a class="dashboard-button" href="{% url 'practice:index' %}">Start practice</a>
         </div>
@@ -906,6 +909,42 @@ html[data-theme="dark"] .content .learning-progress-track {
             <strong>{{ vocabulary_count }}</strong>
             <small><a href="{% url 'learning:vocabulary' %}">Open vocabulary builder</a></small>
         </article>
+    </section>
+
+    <section class="dashboard-panel" aria-labelledby="reading-dashboard-heading">
+        <div class="dashboard-panel-heading">
+            <div>
+                <p class="eyebrow">IELTS READING</p>
+                <h2 id="reading-dashboard-heading">Reading practice and progress</h2>
+            </div>
+            <a class="dashboard-text-link" href="{% url 'reading:index' %}">Open Reading dashboard <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="dashboard-muted">
+            {{ reading_summary.count }} completed attempt{{ reading_summary.count|pluralize }}
+            · Average estimated band {{ reading_summary.average|floatformat:1|default:"—" }}
+            · Highest {{ reading_summary.highest|floatformat:1|default:"—" }}
+        </p>
+        {% if reading_active_attempts %}
+            <div class="dashboard-recent-list">
+                {% for attempt in reading_active_attempts %}
+                    <a class="dashboard-recent-item" href="{% url 'reading:attempt' pk=attempt.pk %}">
+                        <span><strong>Continue Reading</strong><small>{{ attempt.test.title }} · {{ attempt.get_scope_display }}</small></span>
+                        <span class="dashboard-recent-score">Resume →</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% elif reading_recent_attempts %}
+            <div class="dashboard-recent-list">
+                {% for attempt in reading_recent_attempts|slice:":3" %}
+                    <a class="dashboard-recent-item" href="{% url 'reading:result' pk=attempt.pk %}">
+                        <span><strong>{{ attempt.test.title }}</strong><small>{{ attempt.submitted_at|date:"M j, Y" }} · {{ attempt.correct_count }}/{{ attempt.total_questions }} correct</small></span>
+                        <span class="dashboard-recent-score">{% if attempt.estimated_band != None %}{{ attempt.estimated_band|floatformat:1 }}{% else %}—{% endif %}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="dashboard-muted">Your Reading results will appear here after you complete a practice session.</p>
+        {% endif %}
     </section>
 
     <div class="dashboard-learning-grid">

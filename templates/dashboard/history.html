@@ -335,12 +335,13 @@ html[data-theme="dark"] .history-empty {
     <header class="history-hero">
         <p class="eyebrow">Your learning record</p>
         <h1>My History</h1>
-        <p>Review saved IELTS task responses, full test attempts, AI evaluations, and your current-session tutor conversation.</p>
+        <p>Review saved IELTS responses, Reading and Writing tests, AI evaluations, and your current-session tutor conversation.</p>
     </header>
 
     <nav class="history-jump-links" aria-label="History sections">
         <a href="#task-practice-history">Task practice</a>
         <a href="#full-exam-history">Full IELTS exams</a>
+        <a href="#reading-history">Reading tests</a>
         <a href="#evaluation-history">AI evaluations</a>
         <a href="#chat-history">Tutor conversation</a>
     </nav>
@@ -418,6 +419,38 @@ html[data-theme="dark"] .history-empty {
                 <div class="history-record-actions">
                     <a class="history-link" href="{% url 'practice:exam_index' %}">Start a full test</a>
                 </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="history-section" id="reading-history" aria-labelledby="reading-history-title">
+        <div class="history-section-heading">
+            <div>
+                <p class="eyebrow">Academic and General Training</p>
+                <h2 id="reading-history-title">Reading tests</h2>
+            </div>
+            <span class="history-count">{{ reading_attempts|length }} attempts</span>
+        </div>
+        {% if reading_attempts %}
+            <div class="history-records">
+                {% for attempt in reading_attempts %}
+                    <article class="history-record">
+                        <span class="history-date">{{ attempt.started_at|date:"M j, Y · H:i" }}</span>
+                        <h3>{{ attempt.test.get_test_type_display }} · {{ attempt.test.title }}</h3>
+                        {% if attempt.submitted_at %}
+                            <p class="history-meta">{{ attempt.get_scope_display }} · {{ attempt.correct_count }}/{{ attempt.total_questions }} correct{% if attempt.estimated_band != None %} · estimated Band {{ attempt.estimated_band }}{% endif %}</p>
+                            <div class="history-record-actions"><a class="history-link" href="{% url 'reading:result' pk=attempt.pk %}">Review Reading answers</a></div>
+                        {% else %}
+                            <p class="history-meta">In progress · {{ attempt.get_scope_display }}</p>
+                            <div class="history-record-actions"><a class="history-link" href="{% url 'reading:attempt' pk=attempt.pk %}">Resume Reading test</a></div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="history-empty">
+                <p>Your Reading practice and full mock-test attempts will appear here.</p>
+                <div class="history-record-actions"><a class="history-link" href="{% url 'reading:index' %}">Open Reading practice</a></div>
             </div>
         {% endif %}
     </section>

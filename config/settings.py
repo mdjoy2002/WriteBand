@@ -1,4 +1,5 @@
 """Django settings for WriteBand."""
+from email.utils import parseaddr
 import os
 from pathlib import Path
 
@@ -12,8 +13,7 @@ SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-writeband-development-key-change-before-deployment",
 )
-#DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in {"true", "1", "yes"}
-DEBUG = False
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in {"true", "1", "yes"}
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
@@ -25,8 +25,17 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
-if not DEBUG and SECRET_KEY.startswith("django-insecure-"):
-    raise RuntimeError("Set DJANGO_SECRET_KEY to a secure value when DEBUG is disabled.")
+if not DEBUG:
+    if SECRET_KEY.startswith("django-insecure-") or len(SECRET_KEY) < 50:
+        raise RuntimeError("Set DJANGO_SECRET_KEY to a long, random value in production.")
+    if (
+        not ALLOWED_HOSTS
+        or all(host in {"localhost", "127.0.0.1"} for host in ALLOWED_HOSTS)
+        or any(host == "*" or host.startswith(".") for host in ALLOWED_HOSTS)
+    ):
+        raise RuntimeError("Set specific DJANGO_ALLOWED_HOSTS values in production.")
+    if not CSRF_TRUSTED_ORIGINS:
+        raise RuntimeError("Set DJANGO_CSRF_TRUSTED_ORIGINS in production.")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -42,6 +51,7 @@ INSTALLED_APPS = [
     "dashboard.apps.DashboardConfig",
     "siteconfig.apps.SiteconfigConfig",
     "learning.apps.LearningConfig",
+    "reading.apps.ReadingConfig",
 ]
 
 MIDDLEWARE = [
@@ -95,10 +105,25 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-MEDIA_URL = "media/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+SECURE_SSL_REDIRECT = os.environ.get(
+    "DJANGO_SECURE_SSL_REDIRECT",
+    str(not DEBUG),
+).lower() in {"true", "1", "yes"}
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_HSTS_SECONDS = int(
+    os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000" if not DEBUG else "0")
+)
+# PythonAnywhere's shared subdomains must not inherit this site's HSTS policy.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_REDIRECT_URL = "dashboard:index"
@@ -124,4 +149,37 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-oss-20b")
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-4o")
+OPENROUTER_HTTP_REFERER = os.environ.get(
+    "OPENROUTER_HTTP_REFERER",
+    "http://localhost:8000",
+).strip()
+OPENROUTER_APP_NAME = os.environ.get("OPENROUTER_APP_NAME", "WriteBand").strip()
+READING_AI_ENABLED = os.environ.get("READING_AI_ENABLED", "True").lower() in {
+    "true",
+    "1",
+    "yes",
+}
+
+if not DEBUG:
+    if EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+        raise RuntimeError("Configure a real DJANGO_EMAIL_BACKEND in production.")
+    if parseaddr(DEFAULT_FROM_EMAIL)[1].lower().endswith("@localhost"):
+        raise RuntimeError("Set DJANGO_DEFAULT_FROM_EMAIL to a verified sender in production.")
+    if (
+        EMAIL_BACKEND == "accounts.backends.BrevoEmailBackend"
+        and not BREVO_API_KEY
+    ):
+        raise RuntimeError("Set BREVO_API_KEY when using the Brevo email backend.")
+    if (
+        EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+        and not all((EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD))
+    ):
+        raise RuntimeError(
+            "Set DJANGO_EMAIL_HOST, DJANGO_EMAIL_HOST_USER, and "
+            "DJANGO_EMAIL_HOST_PASSWORD when using SMTP."
+        )
+    if not any(
+        key.strip() for key in (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY)
+    ):
+        raise RuntimeError("Configure at least one AI provider API key in production.")

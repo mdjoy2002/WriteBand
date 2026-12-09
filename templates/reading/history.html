@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Reading History | WriteBand{% endblock %}
+
+{% block content %}
+<main class="reading-page">
+    <header class="reading-heading">
+        <div>
+            <p class="eyebrow">Your Reading record</p>
+            <h1>Previous tests</h1>
+            <p>Resume an unfinished session or open a submitted attempt to review your answers.</p>
+        </div>
+        <a class="reading-button is-secondary" href="{% url 'reading:index' %}">Reading dashboard</a>
+    </header>
+
+    <section class="reading-panel">
+        <div class="reading-panel-heading"><h2>Unfinished attempts</h2><span class="reading-badge">{{ active_attempts|length }}</span></div>
+        {% if active_attempts %}
+            <ul class="reading-list">
+                {% for attempt in active_attempts %}
+                    <li class="reading-list-item">
+                        <a href="{% url 'reading:attempt' pk=attempt.pk %}">{{ attempt.test.title }} · {{ attempt.get_scope_display }}</a>
+                        <span>Started {{ attempt.started_at|date:"M j, Y · H:i" }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No unfinished Reading tests.</p>
+        {% endif %}
+    </section>
+
+    <section class="reading-panel">
+        <div class="reading-panel-heading"><h2>Submitted attempts</h2><span class="reading-badge">{{ completed_attempts|length }}</span></div>
+        {% if completed_attempts %}
+            <ul class="reading-list">
+                {% for attempt in completed_attempts %}
+                    <li class="reading-list-item">
+                        <a href="{% url 'reading:result' pk=attempt.pk %}">{{ attempt.test.title }} · {{ attempt.correct_count }}/{{ attempt.total_questions }} correct</a>
+                        <span>{% if attempt.estimated_band != None %}Band {{ attempt.estimated_band }} · {% endif %}{{ attempt.submitted_at|date:"M j, Y · H:i" }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Completed Reading tests will appear here.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

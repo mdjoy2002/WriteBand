@@ -380,24 +380,38 @@ html[data-theme="dark"] .content .learning-progress-track {
 </style>
 {% endblock %}
 
-{% block title %}Vocabulary Test | WriteBand{% endblock %}
+{% block title %}{% if own_vocabulary_test %}Own Vocabulary Test{% else %}Dictionary Vocabulary Test{% endif %} | WriteBand{% endblock %}
 
 {% block content %}
 <section class="learning-page learning-narrow-page">
     <header class="learning-heading">
         <div>
             <p class="eyebrow">CHECK YOURSELF</p>
-            <h1>Vocabulary test</h1>
-            <p>Practise common beginner words, choose the test length, then review your answers.</p>
+            <h1>{% if own_vocabulary_test %}Own Vocabulary Test{% else %}Dictionary vocabulary test{% endif %}</h1>
+            <p>{% if own_vocabulary_test %}Test yourself on words saved in your private Vocabulary Builder collection.{% else %}Practise beginner words from the shared dictionary, then review your answers.{% endif %}</p>
         </div>
-        <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Quick practice</a>
+        {% if own_vocabulary_test %}
+            <a class="dashboard-button" href="{% url 'learning:vocabulary' %}">Vocabulary Builder</a>
+        {% else %}
+            <a class="dashboard-button" href="{% url 'learning:vocabulary_practice' %}">Quick practice</a>
+        {% endif %}
     </header>
 
     {% if not quiz %}
         <section class="learning-panel">
             <p class="eyebrow">SET UP YOUR TEST</p>
             <h2>Choose your test length</h2>
-            <p class="learning-muted">{{ easy_word_count }} easy words are available.</p>
+            {% if own_vocabulary_test %}
+                <p class="learning-muted">{{ own_word_count }} saved word{{ own_word_count|pluralize }} available.</p>
+                {% if not own_word_count %}
+                    <p>Add words in your Vocabulary Builder before starting your own test.</p>
+                    {% if setup_form.non_field_errors %}<p class="field-error" role="alert">{{ setup_form.non_field_errors }}</p>{% endif %}
+                    <a class="button button-primary" href="{% url 'learning:vocabulary' %}">Add vocabulary</a>
+                {% endif %}
+            {% else %}
+                <p class="learning-muted">{{ easy_word_count }} beginner words are available.</p>
+            {% endif %}
+            {% if not own_vocabulary_test or own_word_count %}
             <form method="post" class="dictionary-practice-form vocabulary-test-setup">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="start">
@@ -412,6 +426,7 @@ html[data-theme="dark"] .content .learning-progress-track {
 
                 <button class="button button-primary" type="submit">Start test</button>
             </form>
+            {% endif %}
         </section>
     {% elif completed %}
         <section class="learning-panel vocabulary-test-results">
@@ -436,7 +451,11 @@ html[data-theme="dark"] .content .learning-progress-track {
                 {% csrf_token %}
                 <input type="hidden" name="action" value="restart">
                 <button class="button button-primary" type="submit">Start another test</button>
-                <a class="button button-secondary" href="{% url 'learning:dictionary' %}">Browse dictionary</a>
+                {% if own_vocabulary_test %}
+                    <a class="button button-secondary" href="{% url 'learning:vocabulary' %}">Vocabulary Builder</a>
+                {% else %}
+                    <a class="button button-secondary" href="{% url 'learning:dictionary' %}">Browse dictionary</a>
+                {% endif %}
             </form>
         </section>
     {% else %}
@@ -453,12 +472,13 @@ html[data-theme="dark"] .content .learning-progress-track {
                 </div>
             {% endif %}
 
-            <h2 lang="{% if current_direction == 'english_to_bengali' %}en{% else %}bn{% endif %}">{% if current_direction == "english_to_bengali" %}{{ current_entry.english_word }}{% else %}{{ current_entry.bengali_meaning }}{% endif %}</h2>
+            <h2 lang="{% if current_direction == 'english_to_bengali' %}en{% else %}bn{% endif %}">{% if own_vocabulary_test %}{% if current_direction == "english_to_bengali" %}{{ current_entry.word }}{% else %}{{ current_entry.meaning }}{% endif %}{% elif current_direction == "english_to_bengali" %}{{ current_entry.english_word }}{% else %}{{ current_entry.bengali_meaning }}{% endif %}</h2>
             <form method="post" class="dictionary-practice-form">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="answer">
                 {{ answer_form.direction }}
                 {{ answer_form.entry }}
+                {% if own_vocabulary_test %}{{ answer_form.question_index }}{% endif %}
                 <label for="{{ answer_form.answer.id_for_label }}">{% if current_direction == "english_to_bengali" %}বাংলা অর্থ লিখুন{% else %}Write the English word{% endif %}</label>
                 {{ answer_form.answer }}
                 {% for error in answer_form.answer.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}

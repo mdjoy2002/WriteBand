@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Enroll in {{ course.title }} | {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_styles %}
+<style>
+.course-enrollment-page {
+    max-width: 720px;
+    margin: 48px auto 72px;
+    padding: 0 20px;
+}
+
+.course-enrollment-back {
+    display: inline-flex;
+    margin-bottom: 16px;
+    color: #5147c6;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.course-enrollment-panel {
+    padding: clamp(24px, 5vw, 42px);
+    color: #252445;
+    background: linear-gradient(145deg, #fff, #f7f5ff);
+    border: 1px solid #e3dffa;
+    border-radius: 22px;
+    box-shadow: 0 22px 55px rgb(52 43 146 / 12%);
+}
+
+.course-enrollment-eyebrow {
+    margin: 0 0 10px;
+    color: #5147c6;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.course-enrollment-panel h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.course-enrollment-description {
+    margin: 12px 0 22px;
+    line-height: 1.7;
+}
+
+.course-enrollment-price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 22px;
+    color: #252445;
+    font-size: 1.65rem;
+    font-weight: 800;
+}
+
+.course-enrollment-price span {
+    color: #74778a;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.course-demo-notice {
+    margin: 0 0 26px;
+    padding: 14px 16px;
+    color: #6f4518;
+    background: #fff4e8;
+    border: 1px solid #f3d9ba;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.course-enrollment-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.course-enrollment-form input[type="email"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font: inherit;
+}
+
+.course-enrollment-form .button {
+    width: 100%;
+    margin-top: 16px;
+    cursor: pointer;
+}
+
+.course-enrollment-help {
+    margin: 12px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.course-enrollment-errors {
+    margin: 8px 0 0;
+    color: #a83232;
+    font-size: 0.85rem;
+}
+
+html[data-theme="dark"] .course-enrollment-panel {
+    color: #e5e7f0;
+    background: linear-gradient(145deg, #282b3e, #202333);
+    border-color: #41465a;
+    box-shadow: 0 22px 55px rgb(0 0 0 / 28%);
+}
+
+html[data-theme="dark"] .course-enrollment-eyebrow,
+html[data-theme="dark"] .course-enrollment-back {
+    color: #c9c1ff;
+}
+
+html[data-theme="dark"] .course-enrollment-price {
+    color: #f0effa;
+}
+
+html[data-theme="dark"] .course-enrollment-price span,
+html[data-theme="dark"] .course-enrollment-help {
+    color: #b8bdcc;
+}
+
+html[data-theme="dark"] .course-demo-notice {
+    color: #ffd3aa;
+    background: #38291f;
+    border-color: #5a3b2b;
+}
+
+@media (max-width: 560px) {
+    .course-enrollment-page {
+        margin-top: 28px;
+        padding: 0 14px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="course-enrollment-page">
+    <a class="course-enrollment-back" href="{% url 'home' %}#courses">← Back to courses</a>
+    <section class="course-enrollment-panel" aria-labelledby="course-enrollment-title">
+        <p class="course-enrollment-eyebrow">Demo enrollment · {{ course.category }}</p>
+        <h1 id="course-enrollment-title">{{ course.title }}</h1>
+        <p class="course-enrollment-description">{{ course.description }}</p>
+        <p class="course-enrollment-price">৳{{ course.price_bdt }} <span>one-time price preview</span></p>
+        <p class="course-demo-notice">
+            This is a demo enrollment request. No payment is collected and paid course access is not activated.
+            Confirmation uses the site's configured email service. Local development may print it to the server console.
+        </p>
+        <form class="course-enrollment-form" method="post">
+            {% csrf_token %}
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="course-enrollment-errors" role="alert">{{ form.email.errors }}</div>
+            {% endif %}
+            <button class="button button-primary" type="submit">Send demo enrollment request</button>
+            <p class="course-enrollment-help">Use an address you can access so you can receive the confirmation.</p>
+        </form>
+    </section>
+</div>
+{% endblock %}

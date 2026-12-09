@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+</head>
+<body style="margin:0;padding:28px 12px;background:#f2f3f8;color:#20213a;font-family:Arial,Helvetica,sans-serif">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;background:#fff;border:1px solid #e5e7f0;border-radius:18px;overflow:hidden">
+                    <tr>
+                        <td align="center" style="padding:20px 24px;background:#fff">
+                            <img src="{{ logo_url }}" width="150" alt="{{ site_name }}" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <img src="{{ banner_url }}" width="640" alt="WriteBand — Likho. Shajao. Shobar sathe." style="display:block;width:100%;max-width:640px;height:auto;border:0">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:30px 34px 34px">
+                            <p style="margin:0 0 10px;color:#5548df;font-size:12px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase">Enrollment update</p>
+                            <h1 style="margin:0 0 14px;color:#20213a;font-size:27px;line-height:1.25">Your request has been received</h1>
+                            <p style="margin:0 0 24px;color:#5d6275;font-size:15px;line-height:1.7">Thank you for choosing {{ site_name }}. We have recorded your request and will share the next steps with you.</p>
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e4e6f0;border-radius:12px">
+                                <tr>
+                                    <td style="padding:17px 19px;border-bottom:1px solid #e4e6f0">
+                                        <p style="margin:0 0 5px;color:#777d90;font-size:12px;text-transform:uppercase;letter-spacing:.7px">Selected course</p>
+                                        <p style="margin:0;color:#20213a;font-size:17px;font-weight:bold;line-height:1.45">{{ enrollment.course_title }}</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:15px 19px">
+                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                                <td width="50%" valign="top">
+                                                    <p style="margin:0 0 5px;color:#777d90;font-size:12px;text-transform:uppercase;letter-spacing:.7px">Listed course fee</p>
+                                                    <p style="margin:0;color:#20213a;font-size:16px;font-weight:bold">BDT {{ enrollment.price_bdt }}</p>
+                                                </td>
+                                                <td width="50%" valign="top">
+                                                    <p style="margin:0 0 5px;color:#777d90;font-size:12px;text-transform:uppercase;letter-spacing:.7px">Reference</p>
+                                                    <p style="margin:0;color:#20213a;font-size:16px;font-weight:bold">WB-{{ enrollment.pk }}</p>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:22px;background:#f5f4ff;border-radius:12px">
+                                <tr>
+                                    <td style="padding:16px 18px;color:#484667;font-size:13px;line-height:1.65">
+                                        <strong style="color:#29254f">Next step</strong><br>
+                                        We will share payment and enrollment instructions when checkout is available. No payment has been processed yet; course access will be activated after enrollment is complete.
+                                    </td>
+                                </tr>
+                            </table>
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:26px">
+                                <tr>
+                                    <td align="center" style="border-radius:9px;background:#5147c6">
+                                        <a href="{{ home_url }}" style="display:inline-block;padding:14px 22px;color:#fff;font-size:14px;font-weight:bold;text-decoration:none">Explore WriteBand courses</a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:24px 0 0;color:#777d90;font-size:13px;line-height:1.65">
+                                Need help? {% if support_email %}<a href="mailto:{{ support_email }}" style="color:#5147c6;text-decoration:underline">{{ support_email }}</a>{% else %}Reply to this email and our team will be glad to help.{% endif %}
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:18px 24px;background:#f8f8fc;color:#85899a;font-size:12px;line-height:1.6">
+                            Make every writing session count.<br>
+                            The {{ site_name }} Team
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

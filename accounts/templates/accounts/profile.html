@@ -315,7 +315,7 @@ html[data-theme="dark"] .content :is(
             <p class="auth-intro">Make your WriteBand profile yours.</p>
         </div>
     </div>
-    <p class="auth-intro">Add your details and IELTS goal. Changing your email requires verifying the new address.</p>
+    <p class="auth-intro">Add your details and IELTS goal. Email changes take effect when you save.</p>
     <form method="post" enctype="multipart/form-data" class="auth-form profile-form">
         {% csrf_token %}
         {{ form.non_field_errors }}

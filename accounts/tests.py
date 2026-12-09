@@ -1,15 +1,13 @@
 import re
-from datetime import timedelta
 import json
 from io import BytesIO
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMessage, EmailMultiAlternatives
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core import mail
-from django.utils import timezone
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -26,6 +24,7 @@ class AccountFlowTests(TransactionTestCase):
             password="OriginalPassword!314",
         )
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_login_accepts_username_or_case_insensitive_email(self):
         login_url = reverse("accounts:login")
         for identifier in ("writer", "writer@example.com", "WRITER@EXAMPLE.COM"):
@@ -40,15 +39,44 @@ class AccountFlowTests(TransactionTestCase):
             )
             self.client.post(reverse("accounts:logout"))
 
+        self.assertEqual(len(mail.outbox), 3)
+        message = mail.outbox[0]
+        self.assertEqual(message.subject, "Thanks for signing in to WriteBand")
+        self.assertEqual(message.to, ["writer@example.com"])
+        self.assertIn("text/html", [mimetype for _, mimetype in message.alternatives])
+        html_body = message.alternatives[0][0]
+        self.assertIn("Thanks for signing in", html_body)
+        self.assertIn(
+            "http://testserver/static/images/writeband-logo.png",
+            html_body,
+        )
+        self.assertIn("http://testserver/dashboard/", html_body)
+
         response = self.client.post(
             login_url,
             {"username": "writer@example.com", "password": "incorrect"},
         )
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(len(mail.outbox), 3)
+
+    @patch(
+        "accounts.views.send_login_notification_email",
+        side_effect=EmailDeliveryError("Email service unavailable"),
+    )
+    def test_login_succeeds_when_notification_email_fails(self, send_notification):
+        with self.assertLogs("accounts.views", level="ERROR"):
+            response = self.client.post(
+                reverse("accounts:login"),
+                {"username": "writer", "password": "OriginalPassword!314"},
+            )
+
+        self.assertRedirects(response, reverse("dashboard:index"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.user.pk)
+        send_notification.assert_called_once()
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_registration_requires_email_and_logout_clears_session(self):
+    def test_registration_activates_and_logs_in_without_email_verification(self):
         registration_url = reverse("accounts:register")
         response = self.client.post(
             registration_url,
@@ -59,31 +87,26 @@ class AccountFlowTests(TransactionTestCase):
                 "password2": "NewAccountPassword!357",
             },
         )
-        self.assertRedirects(response, reverse("accounts:verify_email"))
-        new_user = User.objects.get(username="new-writer")
-        self.assertFalse(new_user.is_active)
-        self.assertNotIn("_auth_user_id", self.client.session)
-        self.assertEqual(len(mail.outbox), 1)
-        login_response = self.client.post(
-            reverse("accounts:login"),
-            {"username": "new-writer", "password": "NewAccountPassword!357"},
-        )
-        self.assertEqual(login_response.status_code, 200)
-        self.assertNotIn("_auth_user_id", self.client.session)
-
-        code = re.search(r"\b(\d{6})\b", mail.outbox[0].body).group(1)
-        response = self.client.post(
-            reverse("accounts:verify_email"),
-            {"code": code},
-        )
         self.assertRedirects(response, reverse("dashboard:index"))
-        new_user.refresh_from_db()
+        new_user = User.objects.get(username="new-writer")
         self.assertTrue(new_user.is_active)
         self.assertTrue(self.client.session.get("_auth_user_id"))
+        self.assertFalse(
+            EmailVerificationCode.objects.filter(user=new_user).exists()
+        )
+        self.assertEqual(len(mail.outbox), 0)
 
         response = self.client.post(reverse("accounts:logout"))
         self.assertRedirects(response, reverse("home"))
         self.assertNotIn("_auth_user_id", self.client.session)
+
+        login_response = self.client.post(
+            reverse("accounts:login"),
+            {"username": "new-writer", "password": "NewAccountPassword!357"},
+        )
+        self.assertRedirects(login_response, reverse("dashboard:index"))
+        self.assertTrue(self.client.session.get("_auth_user_id"))
+        self.client.post(reverse("accounts:logout"))
 
         response = self.client.post(
             registration_url,
@@ -96,92 +119,14 @@ class AccountFlowTests(TransactionTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="no-email-writer").exists())
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    @patch("accounts.services._deliver_code_email", side_effect=EmailDeliveryError)
-    def test_registration_reports_delivery_failure_without_claiming_success(self, _deliver):
-        response = self.client.post(
-            reverse("accounts:register"),
-            {
-                "username": "mail-failure-writer",
-                "email": "mail-failure@example.com",
-                "password1": "NewAccountPassword!357",
-                "password2": "NewAccountPassword!357",
-            },
-            follow=True,
-        )
-
-        self.assertEqual(response.status_code, 200)
-        user = User.objects.get(username="mail-failure-writer")
-        self.assertFalse(user.is_active)
-        self.assertEqual(
-            self.client.session["pending_email_verification_user_id"],
-            user.pk,
-        )
-        self.assertContains(response, "Your account was created")
-
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_verification_code_expires_and_can_be_resent_after_cooldown(self):
-        response = self.client.post(
-            reverse("accounts:register"),
-            {
-                "username": "otp-writer",
-                "email": "otp-writer@example.com",
-                "password1": "NewAccountPassword!357",
-                "password2": "NewAccountPassword!357",
-            },
-        )
-        self.assertRedirects(response, reverse("accounts:verify_email"))
-        user = User.objects.get(username="otp-writer")
-        verification = EmailVerificationCode.objects.get(user=user)
-        verification.expires_at = timezone.now()
-        verification.sent_at = timezone.now() - timedelta(seconds=61)
-        verification.save(update_fields=["expires_at", "sent_at"])
-
-        response = self.client.post(
-            reverse("accounts:verify_email"),
-            {"code": "123456"},
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "This code has expired")
-        self.assertFalse(user.is_active)
-
-        response = self.client.post(reverse("accounts:resend_verification_code"))
-        self.assertRedirects(response, reverse("accounts:verify_email"))
-        self.assertEqual(len(mail.outbox), 2)
-        verification.refresh_from_db()
-        self.assertGreater(verification.expires_at, timezone.now())
-        self.assertEqual(verification.attempts, 0)
-
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_verification_can_be_resent_without_the_original_session(self):
-        user = User.objects.create_user(
-            username="lost-session-writer",
-            email="lost-session@example.com",
-            password="NewAccountPassword!357",
-            is_active=False,
-        )
-        response = self.client.post(
-            reverse("accounts:request_verification_code"),
-            {"email": user.email},
-        )
-        self.assertRedirects(
-            response,
-            reverse("accounts:request_verification_code"),
-        )
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(
-            self.client.session["pending_email_verification_user_id"],
-            user.pk,
-        )
-
-        code = re.search(r"\b(\d{6})\b", mail.outbox[0].body).group(1)
-        response = self.client.post(
-            reverse("accounts:verify_email"),
-            {"code": code},
-        )
-        self.assertRedirects(response, reverse("dashboard:index"))
-        user.refresh_from_db()
-        self.assertTrue(user.is_active)
+    def test_email_verification_endpoints_are_disabled(self):
+        for path in (
+            "/accounts/verify-email/",
+            "/accounts/resend-verification/",
+            "/accounts/verify-email/resend/",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
 
     def test_profile_requires_login_and_updates_user_details(self):
         profile_url = reverse("accounts:profile")
@@ -239,25 +184,24 @@ class AccountFlowTests(TransactionTestCase):
                 self.assertEqual(str(profile.target_band), "7.5")
                 self.assertEqual(profile.bio, "Practicing IELTS writing every day.")
                 self.assertTrue(profile.picture.storage.exists(profile.picture.name))
+                self.assertTrue(profile.picture.url.startswith("/media/"))
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_changing_profile_email_requires_verification(self):
+    def test_changing_profile_email_does_not_require_verification(self):
         self.client.force_login(self.user)
         response = self.client.post(
             reverse("accounts:profile"),
             {"username": self.user.username, "email": "updated@example.com"},
         )
-        self.assertRedirects(response, reverse("accounts:verify_email"))
-        self.user.refresh_from_db()
-        self.assertFalse(self.user.is_active)
-        self.assertEqual(self.user.email, "updated@example.com")
-        self.assertNotIn("_auth_user_id", self.client.session)
-
-        code = re.search(r"\b(\d{6})\b", mail.outbox[0].body).group(1)
-        response = self.client.post(reverse("accounts:verify_email"), {"code": code})
-        self.assertRedirects(response, reverse("dashboard:index"))
+        self.assertRedirects(response, reverse("accounts:profile"))
         self.user.refresh_from_db()
         self.assertTrue(self.user.is_active)
+        self.assertEqual(self.user.email, "updated@example.com")
+        self.assertTrue(self.client.session.get("_auth_user_id"))
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertFalse(
+            EmailVerificationCode.objects.filter(user=self.user).exists()
+        )
 
     def test_password_change_keeps_user_logged_in(self):
         self.client.force_login(self.user)
@@ -370,6 +314,31 @@ class BrevoEmailBackendTests(TestCase):
                 "textContent": "Test body",
             },
         )
+
+    @override_settings(
+        BREVO_API_KEY="test-api-key",
+        DEFAULT_FROM_EMAIL="WriteBand <sender@example.com>",
+    )
+    @patch("accounts.backends.urlopen")
+    def test_sends_html_alternative_through_brevo_api(self, mock_urlopen):
+        response = MagicMock()
+        response.status = 201
+        response.__enter__.return_value = response
+        mock_urlopen.return_value = response
+        message = EmailMultiAlternatives(
+            subject="Login notification",
+            body="Thanks for signing in.",
+            to=["recipient@example.com"],
+        )
+        message.attach_alternative("<h1>Welcome back</h1>", "text/html")
+
+        sent = BrevoEmailBackend().send_messages([message])
+
+        self.assertEqual(sent, 1)
+        request = mock_urlopen.call_args.args[0]
+        payload = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(payload["textContent"], "Thanks for signing in.")
+        self.assertEqual(payload["htmlContent"], "<h1>Welcome back</h1>")
 
     @override_settings(BREVO_API_KEY="")
     def test_missing_brevo_key_is_a_delivery_error(self):

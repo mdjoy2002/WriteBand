@@ -21,6 +21,7 @@ from learning.models import (
 )
 from learning.services import badge_status, get_daily_prompt, get_streak_summary
 from practice.models import WritingExamAttempt, WritingPracticeSubmission
+from reading.models import ReadingAttempt, ReadingStudentAnswer
 
 
 def _progress_chart(evaluations):
@@ -231,6 +232,13 @@ def index(request):
         total=Count("pk"),
         correct=Count("pk", filter=Q(is_correct=True)),
     )
+    reading_attempts = ReadingAttempt.objects.filter(user=request.user)
+    completed_reading_attempts = reading_attempts.filter(submitted_at__isnull=False)
+    reading_summary = completed_reading_attempts.aggregate(
+        count=Count("pk"),
+        average=Avg("estimated_band"),
+        highest=Max("estimated_band"),
+    )
 
     return render(
         request,
@@ -279,6 +287,13 @@ def index(request):
                 achievement for achievement in achievements if achievement["earned"]
             ][:4],
             "badge_total": len(achievements),
+            "reading_summary": reading_summary,
+            "reading_recent_attempts": completed_reading_attempts.select_related(
+                "test"
+            )[:5],
+            "reading_active_attempts": reading_attempts.filter(
+                submitted_at__isnull=True
+            ).select_related("test")[:3],
         },
     )
 
@@ -304,6 +319,9 @@ def history(request):
             "evaluations": WritingEvaluation.objects.filter(
                 user=request.user
             ).select_related("prompt"),
+            "reading_attempts": ReadingAttempt.objects.filter(
+                user=request.user
+            ).select_related("test"),
             "chat_turns": session_history(request.session),
         },
     )

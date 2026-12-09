@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+
+{% block title %}Reading test | WriteBand{% endblock %}
+
+{% block content %}
+<main class="reading-exam-page" data-reading-exam data-deadline="{{ session.deadline }}" data-attempt="{{ session.id }}" data-save-url="{{ save_url }}">
+    <header class="reading-exam-header">
+        <div>
+            <a class="text-link" href="{{ history_url }}">← Reading dashboard</a>
+            <p class="eyebrow">{{ session.test_type }} · {{ session.scope }}</p>
+            <h1>{{ session.test_title }}</h1>
+        </div>
+        <div class="reading-timer" role="timer" aria-live="off"><span>TIME REMAINING</span><strong data-reading-clock>60:00</strong></div>
+    </header>
+    <div class="reading-exam-status">
+        <span data-reading-save-status aria-live="polite">Answers save as you work.</span>
+        <span><strong data-reading-answered>0</strong> of {{ questions|length }} answered · Submit before time runs out.</span>
+    </div>
+    <div class="reading-mobile-switch" aria-label="Choose reading panel">
+        <button class="reading-tab is-active" type="button" data-mobile-panel="passage">Passage</button>
+        <button class="reading-tab" type="button" data-mobile-panel="questions">Questions</button>
+    </div>
+    <div class="reading-reader-layout">
+        <aside class="reading-reader-panel" data-reading-passage-panel aria-label="Reading passage">
+            <div class="reading-reader-top">
+                <h2>{{ session.section_label }} <span data-current-section-number></span></h2>
+                <div class="reading-actions">
+                    <button class="reading-secondary-button" type="button" data-highlight-selection>Highlight selection</button>
+                    <button class="reading-secondary-button" type="button" data-clear-highlights>Clear marks</button>
+                </div>
+            </div>
+            {% for passage in passages %}
+                <article class="reading-passage-card" data-passage-card="{{ passage.id }}" data-passage-number="{{ passage.number }}" {% if forloop.first %}data-passage-visible{% else %}hidden{% endif %}>
+                    <h2 class="reading-section-title">{{ passage.title }}</h2>
+                    {% if passage.instructions %}<p>{{ passage.instructions|linebreaksbr }}</p>{% endif %}
+                    <div class="reading-passage-body">{{ passage.body }}</div>
+                    {% if reading_ai_allowed %}
+                        <section class="reading-ai-tools" data-reading-ai-tools data-passage-id="{{ passage.id }}" aria-label="Reading AI tools">
+                            <h3>AI passage and vocabulary help</h3>
+                            <p>Select text in the passage, then choose an action.</p>
+                            <div class="reading-actions">
+                                <button class="reading-secondary-button" type="button" data-ai-explain data-url="{{ passage_explanation_url }}">Explain selected text</button>
+                                <button class="reading-secondary-button" type="button" data-ai-vocabulary data-url="{{ vocabulary_lookup_url }}">Look up selected word</button>
+                                <label class="reading-ai-save"><input type="checkbox" data-ai-save-word> Save lookup to vocabulary</label>
+                            </div>
+                            <div class="reading-ai-output" data-ai-output aria-live="polite"></div>
+                        </section>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </aside>
+
+        <section class="reading-question-panel" data-reading-question-panel aria-label="Reading questions">
+            <div class="reading-question-top"><h2>Questions</h2><span class="reading-badge">{{ questions|length }} in this session</span></div>
+            <nav class="reading-question-nav" aria-label="Question navigation">
+                {% for question in questions %}
+                    <button type="button" data-question-nav="{{ forloop.counter0 }}" data-question-id="{{ question.id }}" aria-label="Question {{ question.number }}">{% if question.number %}{{ question.number }}{% else %}{{ forloop.counter }}{% endif %}</button>
+                {% endfor %}
+            </nav>
+            <form method="post" action="{{ submit_url }}" data-reading-submit-form>
+                {% csrf_token %}
+                <input type="hidden" name="auto_submitted" value="0" data-auto-submitted>
+                {% for question in questions %}
+                    <article class="reading-question-card" data-question-card="{{ forloop.counter0 }}" data-question-id="{{ question.id }}" data-passage-id="{{ question.passage_id }}" {% if forloop.counter0 != initial_question %}hidden{% endif %}>
+                        <span class="reading-question-type">{{ question.question_type_label }}</span>
+                        <h3>Question {{ question.number }}. {{ question.question_text|linebreaksbr }}</h3>
+                        {% if question.input_kind == "radio" %}
+                            <div class="reading-option-list">
+                                {% if question.choices %}
+                                    {% for choice in question.choices %}
+                                        <label class="reading-option"><input type="radio" name="q-{{ question.id }}" value="{{ choice }}" data-reading-answer {% if choice in question.answer %}checked{% endif %}><span>{{ choice }}</span></label>
+                                    {% endfor %}
+                                {% else %}
+                                    {% for option in question.options %}
+                                        <label class="reading-option"><input type="radio" name="q-{{ question.id }}" value="{{ option.value }}" data-reading-answer {% if option.value in question.answer %}checked{% endif %}><span><strong>{{ option.value }}.</strong> {{ option.text }}</span></label>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        {% elif question.input_kind == "checkbox" %}
+                            <p>Select all answers required by the question.</p>
+                            <div class="reading-option-list">
+                                {% for option in question.options %}
+                                    <label class="reading-option"><input type="checkbox" name="q-{{ question.id }}" value="{{ option.value }}" data-reading-answer {% if option.value in question.answer %}checked{% endif %}><span><strong>{{ option.value }}.</strong> {{ option.text }}</span></label>
+                                {% endfor %}
+                            </div>
+                        {% elif question.input_kind == "select" %}
+                            <label class="sr-only" for="answer-{{ question.id }}">Choose an answer for question {{ question.number }}</label>
+                            <select class="reading-question-select" id="answer-{{ question.id }}" name="q-{{ question.id }}" data-reading-answer>
+                                <option value="">Choose an option</option>
+                                {% for option in question.options %}
+                                    <option value="{{ option.value }}" {% if option.value in question.answer %}selected{% endif %}>{{ option.value }}. {{ option.text }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <label class="sr-only" for="answer-{{ question.id }}">Your answer for question {{ question.number }}</label>
+                            <input class="reading-answer-input" id="answer-{{ question.id }}" name="q-{{ question.id }}" type="text" maxlength="500" autocomplete="off" placeholder="Type your answer" value="{{ question.answer.0|default:'' }}" data-reading-answer>
+                            <span class="reading-word-limit">Use no more than {{ question.word_limit }} word{{ question.word_limit|pluralize }}.</span>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+                <div class="reading-exam-controls">
+                    <button class="reading-button is-secondary" type="button" data-question-previous disabled>Previous</button>
+                    <span class="reading-save-status" data-current-question-status aria-live="polite"></span>
+                    <button class="reading-button is-secondary" type="button" data-question-next {% if questions|length < 2 %}disabled{% endif %}>Next</button>
+                </div>
+                {% if questions|length == 1 %}
+                    <p class="reading-empty">Only one question is available in this session. <a href="{{ test_detail_url }}">Choose another practice option</a> to continue with more questions.</p>
+                {% endif %}
+                <div class="reading-submit-row"><button class="reading-button" type="submit">Submit Reading test</button></div>
+            </form>
+            {% if reading_ai_allowed %}
+                <section class="reading-ai-tutor" data-reading-tutor data-url="{{ tutor_url }}">
+                    <h2>Reading AI Tutor</h2>
+                    <p>Ask about the passage or a Reading strategy. Answers use this attempt's passage as context.</p>
+                    <div class="reading-ai-messages" data-tutor-messages aria-live="polite">
+                        {% for turn in tutor_history %}
+                            <article class="reading-ai-turn"><p><strong>You:</strong> {{ turn.question }}</p><p><strong>Tutor:</strong> {{ turn.answer }}</p></article>
+                        {% endfor %}
+                    </div>
+                    <form method="post" data-tutor-form>
+                        {% csrf_token %}
+                        <label class="sr-only" for="reading-tutor-question">Ask the Reading Tutor</label>
+                        <textarea id="reading-tutor-question" maxlength="1000" rows="3" placeholder="Ask a Reading question" required data-tutor-question></textarea>
+                        <button class="reading-button" type="submit">Ask tutor</button>
+                    </form>
+                    <div class="reading-ai-output" data-tutor-status aria-live="polite"></div>
+                </section>
+            {% elif not reading_ai_enabled %}
+                <p class="reading-empty">Reading AI is disabled or not configured on this server.</p>
+            {% endif %}
+        </section>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const exam = document.querySelector("[data-reading-exam]");
+    if (!exam) return;
+
+    const form = exam.querySelector("[data-reading-submit-form]");
+    const cards = [...exam.querySelectorAll("[data-question-card]")];
+    const passageCards = [...exam.querySelectorAll("[data-passage-card]")];
+    const navigation = [...exam.querySelectorAll("[data-question-nav]")];
+    const clock = exam.querySelector("[data-reading-clock]");
+    const saveStatus = exam.querySelector("[data-reading-save-status]");
+    const currentStatus = exam.querySelector("[data-current-question-status]");
+    const answeredCount = exam.querySelector("[data-reading-answered]");
+    const csrf = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    const autoSubmitted = form.querySelector("[data-auto-submitted]");
+    const csrfToken = csrf;
+    const deadline = Date.parse(exam.dataset.deadline);
+    const storageKey = `writeband-reading:${exam.dataset.attempt}`;
+    let activeIndex = {{ initial_question }};
+    const saveTimers = new Map();
+    const saveQueues = new Map();
+    let automaticSubmit = false;
+
+    const valuesFor = (card) => [...card.querySelectorAll("[data-reading-answer]")]
+        .filter((input) => input.checked || (input.tagName === "SELECT" && input.value) || (input.type !== "radio" && input.type !== "checkbox" && input.value.trim()))
+        .map((input) => input.value);
+
+    const updateStatus = () => {
+        let count = 0;
+        cards.forEach((card, index) => {
+            const answered = valuesFor(card).length > 0;
+            if (answered) count += 1;
+            navigation[index].classList.toggle("is-answered", answered);
+        });
+        answeredCount.textContent = String(count);
+    };
+
+    const showQuestion = (index) => {
+        activeIndex = Math.max(0, Math.min(index, cards.length - 1));
+        const card = cards[activeIndex];
+        cards.forEach((item, cardIndex) => { item.hidden = cardIndex !== activeIndex; });
+        navigation.forEach((item, navIndex) => {
+            item.classList.toggle("is-current", navIndex === activeIndex);
+            item.setAttribute("aria-current", navIndex === activeIndex ? "step" : "false");
+        });
+        passageCards.forEach((item) => { item.hidden = item.dataset.passageCard !== card.dataset.passageId; });
+        const passageNumber = passageCards.find((item) => item.dataset.passageCard === card.dataset.passageId);
+        exam.querySelector("[data-current-section-number]").textContent = passageNumber ? passageNumber.dataset.passageNumber : "";
+        exam.querySelector("[data-reading-question-panel]").scrollTop = 0;
+        exam.querySelector("[data-current-question-status]").textContent = `Question ${card.querySelector("h3").textContent.replace(/^Question\s+/, "").split(".")[0]} of ${cards.length}`;
+        exam.querySelector("[data-question-previous]").disabled = activeIndex === 0;
+        exam.querySelector("[data-question-next]").disabled = activeIndex === cards.length - 1;
+        if (window.matchMedia("(max-width: 760px)").matches) {
+            exam.querySelector("[data-reading-passage-panel]").classList.add("is-mobile-hidden");
+            exam.querySelector("[data-reading-question-panel]").classList.remove("is-mobile-hidden");
+            exam.querySelector('[data-mobile-panel="passage"]').classList.remove("is-active");
+            exam.querySelector('[data-mobile-panel="questions"]').classList.add("is-active");
+        }
+    };
+
+    const sendCardSave = async (card) => {
+        const values = valuesFor(card);
+        const body = new URLSearchParams();
+        body.set("csrfmiddlewaretoken", csrf);
+        body.set("question_id", card.dataset.questionId);
+        values.forEach((value) => body.append("answer", value));
+        try {
+            const response = await fetch(exam.dataset.saveUrl, {
+                method: "POST",
+                headers: {"X-CSRFToken": csrf, "Content-Type": "application/x-www-form-urlencoded"},
+                body,
+                credentials: "same-origin"
+            });
+            if (response.status === 409) {
+                automaticSubmit = true;
+                autoSubmitted.value = "1";
+                form.requestSubmit();
+                return;
+            }
+            if (!response.ok) throw new Error("Save failed");
+            const local = JSON.parse(localStorage.getItem(storageKey) || "{}");
+            delete local[card.dataset.questionId];
+            localStorage.setItem(storageKey, JSON.stringify(local));
+            saveStatus.textContent = "All answers saved.";
+        } catch (_error) {
+            const local = JSON.parse(localStorage.getItem(storageKey) || "{}");
+            local[card.dataset.questionId] = values;
+            localStorage.setItem(storageKey, JSON.stringify(local));
+            saveStatus.textContent = "Connection issue: your latest answer is saved on this device.";
+        }
+    };
+
+    const saveCard = (card) => {
+        const questionId = card.dataset.questionId;
+        const previous = saveQueues.get(questionId) || Promise.resolve();
+        const pending = previous.catch(() => {}).then(() => sendCardSave(card));
+        saveQueues.set(questionId, pending);
+        return pending;
+    };
+
+    const queueSave = (card) => {
+        updateStatus();
+        saveStatus.textContent = "Saving…";
+        const questionId = card.dataset.questionId;
+        window.clearTimeout(saveTimers.get(questionId));
+        saveTimers.set(questionId, window.setTimeout(() => saveCard(card), 350));
+    };
+
+    const localDraft = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    Object.entries(localDraft).forEach(([questionId, values]) => {
+        const card = cards.find((item) => item.dataset.questionId === questionId);
+        if (!card || !Array.isArray(values)) return;
+        card.querySelectorAll("[data-reading-answer]").forEach((input) => {
+            if (input.type === "radio" || input.type === "checkbox") input.checked = values.includes(input.value);
+            else if (input.tagName === "SELECT") input.value = values[0] || "";
+            else input.value = values[0] || "";
+        });
+    });
+
+    cards.forEach((card) => {
+        card.querySelectorAll("[data-reading-answer]").forEach((input) => {
+            input.addEventListener(input.type === "text" ? "input" : "change", () => queueSave(card));
+        });
+    });
+    navigation.forEach((button) => button.addEventListener("click", () => showQuestion(Number(button.dataset.questionNav))));
+    exam.querySelector("[data-question-previous]").addEventListener("click", () => showQuestion(activeIndex - 1));
+    exam.querySelector("[data-question-next]").addEventListener("click", () => showQuestion(activeIndex + 1));
+
+    exam.querySelectorAll("[data-mobile-panel]").forEach((button) => button.addEventListener("click", () => {
+        const showPassage = button.dataset.mobilePanel === "passage";
+        exam.querySelector("[data-reading-passage-panel]").classList.toggle("is-mobile-hidden", !showPassage);
+        exam.querySelector("[data-reading-question-panel]").classList.toggle("is-mobile-hidden", showPassage);
+        exam.querySelectorAll("[data-mobile-panel]").forEach((item) => item.classList.toggle("is-active", item === button));
+    }));
+
+    exam.querySelector("[data-highlight-selection]").addEventListener("click", () => {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed) return;
+        const passagePanel = exam.querySelector("[data-reading-passage-panel]");
+        if (!passagePanel.contains(selection.anchorNode) || !passagePanel.contains(selection.focusNode)) return;
+        const mark = document.createElement("mark");
+        try {
+            const range = selection.getRangeAt(0);
+            mark.append(range.extractContents());
+            range.insertNode(mark);
+            selection.removeAllRanges();
+        } catch (_error) {
+            currentStatus.textContent = "Select text within one paragraph to highlight it.";
+        }
+    });
+
+    exam.querySelector("[data-clear-highlights]").addEventListener("click", () => {
+        exam.querySelectorAll(".reading-passage-body mark").forEach((mark) => {
+            mark.replaceWith(...mark.childNodes);
+        });
+    });
+
+    const postAi = async (url, payload) => {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
+            body: JSON.stringify(payload),
+            credentials: "same-origin"
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Reading AI request failed.");
+        return data;
+    };
+
+    const renderAiValue = (container, value) => {
+        container.replaceChildren();
+        const renderEntry = (parent, key, entry) => {
+            if (Array.isArray(entry)) {
+                if (!entry.length) return;
+                const heading = document.createElement("h4");
+                heading.textContent = key.replaceAll("_", " ");
+                parent.append(heading);
+                const list = document.createElement("ul");
+                entry.forEach((item) => {
+                    const row = document.createElement("li");
+                    if (item && typeof item === "object") {
+                        Object.entries(item).forEach(([childKey, childValue]) => {
+                            const line = document.createElement("p");
+                            line.textContent = `${childKey.replaceAll("_", " ")}: ${childValue}`;
+                            row.append(line);
+                        });
+                    } else {
+                        row.textContent = item;
+                    }
+                    list.append(row);
+                });
+                parent.append(list);
+            } else if (typeof entry === "string" && entry) {
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+                strong.textContent = `${key.replaceAll("_", " ")}: `;
+                paragraph.append(strong, document.createTextNode(entry));
+                parent.append(paragraph);
+            }
+        };
+        Object.entries(value).forEach(([key, entry]) => renderEntry(container, key, entry));
+    };
+
+    exam.querySelectorAll("[data-ai-explain]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const tools = button.closest("[data-reading-ai-tools]");
+            const selection = window.getSelection()?.toString().trim() || "";
+            const output = tools.querySelector("[data-ai-output]");
+            output.textContent = "Explaining selected text…";
+            try {
+                const data = await postAi(button.dataset.url, {
+                    passage_id: tools.dataset.passageId,
+                    selected_text: selection
+                });
+                renderAiValue(output, data.result);
+            } catch (error) {
+                output.textContent = error.message;
+            }
+        });
+    });
+
+    exam.querySelectorAll("[data-ai-vocabulary]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const tools = button.closest("[data-reading-ai-tools]");
+            const output = tools.querySelector("[data-ai-output]");
+            const selection = window.getSelection()?.toString().trim() || "";
+            output.textContent = "Looking up the selected word…";
+            try {
+                const data = await postAi(button.dataset.url, {
+                    passage_id: tools.dataset.passageId,
+                    word: selection,
+                    save: tools.querySelector("[data-ai-save-word]").checked
+                });
+                renderAiValue(output, data.result);
+                if (data.saved) {
+                    const saved = document.createElement("p");
+                    saved.textContent = "Saved to your Reading vocabulary.";
+                    output.append(saved);
+                }
+            } catch (error) {
+                output.textContent = error.message;
+            }
+        });
+    });
+
+    const tutor = exam.querySelector("[data-reading-tutor]");
+    if (tutor) {
+        const tutorForm = tutor.querySelector("[data-tutor-form]");
+        const tutorQuestion = tutor.querySelector("[data-tutor-question]");
+        const tutorMessages = tutor.querySelector("[data-tutor-messages]");
+        const tutorStatus = tutor.querySelector("[data-tutor-status]");
+        tutorForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const question = tutorQuestion.value.trim();
+            if (!question) return;
+            tutorStatus.textContent = "Thinking…";
+            const currentCard = cards[activeIndex];
+            const passageId = currentCard ? currentCard.dataset.passageId : "";
+            try {
+                const data = await postAi(tutor.dataset.url, {
+                    question,
+                    passage_id: passageId
+                });
+                const turn = data.result;
+                const article = document.createElement("article");
+                article.className = "reading-ai-turn";
+                const userMessage = document.createElement("p");
+                userMessage.textContent = `You: ${turn.question}`;
+                const answer = document.createElement("p");
+                answer.textContent = `Tutor: ${turn.answer}`;
+                article.append(userMessage, answer);
+                tutorMessages.append(article);
+                tutorQuestion.value = "";
+                tutorStatus.textContent = "";
+            } catch (error) {
+                tutorStatus.textContent = error.message;
+            }
+        });
+    }
+
+    form.addEventListener("submit", (event) => {
+        if (automaticSubmit) return;
+        if (!window.confirm("Submit this Reading test now? You will not be able to change answers afterwards.")) {
+            event.preventDefault();
+        }
+    });
+
+    const updateClock = () => {
+        const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        clock.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        if (seconds === 0) {
+            automaticSubmit = true;
+            autoSubmitted.value = "1";
+            form.requestSubmit();
+        }
+    };
+
+    updateStatus();
+    showQuestion(activeIndex);
+    updateClock();
+    window.setInterval(updateClock, 1000);
+})();
+</script>
+{% endblock %}

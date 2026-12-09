@@ -14,6 +14,7 @@ from .views import MAX_CHAT_TURNS, MAX_CONTEXT_HISTORY
 
 
 @override_settings(
+    GEMINI_API_KEY="",
     GROQ_API_KEY="test-groq-key",
     OPENROUTER_API_KEY="test-openrouter-key",
 )
@@ -38,6 +39,15 @@ class TutorViewTests(TestCase):
             response,
             f"{reverse('accounts:login')}?next={reverse('chatbot:index')}",
         )
+
+    def test_tutor_page_offers_navigation_to_related_practice_tools(self):
+        response = self.client.get(reverse("chatbot:index"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Explore more tools")
+        self.assertContains(response, reverse("evaluation:index"))
+        self.assertContains(response, reverse("reading:index"))
+        self.assertContains(response, reverse("learning:vocabulary"))
 
     def test_prompt_link_loads_saved_answer_and_model_answer_context(self):
         WritingResponse.objects.create(
@@ -204,8 +214,21 @@ class TutorViewTests(TestCase):
         )
         self.assertEqual(payload["current_question"], "Correct this sentence.")
 
+    @override_settings(GEMINI_API_KEY="test-gemini-key")
+    def test_tutor_uses_gemini_before_openrouter_and_groq(self):
+        with patch(
+            "chatbot.ai_tutor.generate_provider_text",
+            return_value="A Gemini explanation.",
+        ) as generate:
+            answer = answer_student("How can I improve?", {}, [])
+
+        self.assertEqual(answer, ("A Gemini explanation.", "gemini"))
+        generate.assert_called_once()
+        self.assertEqual(generate.call_args.args[0], "gemini")
+
 
 @override_settings(
+    GEMINI_API_KEY="",
     GROQ_API_KEY="test-groq-key",
     OPENROUTER_API_KEY="test-openrouter-key",
 )
@@ -338,10 +361,38 @@ class TutorWidgetApiTests(TestCase):
 
 
 @override_settings(
+    GEMINI_API_KEY="",
     GROQ_API_KEY="test-groq-key",
     GROQ_MODEL="openai/gpt-oss-20b",
 )
 class ProviderClientTests(TestCase):
+    @override_settings(
+        GEMINI_API_KEY="test-gemini-key",
+        GEMINI_MODEL="gemini-3.6-flash",
+    )
+    def test_gemini_json_mode_requests_json_response(self):
+        response_body = json.dumps(
+            {"candidates": [{"content": {"parts": [{"text": "{}"}]}}]}
+        ).encode("utf-8")
+        with patch(
+            "config.gemini.urlopen",
+            return_value=BytesIO(response_body),
+        ) as mock_urlopen:
+            answer = generate_provider_text(
+                "gemini",
+                "Return a JSON object.",
+                '{"question": "Help"}',
+                json_mode=True,
+            )
+
+        self.assertEqual(answer, "{}")
+        request = mock_urlopen.call_args.args[0]
+        request_body = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(
+            request_body["generationConfig"]["responseMimeType"],
+            "application/json",
+        )
+
     def test_groq_request_uses_configured_model_and_parses_reply(self):
         response_body = json.dumps(
             {"choices": [{"message": {"content": "A Bengali explanation."}}]}
@@ -370,7 +421,9 @@ class ProviderClientTests(TestCase):
 
     @override_settings(
         OPENROUTER_API_KEY="test-openrouter-key",
-        OPENROUTER_MODEL="openai/gpt-oss-20b",
+        OPENROUTER_MODEL="openai/gpt-4o",
+        OPENROUTER_HTTP_REFERER="https://writeband.example",
+        OPENROUTER_APP_NAME="WriteBand test",
     )
     def test_openrouter_request_uses_its_chat_endpoint_and_model(self):
         response_body = json.dumps(
@@ -393,5 +446,36 @@ class ProviderClientTests(TestCase):
             request.full_url,
             "https://openrouter.ai/api/v1/chat/completions",
         )
-        self.assertEqual(request_body["model"], "openai/gpt-oss-20b")
+        self.assertEqual(request_body["model"], "openai/gpt-4o")
         self.assertEqual(request_body["max_tokens"], 1200)
+        headers = {
+            name.lower(): value for name, value in request.header_items()
+        }
+        self.assertEqual(headers["http-referer"], "https://writeband.example")
+        self.assertEqual(headers["x-title"], "WriteBand test")
+
+    @override_settings(
+        OPENROUTER_API_KEY="test-openrouter-key",
+        OPENROUTER_MODEL="openai/gpt-oss-20b",
+    )
+    def test_openrouter_json_mode_requests_structured_output(self):
+        response_body = json.dumps(
+            {"choices": [{"message": {"content": "{}"}}]}
+        ).encode("utf-8")
+        with patch(
+            "config.ai_providers.urlopen",
+            return_value=BytesIO(response_body),
+        ) as mock_urlopen:
+            generate_provider_text(
+                "openrouter",
+                "Return a JSON object.",
+                '{"task": "evaluate"}',
+                json_mode=True,
+            )
+
+        request = mock_urlopen.call_args.args[0]
+        request_body = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(
+            request_body["response_format"],
+            {"type": "json_object"},
+        )

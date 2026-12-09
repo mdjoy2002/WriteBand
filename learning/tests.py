@@ -593,6 +593,167 @@ class LearningFeatureTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Ensure this value is less than or equal to 100")
 
+    def test_own_vocabulary_test_uses_only_the_signed_in_users_saved_words(self):
+        own_entries = [
+            VocabularyEntry.objects.create(
+                user=self.user,
+                word="serendipity",
+                meaning="অপ্রত্যাশিত সৌভাগ্য",
+            ),
+            VocabularyEntry.objects.create(
+                user=self.user,
+                word="resilient",
+                meaning="দৃঢ়",
+            ),
+        ]
+        other_entry = VocabularyEntry.objects.create(
+            user=self.other_user,
+            word="meticulous",
+            meaning="খুঁতখুঁতে",
+        )
+        BengaliDictionaryEntry.objects.create(
+            english_word="shared",
+            bengali_meaning="সাধারণ",
+        )
+        test_url = reverse("learning:own_vocabulary_test")
+
+        response = self.client.get(test_url)
+        self.assertContains(response, "Own Vocabulary Test")
+        self.assertContains(response, "2 saved words available.")
+
+        response = self.client.post(
+            test_url,
+            {
+                "action": "start",
+                "direction": "mixed",
+                "question_count": "2",
+            },
+        )
+
+        self.assertRedirects(response, test_url)
+        quiz = self.client.session["own_vocabulary_test"]
+        self.assertCountEqual(
+            quiz["entry_ids"],
+            [entry.pk for entry in own_entries],
+        )
+        self.assertNotIn(other_entry.pk, quiz["entry_ids"])
+        self.assertEqual(BengaliDictionaryEntry.objects.count(), 1)
+
+    def test_own_vocabulary_test_scores_answers_and_shows_review(self):
+        entries = [
+            VocabularyEntry.objects.create(
+                user=self.user,
+                word="delightful",
+                meaning="আনন্দদায়ক; চমৎকার",
+            ),
+            VocabularyEntry.objects.create(
+                user=self.user,
+                word="abundant",
+                meaning="প্রচুর",
+            ),
+        ]
+        test_url = reverse("learning:own_vocabulary_test")
+
+        self.client.post(
+            test_url,
+            {
+                "action": "start",
+                "direction": "english_to_bengali",
+                "question_count": "2",
+            },
+        )
+        quiz = self.client.session["own_vocabulary_test"]
+
+        for index, entry_id in enumerate(quiz["entry_ids"]):
+            entry = VocabularyEntry.objects.get(pk=entry_id, user=self.user)
+            response = self.client.post(
+                test_url,
+                {
+                    "action": "answer",
+                    "question_index": index,
+                    "direction": "english_to_bengali",
+                    "entry": entry.pk,
+                    "answer": (
+                        "চমৎকার!"
+                        if entry.word == "delightful"
+                        else "wrong answer"
+                    ),
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(
+            StudyActivity.objects.filter(
+                user=self.user,
+                activity_type="vocabulary",
+            ).count(),
+            1,
+        )
+        results = self.client.get(test_url)
+        self.assertContains(results, "Your score: 1 / 2")
+        self.assertContains(results, "TEST COMPLETE")
+        self.assertContains(results, "delightful")
+        self.assertContains(results, "Correct answer:")
+
+    def test_own_vocabulary_test_rejects_foreign_or_stale_answers(self):
+        own_entry = VocabularyEntry.objects.create(
+            user=self.user,
+            word="tranquil",
+            meaning="শান্ত",
+        )
+        other_entry = VocabularyEntry.objects.create(
+            user=self.other_user,
+            word="meticulous",
+            meaning="খুঁতখুঁতে",
+        )
+        test_url = reverse("learning:own_vocabulary_test")
+
+        self.client.logout()
+        response = self.client.get(test_url)
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={test_url}",
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            test_url,
+            {
+                "action": "start",
+                "direction": "english_to_bengali",
+                "question_count": "2",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choose no more than 1 saved word.")
+
+        self.client.post(
+            test_url,
+            {
+                "action": "start",
+                "direction": "english_to_bengali",
+                "question_count": "1",
+            },
+        )
+        quiz = self.client.session["own_vocabulary_test"]
+        answer_data = {
+            "action": "answer",
+            "question_index": 1,
+            "direction": "english_to_bengali",
+            "entry": own_entry.pk,
+            "answer": own_entry.meaning,
+        }
+        response = self.client.post(test_url, answer_data)
+        self.assertContains(response, "This question changed.")
+        self.assertEqual(self.client.session["own_vocabulary_test"]["answers"], [])
+
+        answer_data["question_index"] = 0
+        answer_data["entry"] = other_entry.pk
+        response = self.client.post(test_url, answer_data)
+        self.assertContains(response, "This question changed.")
+        self.assertEqual(self.client.session["own_vocabulary_test"]["answers"], [])
+
     def test_grammar_answer_is_saved_and_feedback_is_shown(self):
         response = self.client.get(
             f"{reverse('learning:grammar')}?question={self.grammar_question.pk}"

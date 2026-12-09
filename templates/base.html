@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ site_settings.site_name }}{% endblock %}</title>
     <script src="{% static 'js/theme.js' %}"></script>
+    {% if user.is_authenticated %}
+        <script src="{% static 'js/personalized-greeting.js' %}" defer></script>
+    {% endif %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
         .wb-chat-widget {
@@ -347,9 +350,16 @@
 
         @media (max-width: 520px) {
             .wb-chat-toggle {
+                width: 52px;
                 right: 14px;
                 bottom: 14px;
                 min-height: 52px;
+                justify-content: center;
+                padding: 0;
+            }
+
+            .wb-chat-toggle > span:not(.wb-chat-toggle-icon) {
+                display: none;
             }
 
             .wb-chat-panel {
@@ -367,20 +377,25 @@
             }
         }
     </style>
+    {% if request.resolver_match.app_name == "reading" %}
+        <style>{% include "reading/reading.css" %}</style>
+    {% endif %}
     {% block extra_styles %}{% endblock %}
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="{% url 'home' %}" aria-label="{{ site_settings.site_name }} home">
-                <img class="brand-logo" src="{% static 'images/writeband-logo.png' %}" alt="{{ site_settings.site_name }}">
+                <img class="brand-logo brand-logo--light" src="{% static 'images/writeband-logo-transparent.png' %}" alt="{{ site_settings.site_name }}">
+                <img class="brand-logo brand-logo--dark" src="{% static 'images/writeband-logo-dark.png' %}" alt="" aria-hidden="true">
             </a>
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="{% url 'home' %}#ielts-tasks">IELTS Tasks</a>
                 <a href="{% url 'home' %}#features">Features</a>
                 <a href="{% url 'home' %}#courses">Courses</a>
                 <a href="{% url 'home' %}#how-it-works">How it works</a>
-                <a href="{% url 'chatbot:index' %}">AI tutor</a>
+                <a class="main-nav-ai" href="{% url 'chatbot:index' %}">AI tutor</a>
+                <a href="{% url 'reading:index' %}">Reading</a>
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard:history' %}">My History</a>
                 {% endif %}
@@ -415,14 +430,14 @@
         <div class="ticker-window">
             <div class="ticker-track">
                 <div class="ticker-group">
+                    <span class="ticker-person"><strong>Farhaz Ahmed</strong><span>ID: 20222059010</span></span>
                     <span class="ticker-person"><strong>Md. Imtiaz Sarder</strong><span>ID: 20232150010</span></span>
                     <span class="ticker-person"><strong>Shamman Hossan</strong><span>ID: 20232157010</span></span>
-                    <span class="ticker-person"><strong>Farhaz Ahmed</strong><span>ID: 2022059010</span></span>
                 </div>
                 <div class="ticker-group" aria-hidden="true">
+                    <span class="ticker-person"><strong>Farhaz Ahmed</strong><span>ID: 20222059010</span></span>
                     <span class="ticker-person"><strong>Md. Imtiaz Sarder</strong><span>ID: 20232150010</span></span>
                     <span class="ticker-person"><strong>Shamman Hossan</strong><span>ID: 20232157010</span></span>
-                    <span class="ticker-person"><strong>Farhaz Ahmed</strong><span>ID: 2022059010</span></span>
                 </div>
             </div>
         </div>
@@ -438,18 +453,37 @@
                 {% endfor %}
             </div>
         {% endif %}
+        {% if user.is_authenticated and page_suggestion %}
+            <aside class="page-suggestion" aria-label="Personalized study suggestion">
+                <span class="page-suggestion__icon" aria-hidden="true">✦</span>
+                <div class="page-suggestion__content">
+                    <p class="page-suggestion__meta">
+                        <span>PERSONALIZED STUDY TIP</span>
+                        <strong>Tip for {{ display_name }}:</strong>
+                    </p>
+                    <p class="page-suggestion__text">{{ page_suggestion }}</p>
+                </div>
+                <span class="page-suggestion__decoration" aria-hidden="true">✧</span>
+            </aside>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
     <footer class="site-footer">
         <div class="footer-inner">
             <section class="footer-brand" aria-label="{{ site_settings.site_name }}">
-                <a class="footer-brand-name" href="{% url 'home' %}">{{ site_settings.site_name }}</a>
+                <a class="footer-brand-name footer-brand-logo" href="{% url 'home' %}" aria-label="{{ site_settings.site_name }} home">
+                    <img class="brand-logo" src="{% static 'images/writeband-logo-dark.png' %}" alt="">
+                </a>
+                <a class="footer-brand-banner" href="{% url 'home' %}">
+                    <img src="{% static 'images/writeband-banner.png' %}" alt="WriteBand: Likho. Shajao. Shobar sathe. Shuru korun." loading="lazy" decoding="async">
+                </a>
                 <p>{{ site_settings.footer_tagline }}</p>
                 <p class="footer-description">Build IELTS Writing confidence one draft at a time. Practise, learn, and track your progress with WriteBand.</p>
             </section>
             <nav class="footer-links" aria-label="Explore WriteBand">
                 <h2>Explore</h2>
                 <a href="{% url 'practice:index' %}">IELTS writing practice</a>
+                <a href="{% url 'reading:index' %}">IELTS Reading practice</a>
                 <a href="{% url 'home' %}#features">Learning features</a>
                 <a href="{% url 'chatbot:index' %}">AI writing tutor</a>
                 {% if user.is_authenticated %}
@@ -472,6 +506,38 @@
                 {% endif %}
             </nav>
         </div>
+        <section class="footer-team" aria-labelledby="footer-team-title">
+            <div class="footer-team-heading">
+                <h2 id="footer-team-title">Our team</h2>
+                <p>Meet the people behind WriteBand</p>
+            </div>
+            <ol class="footer-team-list" aria-label="WriteBand team members">
+                <li class="footer-team-member">
+                    <span class="footer-team-number" aria-hidden="true">01</span>
+                    <img src="{% static 'images/team/farhaz.jpg' %}" alt="Farhaz Ahmed" loading="lazy" decoding="async">
+                    <div class="footer-team-details">
+                        <h3><a href="{% url 'siteconfig:team_member' member_slug='farhaz-ahmed' %}">Farhaz Ahmed</a></h3>
+                        <p>ID: 20222059010</p>
+                    </div>
+                </li>
+                <li class="footer-team-member">
+                    <span class="footer-team-number" aria-hidden="true">02</span>
+                    <img src="{% static 'images/team/imtiaz.jpeg' %}" alt="Md. Imtiaz Sarder" loading="lazy" decoding="async">
+                    <div class="footer-team-details">
+                        <h3><a href="{% url 'siteconfig:team_member' member_slug='imtiaz-sarder' %}">Md. Imtiaz Sarder</a></h3>
+                        <p>ID: 20232150010</p>
+                    </div>
+                </li>
+                <li class="footer-team-member">
+                    <span class="footer-team-number" aria-hidden="true">03</span>
+                    <img src="{% static 'images/team/shamman.jpg' %}" alt="Shamman Hossan" loading="lazy" decoding="async">
+                    <div class="footer-team-details">
+                        <h3><a href="{% url 'siteconfig:team_member' member_slug='shamman-hossan' %}">Shamman Hossan</a></h3>
+                        <p>ID: 20232157010</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
         <div class="footer-bottom">
             <span>© {% now "Y" %} {{ site_settings.site_name }}. All rights reserved.</span>
             <span>Write. Practise. Improve. Achieve.</span>

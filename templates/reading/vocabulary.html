@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Reading Vocabulary | WriteBand{% endblock %}
+
+{% block content %}
+<main class="reading-page reading-vocabulary-page">
+    <header class="reading-heading">
+        <div>
+            <p class="eyebrow">Personal Reading vocabulary</p>
+            <h1>Words worth keeping.</h1>
+            <p>{{ saved_count }} saved word{{ saved_count|pluralize }} with Bengali meaning, English definition and examples.</p>
+        </div>
+        <div class="reading-actions">
+            <a class="reading-button is-secondary" href="{% url 'reading:vocabulary_quiz' %}">Take vocabulary exam</a>
+            <a class="reading-button" href="{% url 'reading:index' %}">Reading dashboard</a>
+        </div>
+    </header>
+
+    <form class="reading-vocabulary-search" method="get">
+        <label for="reading-vocabulary-query">Search saved vocabulary</label>
+        <div class="reading-actions">
+            <input id="reading-vocabulary-query" type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Search word or meaning">
+            <button class="reading-button" type="submit">Search</button>
+            {% if search %}<a class="reading-secondary-button" href="{% url 'reading:vocabulary' %}">Clear</a>{% endif %}
+        </div>
+    </form>
+
+    <section class="reading-vocabulary-list">
+        {% for entry in entries %}
+            <article class="reading-panel reading-vocabulary-card">
+                <header class="reading-panel-heading">
+                    <div><h2>{{ entry.word }}</h2><span class="reading-badge">{{ entry.part_of_speech }}</span></div>
+                    <form method="post" action="{% url 'reading:vocabulary_remove' pk=entry.pk %}">
+                        {% csrf_token %}
+                        <button class="reading-secondary-button" type="submit">Remove</button>
+                    </form>
+                </header>
+                <p><strong>বাংলা অর্থ:</strong> {{ entry.meaning_bn }}</p>
+                <p><strong>Definition:</strong> {{ entry.definition }}</p>
+                {% if entry.pronunciation %}<p><strong>Pronunciation:</strong> {{ entry.pronunciation }}</p>{% endif %}
+                {% if entry.synonyms %}<p><strong>Synonyms:</strong> {{ entry.synonyms|join:", " }}</p>{% endif %}
+                {% if entry.antonyms %}<p><strong>Antonyms:</strong> {{ entry.antonyms|join:", " }}</p>{% endif %}
+                <p><strong>Example:</strong> {{ entry.example_sentence }}</p>
+            </article>
+        {% empty %}
+            <div class="reading-empty">
+                {% if search %}No saved words match “{{ search }}”.{% else %}You have not saved any Reading vocabulary yet. Select a word in a practice passage and choose “Save lookup to vocabulary”.{% endif %}
+            </div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}
